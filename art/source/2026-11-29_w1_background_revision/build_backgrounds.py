@@ -3,18 +3,38 @@ from pathlib import Path
 from random import Random
 from runpy import run_path
 
-from PIL import ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[3]
 STUDY = ROOT / "art/previews/phase_c/2026-11-29_w1_bg_revision/build_study.py"
 
 
+def soften_layer(layer, radius):
+    # Sample across the scroll seam and filter premultiplied color at cutouts.
+    pad = 8
+    width, height = layer.size
+    padded = Image.new("RGBA", (width + 2 * pad, height))
+    padded.paste(layer.crop((width - pad, 0, width, height)), (0, 0))
+    padded.paste(layer, (pad, 0))
+    padded.paste(layer.crop((0, 0, pad, height)), (width + pad, 0))
+    bands = [band.filter(ImageFilter.GaussianBlur(radius))
+             for band in padded.convert("RGBa").split()]
+    soft = Image.merge("RGBa", bands).convert("RGBA").crop((pad, 0, pad + width, height))
+    colors = sorted({pixel[:3] for pixel in layer.get_flattened_data() if pixel[3]})
+    palette = Image.new("P", (1, 1))
+    palette.putpalette(bytes(channel for color in colors + [colors[0]] * (256 - len(colors))
+                             for channel in color))
+    result = soft.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGBA")
+    mask = soft.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0)
+    return Image.composite(result, Image.new("RGBA", layer.size), mask)
+
+
 def render_world():
     study = run_path(str(STUDY))
     far = study["far"](False)
-    mid = study["mid"](False)
-    near = study["near"](False)
-    boss = study["boss_far"]()
+    mid = Image.open(ROOT / "art/source/2026-11-29_mid_assets/2026-11-29_mid.png").convert("RGBA")
+    near = Image.open(ROOT / "art/source/2026-11-29_near_assets/2026-11-29_near.png").convert("RGBA")
+    boss = Image.open(ROOT / "art/source/2026-11-29_bramble_hollow/2026-11-29_boss_far.png").convert("RGBA")
     poly = study["poly"]
     wrap = study["wrap"]
 
@@ -51,32 +71,10 @@ def render_world():
     poly(draw, [(483, 180), (487, 173), (489, 174), (489, 214), (486, 216), (486, 184)], 3)
     poly(draw, [(113, 274), (117, 274), (118, 286), (114, 286)], 3)
 
-    # Finish the exposed shoulders of the heaviest trees with broken bark grain.
-    def bark(draw, x, seed):
-        span, base, lean = {
-            63: (12, 321, -23),
-            622: (17, 345, -46),
-            1017: (15, 342, -29),
-        }[seed]
-        rng = Random(seed)
-        for i in range(10):
-            y = base - 13 - i * 6 + rng.randrange(-4, 5)
-            s = x + (base - y) * lean // 250 + rng.randrange(-span // 2, span // 2)
-            poly(draw, [(s, y), (s + 3, y - 8), (s + 4, y - 8), (s + 2, y + 2), (s + 1, y + 7)], 7)
-
-    wrap(mid, bark, (63, 622, 1017))
-
-    # The boss can move across nearly the whole visible texture as the camera
-    # follows Aclaire. Keep the arch's light shallow and quiet on both turns.
-    draw = ImageDraw.Draw(boss)
-    foliage = study["foliage"]
-    for x, y, length in ((49, 113, 26), (89, 87, 31), (122, 69, 28), (161, 53, 29)):
-        poly(draw, [(x, y + 3), (x + 8, y), (x + length, y - 10), (x + length - 5, y - 5), (x + 12, y + 3)], 24)
-    for x, y, width in ((82, 248, 32), (127, 231, 25), (171, 273, 47), (268, 259, 34), (325, 271, 31)):
-        foliage(draw, x, y, width, 10, (1, 2, 1), x)
-
     layers = {"far": far, "mid": mid, "near": near, "boss_far": boss}
-    return {name: study["finish_join"](layer) for name, layer in layers.items()}
+    radii = {"far": 1.25, "mid": 1.4, "near": 0.8, "boss_far": 1.2}
+    return {name: study["finish_join"](soften_layer(layer, radii[name]))
+            for name, layer in layers.items()}
 
 
 if __name__ == "__main__":
