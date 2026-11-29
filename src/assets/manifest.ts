@@ -103,6 +103,15 @@ const galleryImage = (level: string): GalleryImageDef => ({
 export const GALLERY_IMAGES: readonly GalleryImageDef[] = [galleryImage('w1_1'), galleryImage('w1_2'), galleryImage('w1_3')];
 
 /**
+ * ภาพหน้า Title (Phase E, art/reports/phase_e.md) วาด density 2: ฉาก 1280×720 แสดง 640×360 logical
+ * โลโก้ 432×258 แสดง 216×129 ถ้าโหลดไม่ได้ TitleScene ใช้สีพื้นและชื่อเกมแบบข้อความแทน
+ */
+export const TITLE_IMAGES = {
+  background: { key: 'title_background', png: 'assets/title/title_background.png', width: 640, height: 360 },
+  logo: { key: 'title_logo', png: 'assets/title/title_logo.png', width: 216, height: 129 },
+} as const;
+
+/**
  * bitmap font ของ HUD (BMFont XML, ART_HANDOFF.md หัวข้อ 7) มีเฉพาะ A–Z, 0–9 และ `× : / - + !`
  * ถ้าโหลดไม่ได้ src/ui/hudText.ts ใช้ font ของระบบแทน
  */

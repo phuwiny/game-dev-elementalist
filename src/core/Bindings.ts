@@ -192,11 +192,19 @@ export function keyLabel(name: string): string {
 }
 
 /** บรรทัดสรุปปุ่มบนหน้า Title ตามค่าที่ตั้งไว้ (ปุ่มแรกของแต่ละ action) */
-export function controlsHint(bindings: Readonly<Bindings>): string {
+/** ข้อความควบคุมสองบรรทัดของหน้า Title: บรรทัดแรกเคลื่อนที่/โจมตี บรรทัดสองสลับธาตุ/pause */
+export function controlsHintLines(bindings: Readonly<Bindings>): [string, string] {
   const k = (a: Action) => keyLabel(bindings[a][0] ?? '?');
   const elements = [Action.Element1, Action.Element2, Action.Element3, Action.Element4].map(k);
   const numbers = elements.join('') === '1234' ? '1-4' : elements.join('/');
-  return `${k(Action.Left)}/${k(Action.Right)} move  ${k(Action.Jump)} jump  ${k(Action.Attack)} sword  ${k(Action.Cast)} element  ${k(Action.PrevElement)}/${k(Action.NextElement)} or ${numbers} switch  ESC pause`;
+  return [
+    `${k(Action.Left)}/${k(Action.Right)} move  ${k(Action.Jump)} jump  ${k(Action.Attack)} sword  ${k(Action.Cast)} element`,
+    `${k(Action.PrevElement)}/${k(Action.NextElement)} or ${numbers} switch  ESC pause`,
+  ];
+}
+
+export function controlsHint(bindings: Readonly<Bindings>): string {
+  return controlsHintLines(bindings).join('  ');
 }
 
 export function loadBindings(store: { load<T>(key: string, fallback: T): T }): Bindings {

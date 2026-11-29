@@ -1,20 +1,26 @@
 import Phaser from 'phaser';
 import { GAME_WIDTH, SceneKey } from '../config/constants';
 import { PALETTE } from '../assets/palette';
-import { animKey, textureScale } from '../assets/manifest';
+import { TITLE_IMAGES } from '../assets/manifest';
 import { textStyle } from '../ui/text';
 import { useUiCamera } from '../ui/screen';
 import { DEV_LEVELS } from '../levels';
 import { sfx } from '../systems/Sfx';
 import { music } from '../systems/Music';
-import { controlsHint, loadBindings } from '../core/Bindings';
+import { controlsHintLines, loadBindings } from '../core/Bindings';
 import { SaveStore } from '../core/SaveStore';
 import { addSaveWarning } from '../ui/saveWarning';
-import { BUTTON_HEIGHT, MenuButton, addCursor } from '../ui/widgets';
+import { MenuButton, addCursor } from '../ui/widgets';
 
-/** กึ่งกลางของปุ่มแรกและความกว้างปุ่มเมนู (ชื่อด่านทดสอบยาวสุด ~22 ตัวอักษร) */
-const MENU_Y = 172;
-const MENU_WIDTH = 200;
+/** ตำแหน่งตาม art/mockups/2026-11-29_title_mockup.png (พิกัด logical 640×360) */
+const LOGO_POS = { x: 212, y: 3 } as const;
+/** กึ่งกลางปุ่มแรก ระยะห่างระหว่างปุ่ม (y = 145, 172, 199, 226, 253) และความกว้างปุ่ม */
+const MENU_Y = 145;
+const MENU_STEP = 27;
+const MENU_WIDTH = 204;
+const HELP_Y = 292;
+const CONTROLS_Y = [316, 332] as const;
+const SAVE_WARNING_Y = 276;
 
 interface MenuItem {
   label: string;
@@ -22,8 +28,8 @@ interface MenuItem {
 }
 
 /**
- * หน้า Title (GDD หัวข้อ 8): browser ไม่ให้เล่นเสียงก่อนผู้เล่น interact
- * จึงปลดล็อกเสียงที่การกดปุ่มครั้งแรก
+ * หน้า Title (GDD หัวข้อ 8): ฉากและโลโก้ของ Codex (Phase E) กับเมนู
+ * browser ไม่ให้เล่นเสียงก่อนผู้เล่น interact จึงปลดล็อกเสียงที่การกดปุ่มครั้งแรก
  */
 export class TitleScene extends Phaser.Scene {
   /** ชื่อรายการที่เลือกอยู่ (สคริปต์ e2e อ่านค่านี้) */
@@ -37,12 +43,9 @@ export class TitleScene extends Phaser.Scene {
     useUiCamera(this);
     this.cameras.main.setBackgroundColor(PALETTE.outline);
     const cx = GAME_WIDTH / 2;
-    addSaveWarning(this);
     music.play('title');
-
-    this.add.text(cx, 50, 'ELEMENTAL SPIRIT', textStyle(28, PALETTE.gold)).setOrigin(0.5);
-    this.add.text(cx, 78, 'Phase 3 · Vertical Slice', textStyle(10, PALETTE.neutral4)).setOrigin(0.5);
-    this.add.sprite(cx, 152, 'player', 'idle_000').setOrigin(0.5, 1).setScale(textureScale('player')).play(animKey('player', 'idle'));
+    this.addArt();
+    addSaveWarning(this, { x: cx, y: SAVE_WARNING_Y, originY: 0.5 });
 
     const menu: MenuItem[] = [
       { label: 'Adventure', run: () => this.scene.start(SceneKey.WorldMap) },
@@ -52,7 +55,7 @@ export class TitleScene extends Phaser.Scene {
     ];
 
     let selected = 0;
-    const buttons = menu.map((m, i) => new MenuButton(this, cx, MENU_Y + i * (BUTTON_HEIGHT + 2), MENU_WIDTH, m.label));
+    const buttons = menu.map((m, i) => new MenuButton(this, cx, MENU_Y + i * MENU_STEP, MENU_WIDTH, m.label));
     const cursor = addCursor(this);
     const refresh = () => {
       buttons.forEach((b, i) => b.setState(i === selected ? 'hover' : 'normal'));
@@ -61,16 +64,14 @@ export class TitleScene extends Phaser.Scene {
     };
     refresh();
 
-    // ข้อความใต้เมนูเรียงต่อจากปุ่มสุดท้าย
-    const below = MENU_Y + (menu.length - 1) * (BUTTON_HEIGHT + 2) + BUTTON_HEIGHT / 2;
-    const muteText = this.add.text(cx, below + 8, '', textStyle(10, PALETTE.neutral4)).setOrigin(0.5);
-    const refreshMute = () => muteText.setText(`M  Sound: ${sfx.muted ? 'OFF' : 'ON'}`);
+    const helpText = this.add.text(cx, HELP_Y, '', textStyle(10, PALETTE.neutral4)).setOrigin(0.5);
+    const refreshMute = () => helpText.setText(`UP/DOWN select   ENTER start   M Sound: ${sfx.muted ? 'OFF' : 'ON'}`);
     refreshMute();
 
-    this.add
-      .text(cx, below + 26, controlsHint(loadBindings(new SaveStore())), textStyle(10, PALETTE.neutral3))
-      .setOrigin(0.5);
-    this.add.text(cx, below + 42, 'UP/DOWN select  ENTER start', textStyle(10, PALETTE.neutral3)).setOrigin(0.5);
+    // อ่าน key bindings จากเซฟทุกครั้งที่เข้า Title (กลับจาก Settings แล้วเห็นปุ่มใหม่ทันที)
+    controlsHintLines(loadBindings(new SaveStore())).forEach((line, i) => {
+      this.add.text(cx, CONTROLS_Y[i], line, textStyle(10, PALETTE.neutral4)).setOrigin(0.5);
+    });
 
     const kb = this.input.keyboard;
     let started = false;
@@ -101,5 +102,22 @@ export class TitleScene extends Phaser.Scene {
     kb?.on('keydown-ENTER', start);
     kb?.on('keydown-SPACE', start);
     this.input.once('pointerdown', start);
+  }
+
+  /** ฉากเต็มจอและโลโก้ ภาพวาด density 2 จึงย่อด้วย setDisplaySize ถ้าโหลดไม่ได้ใช้สีพื้นและชื่อแบบข้อความ */
+  private addArt(): void {
+    const { background, logo } = TITLE_IMAGES;
+    if (this.textures.exists(background.key)) {
+      this.textures.get(background.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      this.add.image(0, 0, background.key).setOrigin(0, 0).setDisplaySize(background.width, background.height);
+    }
+    if (this.textures.exists(logo.key)) {
+      this.textures.get(logo.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      this.add.image(LOGO_POS.x, LOGO_POS.y, logo.key).setOrigin(0, 0).setDisplaySize(logo.width, logo.height);
+    } else {
+      this.add
+        .text(LOGO_POS.x + logo.width / 2, LOGO_POS.y + logo.height / 2, 'ELEMENTAL SPIRIT', textStyle(28, PALETTE.gold))
+        .setOrigin(0.5);
+    }
   }
 }
