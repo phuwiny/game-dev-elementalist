@@ -52,7 +52,7 @@ export const TILESETS: readonly TilesetDef[] = [
   { key: 'tiles_w1_ember_woods', png: 'assets/tilesets/tiles_w1_ember_woods.png' },
 ];
 
-/** ชั้น background 640×360 วนซ้ำแนวนอน (ART_HANDOFF.md) */
+/** ชั้น background สูง 360 กว้าง 640 (mid/near กว้าง 1280 ได้) วนซ้ำแนวนอน (ART_HANDOFF.md หัวข้อ 3.5, 8.3) */
 export interface BackgroundDef {
   key: string;
   png: string;
