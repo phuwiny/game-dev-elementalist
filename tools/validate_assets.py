@@ -103,8 +103,11 @@ def validate(root: Path, master: set, v4: set) -> list[str]:
                 if not extrude_ok:
                     fail(path, "tile borders are not extruded by 1px")
         if rel.parts[0] == "backgrounds":
-            if image.size != (640, 360):
-                fail(path, f"background is {image.size}, expected 640x360")
+            wide_layer = path.stem.endswith(("_mid", "_near"))
+            widths = (640, 1280) if wide_layer else (640,)
+            if image.width not in widths or image.height != 360:
+                expected = "640x360 or 1280x360" if wide_layer else "640x360"
+                fail(path, f"background is {image.size}, expected {expected}")
             if list(image.crop((0, 0, 1, image.height)).get_flattened_data()) != list(image.crop((image.width - 1, 0, image.width, image.height)).get_flattened_data()):
                 fail(path, "left and right edge columns differ")
         if image.width > 2048 or image.height > 2048:

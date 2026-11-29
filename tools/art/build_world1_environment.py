@@ -22,37 +22,40 @@ def tile(index: int) -> Image.Image:
     image = Image.new('RGBA', (16, 16), TRANSPARENT)
     draw = ImageDraw.Draw(image)
     if index < 16:
-        # 0/1 top, 2/3 fill, 4/5 sides, 6 ceiling,
-        # 7-10 outer corners, 11-14 inner corners, 15 single-tile cap.
-        sample = ('moss_soil' if index % 2 == 0 or index in (7, 11, 15) else 'old_roots')
-        image.alpha_composite(Image.open(SAMPLES/f'{sample}.png').convert('RGBA'))
-        if index not in (0, 1, 7, 8, 11, 12, 15):
-            image = Image.new('RGBA', (16, 16), P(24 if index % 2 == 0 else 6))
-            soil = ImageDraw.Draw(image)
-            for _ in range(40):
-                x, y = rng.randrange(16), rng.randrange(16)
-                soil.rectangle((x, y, min(x + rng.randrange(1, 4), 15), y),
-                               fill=P(rng.choice((24, 25, 6, 7, 26))))
-        draw = ImageDraw.Draw(image)
-        if index in (0, 1, 7, 8, 11, 12, 15):
-            draw.rectangle((0, 0, 15, 2), fill=P(0))
-            draw.line((0, 0, 15, 0), fill=P(30))
-            for x in (1, 4, 9, 13):
-                draw.point((x, 1), fill=P(29 if x % 2 else 27))
+        # Keep a common loam base so alternate fill and edge tiles meet cleanly.
+        draw.rectangle((0, 0, 15, 15), fill=P(6))
+        shift = (index * 5) % 16
+        for offset in (-16, 0, 16):
+            x = shift + offset
+            draw.polygon([(x-3,5),(x,4),(x+4,4),(x+6,3),(x+5,5),(x+1,6)], fill=P(25))
+            draw.line([(x+5,12),(x+8,11),(x+10,11)], fill=P(25))
+        top = index in (0, 1, 7, 8, 11, 12, 15)
+        left = index in (4, 7, 9, 11, 13, 15)
+        right = index in (5, 8, 10, 12, 14, 15)
+        if left or right:
+            for edge in ([0, 15] if left and right else [0 if left else 15]):
+                inward = 1 if edge == 0 else -1
+                draw.line((edge,0,edge,15), fill=P(24))
+                draw.line((edge+inward,5,edge+inward,9), fill=P(25))
         if index in (6, 9, 10, 13, 14):
-            draw.rectangle((0, 13, 15, 15), fill=P(0))
-            draw.line((0, 14, 15, 14), fill=P(27))
-        if index in (4, 7, 9, 11, 13, 15):
-            draw.rectangle((0, 0, 1, 15), fill=P(0))
-            draw.line((1, 2, 1, 12), fill=P(27))
-        if index in (5, 8, 10, 12, 14, 15):
-            draw.rectangle((14, 0, 15, 15), fill=P(0))
-            draw.line((14, 2, 14, 12), fill=P(27))
+            draw.line((0,15,15,15), fill=P(24))
+        if top:
+            draw.rectangle((0,0,15,3), fill=P(28))
+            draw.rectangle((0,0,15,1), fill=P(29))
+            if index % 2 == 0:
+                draw.polygon([(3,2),(10,2),(8,3),(6,4),(5,3)], fill=P(28))
+                draw.line((2,0,4,0), fill=P(30))
+            else:
+                draw.polygon([(8,2),(14,2),(12,4),(10,3)], fill=P(28))
+                draw.line((10,0,11,0), fill=P(30))
+            if left:
+                draw.line((0,0,0,5), fill=P(28))
+            if right:
+                draw.line((15,0,15,5), fill=P(28))
         if index in (11, 12, 13, 14):
-            x0 = 2 if index in (11, 13) else 10
-            y0 = 2 if index in (11, 12) else 10
-            draw.rectangle((x0, y0, x0 + 3, y0 + 3), fill=P(24))
-            draw.line((x0, y0 + 3, x0 + 3, y0 + 3), fill=P(27))
+            x = 2 if left else 13
+            y = 4 if top else 12
+            draw.line([(x,y),(x,y+2),(x+(2 if left else -2),y+2)], fill=P(24))
     elif index < 19:  # one-way timber bridges: left, middle, right
         draw.rectangle((0, 5, 15, 8), fill=P(0))
         draw.rectangle((0, 5, 15, 6), fill=P(26))
