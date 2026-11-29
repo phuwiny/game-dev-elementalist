@@ -29,7 +29,7 @@
 | #22 | Spirit Orb ด่านละ 2 ลูก + 1UP Feather 1 ชิ้นซ่อนในด่าน 1-2 (เก็บได้ครั้งเดียวต่อเซฟ) | merged |
 | #23 | แก้ `thorn_beetle_death` ใน manifest เป็น 5 frame ตามภาพที่ส่ง + test ว่า atlas จริงมีทุก frame ที่ manifest ประกาศ | merged |
 | (ถัดไป) | Concept art gallery ปลดล็อกด้วย Spirit Shard (ภาพแทนชั่วคราวจนกว่า Codex จะส่ง) | PR นี้ |
-| (ถัดไป) | หน้า Title ใช้โลโก้และฉากของ Codex (Phase E, #29) ตาม mockup | PR นี้ |
+| #30 | หน้า Title ใช้โลโก้และฉากของ Codex (Phase E, #29) ตาม mockup | merged |
 | #3 | (Codex) art/phase-a เดิม รวมอยู่ใน #5 แล้ว | เปิดค้าง ปิดได้ |
 
 ลิงก์อื่น: GDD ฉบับ Claude Docs <https://claude.ai/artifact/MZuWdrBm1rpa1anhEG9ppD> (ฉบับใน repo คือ `docs/GDD.md` เป็นหลัก) · ตัวเล่นทดสอบบน claude.ai <https://claude.ai/artifact/9ZhqvBnLoj4FhthKxjDMYN> (session เดิมเป็นคน publish session ใหม่อัปเดตลิงก์นี้ไม่ได้ ถ้าต้องการให้ build แล้วเปิด `npm run preview` ในเครื่องแทน)
