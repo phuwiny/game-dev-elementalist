@@ -8,6 +8,7 @@ import {
   cloneBindings,
   clearBinding,
   controlsHint,
+  controlsHintLines,
   isDefaultBindings,
   keyLabel,
   loadBindings,
@@ -148,5 +149,13 @@ describe('labels', () => {
     expect(controlsHint(b)).toContain('W jump');
     const e = ok(setBinding(DEFAULT_BINDINGS, Action.Element1, 0, 'Z')).bindings;
     expect(controlsHint(e)).toContain('or Z/2/3/4 switch');
+  });
+
+  it('splits the Title hint into two lines', () => {
+    expect(controlsHintLines(DEFAULT_BINDINGS)).toEqual(['A/D move  SPACE jump  J sword  K element', 'Q/E or 1-4 switch  ESC pause']);
+    const b = ok(setBinding(DEFAULT_BINDINGS, Action.Attack, 0, 'X')).bindings;
+    expect(controlsHintLines(b)[0]).toContain('X sword');
+    const n = ok(setBinding(DEFAULT_BINDINGS, Action.NextElement, 0, 'R')).bindings;
+    expect(controlsHintLines(n)[1]).toBe('Q/R or 1-4 switch  ESC pause');
   });
 });

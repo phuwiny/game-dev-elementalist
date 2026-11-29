@@ -452,6 +452,16 @@ Spirit Knight ต้องมี 4 ชุดสีเกราะตามสี
 
 คำถามเปิด: ภาษาของ UI และเมนูยังไม่ได้ตัดสิน ถ้าเป็นภาษาไทยจะใช้ web font ที่รองรับไทยแทน bitmap font ในส่วนเมนู Codex ไม่ต้องทำฟอนต์ไทย
 
+### 7.4 หน้า Title (Phase E)
+
+| key | ไฟล์ | ขนาดไฟล์ | ขนาดในเกม (logical) | ตำแหน่ง |
+|---|---|---|---|---|
+| `title_background` | `public/assets/title/title_background.png` | 1280×720 ทึบ | 640×360 | (0, 0) origin (0, 0) |
+| `title_logo` | `public/assets/title/title_logo.png` | 432×258 binary alpha | 216×129 | (212, 3) origin (0, 0) |
+
+- วาด density 2 ใช้ master palette แสดงแบบ nearest ไม่มีตัวละครหรือภูตบนหน้า Title (ดาบของ Aclaire เป็นส่วนหนึ่งของโลโก้)
+- เมนูวางทับฉากที่ y 133–265 (ปุ่ม 204×24 กึ่งกลาง x=320) และข้อความที่ y 276–340 ห้ามวางรายละเอียด contrast สูงในบริเวณนี้ ภาพอ้างอิงคือ `art/mockups/2026-11-29_title_mockup.png`
+
 ---
 
 ## 8. Concept Art (Phase A และ E)

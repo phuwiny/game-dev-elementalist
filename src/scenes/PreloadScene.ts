@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { useUiCamera } from '../ui/screen';
 import { GAME_HEIGHT, GAME_WIDTH, SceneKey, TILE_SIZE } from '../config/constants';
-import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, TILESETS, WORLD1_BACKGROUND, fillTextureKey } from '../assets/manifest';
+import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, TILESETS, TITLE_IMAGES, WORLD1_BACKGROUND, fillTextureKey } from '../assets/manifest';
 import { createGalleryPlaceholder, createGrayboxTiles, createPlaceholderAtlas, missingFrames } from '../assets/placeholders';
 import { registerAnimations } from '../assets/animations';
 import { PALETTE, hex } from '../assets/palette';
@@ -42,6 +42,7 @@ export class PreloadScene extends Phaser.Scene {
     for (const t of TILESETS) this.load.image(t.key, t.png);
     for (const b of [...WORLD1_BACKGROUND.layers, WORLD1_BACKGROUND.bossFar]) this.load.image(b.key, b.png);
     this.load.bitmapFont(HUD_FONT.key, HUD_FONT.png, HUD_FONT.xml);
+    for (const t of Object.values(TITLE_IMAGES)) this.load.image(t.key, t.png);
     for (const g of GALLERY_IMAGES) if (available.has(g.png)) this.load.image(g.key, g.png);
     if (available.has(ANIMATIONS_JSON)) this.load.json(ANIMATIONS_KEY, ANIMATIONS_JSON);
     else this.failed.add(ANIMATIONS_KEY);
