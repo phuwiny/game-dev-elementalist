@@ -2,7 +2,7 @@
 
 usage: python3 density.py [shot_dir]
 เปิดเกมสองรอบ: ปกติ กับ `?upscale` (ขยายไฟล์จริงทุกไฟล์เป็น density เป้าหมายแบบ nearest ตอนโหลด)
-แล้วเทียบทุก object ที่วาดในแต่ละหน้า: ตำแหน่ง ขนาดบนจอ และ hitbox ต้องเท่ากัน
+แล้วเทียบทุก object ที่วาดในแต่ละหน้า: ขนาดบนจอ และ hitbox (ขนาดและตำแหน่งเทียบกับตัว object) ต้องเท่ากัน
 ถ้าโค้ดส่วนไหนยังผูกกับขนาดไฟล์ ภาพจะใหญ่ขึ้น 3 เท่า (UI 2 เท่า) และ test นี้จะบอกว่า object ไหน
 """
 import os
@@ -22,8 +22,10 @@ SNAPSHOT_JS = """(key) => {
     if (o.list) walk(o.list);
     if (!o.texture || o.texture.key === '__DEFAULT' || o.texture.key === '__MISSING') continue;
     if (o.visible === false) continue;
-    const b = o.body ? [o.body.x, o.body.y, o.body.width, o.body.height] : null;
-    out.push({ type: o.type, tex: o.type === 'Text' ? 'text' : o.texture.key.replace(/__fill$/, ''), x: o.x, y: o.y,
+    // dynamic body เทียบกับตัว object (ตำแหน่งในโลกของสิ่งที่ขยับขึ้นกับจังหวะเวลา) static body ไม่ขยับตาม tween จึงเทียบตำแหน่งจริง
+    const isStatic = o.body && o.body.physicsType === 1; // Phaser.Physics.Arcade.STATIC_BODY
+    const b = !o.body ? null : isStatic ? [o.body.x, o.body.y, o.body.width, o.body.height] : [o.body.x - o.x, o.body.y - o.y, o.body.width, o.body.height];
+    out.push({ type: o.type, tex: o.type === 'Text' ? 'text' : o.texture.key.replace(/__fill$/, ''),
       w: o.displayWidth, h: o.displayHeight, body: b,
       tile: o.type === 'TilemapLayer' ? [o.scaleX, o.layer.tileWidth * o.scaleX] : null });
   } };

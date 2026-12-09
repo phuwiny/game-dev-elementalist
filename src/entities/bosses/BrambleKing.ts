@@ -3,6 +3,7 @@ import { BossBalance } from '../../config/balance';
 import { BossPhases } from '../../core/BossPhases';
 import { ElementType } from '../../core/Element';
 import { animKey } from '../../assets/manifest';
+import { fitDensity } from '../../assets/frames';
 import { sfx } from '../../systems/Sfx';
 
 const ATLAS = 'boss_bramble_king';
@@ -37,7 +38,7 @@ class VineShield {
     bottom: number,
     private readonly onBurned: () => void,
   ) {
-    this.sprite = scene.add.sprite(x, bottom, ATLAS, 'vine_shield_idle_000').setOrigin(0.5, 1).setDepth(5);
+    this.sprite = fitDensity(scene.add.sprite(x, bottom, ATLAS, 'vine_shield_idle_000')).setOrigin(0.5, 1).setDepth(5);
     this.zone = scene.add.zone(x, bottom - 16, 28, 32);
     this.zone.setData('puzzle', this);
   }
@@ -109,7 +110,7 @@ export class BrambleKing {
     private readonly arenaLeft: number,
   ) {
     const scene = host.puzzleScene;
-    this.sprite = scene.add.sprite(left, bottom, ATLAS, 'idle_000').setOrigin(0, 1).setDepth(3);
+    this.sprite = fitDensity(scene.add.sprite(left, bottom, ATLAS, 'idle_000')).setOrigin(0, 1).setDepth(3);
     this.sprite.play(anim('idle'));
     // ลำต้นเป็นกำแพง ผู้เล่นเดินทะลุไม่ได้ ส่วนหน้าลำต้นเว้นไว้ให้จุดอ่อนกับโล่
     this.wall = scene.add.zone(left + 60 + (SIZE - 60) / 2, bottom - SIZE / 2, SIZE - 60, SIZE);
@@ -258,7 +259,7 @@ export class BrambleKing {
   private launchWhip(): void {
     const scene = this.host.puzzleScene;
     // เริ่มจากโคนลำต้น กวาดผ่านพื้นที่หน้าจุดอ่อนด้วย ยืนชิดบอสแล้วหลบไม่ได้
-    const sprite = scene.add.sprite(this.left + 60 - 64, this.bottom, ATLAS, 'vine_whip_000').setOrigin(0, 1).setDepth(7);
+    const sprite = fitDensity(scene.add.sprite(this.left + 60 - 64, this.bottom, ATLAS, 'vine_whip_000')).setOrigin(0, 1).setDepth(7);
     sprite.play(anim('vine_whip'));
     this.whips.push({ sprite });
     sfx.play('whip');
@@ -283,8 +284,7 @@ export class BrambleKing {
     for (let i = 0; i < count; i += 1) {
       const x = minX + ((maxX - minX) * (i + 0.5)) / count + Phaser.Math.Between(-12, 12);
       const marker = scene.add.ellipse(x, this.bottom - 2, 18, 5, 0x0f0b1a, 0.5).setDepth(2);
-      const sprite = scene.add
-        .sprite(x, this.bottom - SIZE, ATLAS, 'thorn_seed_000')
+      const sprite = fitDensity(scene.add.sprite(x, this.bottom - SIZE, ATLAS, 'thorn_seed_000'))
         .setDepth(7)
         .setVisible(false);
       sprite.play(anim('thorn_seed'));

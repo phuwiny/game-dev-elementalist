@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { TILE_SIZE } from '../config/constants';
 import { ElementType, type IElementReactive } from '../core/Element';
 import { OBJECT_SIZE, type LevelObject, type ObjectKind } from '../core/LevelParser';
-import { setAtlasFrame } from '../assets/frames';
+import { fitDensity, setAtlasFrame } from '../assets/frames';
 import { animKey } from '../assets/manifest';
 
 const objAnim = (name: string) => animKey('objects', name);
@@ -42,7 +42,7 @@ export abstract class PuzzleObject implements IElementReactive {
     const left = col * TILE_SIZE;
     const bottom = (row + 1) * TILE_SIZE;
     const scene = host.puzzleScene;
-    this.sprite = scene.add.sprite(left + (w * TILE_SIZE) / 2, bottom, 'objects', frame).setOrigin(0.5, 1).setDepth(2);
+    this.sprite = fitDensity(scene.add.sprite(left + (w * TILE_SIZE) / 2, bottom, 'objects', frame)).setOrigin(0.5, 1).setDepth(2);
     this.zone = scene.add.zone(left + (w * TILE_SIZE) / 2, bottom - (h * TILE_SIZE) / 2, w * TILE_SIZE, h * TILE_SIZE);
     this.zone.setData('puzzle', this);
   }

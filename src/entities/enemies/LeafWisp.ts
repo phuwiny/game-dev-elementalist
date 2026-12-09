@@ -34,8 +34,7 @@ export class LeafWisp extends Enemy {
     this.homeX = x;
     this.homeY = y;
     this.body.setAllowGravity(false);
-    this.body.setSize(18, 16);
-    this.body.setOffset(7, 8);
+    this.setHitbox(18, 16, 7, 8);
     this.play(this.anim('move'));
   }
 

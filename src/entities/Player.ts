@@ -4,6 +4,7 @@ import { Action } from '../core/Bindings';
 import { Combo } from '../core/Combo';
 import { JumpAssist } from '../core/JumpAssist';
 import { animKey, textureDensity } from '../assets/manifest';
+import { fitDensity } from '../assets/frames';
 import type { InputManager } from '../systems/InputManager';
 
 export type PlayerState =
@@ -260,7 +261,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.shielding === on) return;
     this.shielding = on;
     if (on) {
-      this.shieldSprite ??= this.scene.add.sprite(this.x, this.y, 'fx', 'stone_shield_idle_000').setOrigin(0.5, 1).setDepth(7);
+      this.shieldSprite ??= fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', 'stone_shield_idle_000')).setOrigin(0.5, 1).setDepth(7);
       this.shieldSprite.setVisible(true).play(animKey('fx', 'stone_shield_appear'));
     } else if (this.shieldSprite) {
       const s = this.shieldSprite;
