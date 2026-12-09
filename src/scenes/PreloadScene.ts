@@ -4,7 +4,8 @@ import { GAME_HEIGHT, GAME_WIDTH, SceneKey, TILE_SIZE } from '../config/constant
 import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, TILESETS, TITLE_IMAGES, WORLD1_BACKGROUND, fillTextureKey, setTextureDensity } from '../assets/manifest';
 import { createGalleryPlaceholder, createGrayboxTiles, createPlaceholderAtlas, measureAtlasDensity, missingFrames } from '../assets/placeholders';
 import { registerAnimations } from '../assets/animations';
-import { upscaleTexture } from '../assets/upscale';
+import { upscaleBitmapFont, upscaleTexture } from '../assets/upscale';
+import { measureHudFont } from '../ui/hudText';
 import { UI_ART_DENSITY, WORLD_ART_DENSITY } from '../core/Density';
 import { PALETTE, hex } from '../assets/palette';
 import { REGISTRY_AVAILABLE_JSON } from './BootScene';
@@ -92,7 +93,9 @@ export class PreloadScene extends Phaser.Scene {
     if (UPSCALE) {
       for (const t of TILESETS) upscaleTexture(this.textures, t.key, WORLD_ART_DENSITY);
       for (const b of [...WORLD1_BACKGROUND.layers, WORLD1_BACKGROUND.bossFar]) upscaleTexture(this.textures, b.key, UI_ART_DENSITY);
+      upscaleBitmapFont(this.textures, this.cache, HUD_FONT.key, UI_ART_DENSITY);
     }
+    measureHudFont(this.cache);
     createGrayboxTiles(this.textures, GRAYBOX_TILES, TILE_SIZE);
     const galleryPlaceholders = GALLERY_IMAGES.filter((g) => !this.textures.exists(g.key));
     for (const g of galleryPlaceholders) {

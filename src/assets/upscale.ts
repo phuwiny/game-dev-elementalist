@@ -37,3 +37,29 @@ export function upscaleTexture(textures: Phaser.Textures.TextureManager, key: st
   }
   canvas.refresh();
 }
+
+interface FontGlyph {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  centerX: number;
+  centerY: number;
+  xOffset: number;
+  yOffset: number;
+  xAdvance: number;
+  kerning: Record<number, number>;
+}
+
+/** ขยาย bitmap font ที่โหลดแล้ว: texture แบบ nearest และตัวเลขขนาดใน data (u/v เป็นสัดส่วนจึงคงเดิม) */
+export function upscaleBitmapFont(textures: Phaser.Textures.TextureManager, cache: Phaser.Cache.CacheManager, key: string, factor: number): void {
+  const font = cache.bitmapFont.get(key) as { data: { size: number; lineHeight: number; chars: Record<number, FontGlyph> } } | undefined;
+  if (!font || factor === 1) return;
+  upscaleTexture(textures, key, factor);
+  font.data.size *= factor;
+  font.data.lineHeight *= factor;
+  for (const g of Object.values(font.data.chars)) {
+    for (const k of ['x', 'y', 'width', 'height', 'centerX', 'centerY', 'xOffset', 'yOffset', 'xAdvance'] as const) g[k] *= factor;
+    for (const k of Object.keys(g.kerning)) g.kerning[Number(k)] *= factor;
+  }
+}
