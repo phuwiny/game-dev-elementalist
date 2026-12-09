@@ -27,7 +27,9 @@ SNAPSHOT_JS = """(key) => {
     const b = !o.body ? null : isStatic ? [o.body.x, o.body.y, o.body.width, o.body.height] : [o.body.x - o.x, o.body.y - o.y, o.body.width, o.body.height];
     out.push({ type: o.type, tex: o.type === 'Text' ? 'text' : o.texture.key.replace(/__fill$/, ''),
       w: o.displayWidth, h: o.displayHeight, body: b,
-      tile: o.type === 'TilemapLayer' ? [o.scaleX, o.layer.tileWidth * o.scaleX] : null });
+      tile: o.type === 'TilemapLayer' ? [o.layer.tileWidth * o.scaleX, o.layer.width * o.scaleX]
+        // TileSprite: ภาพวนกี่รอบในกรอบ และเลื่อนไปกี่ส่วนของภาพ (ขนาดกรอบไม่ขึ้นกับไฟล์ จึงต้องวัดแบบนี้)
+        : o.type === 'TileSprite' ? [o.width / (o.tileScaleX * o.frame.width), o.tilePositionX / o.frame.width] : null });
   } };
   walk(s.children.list);
   return out;
@@ -54,6 +56,8 @@ def check(ok, what):
 def same(a, b):
     if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         return abs(a - b) < EPS
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
     return a == b

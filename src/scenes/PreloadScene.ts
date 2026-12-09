@@ -5,6 +5,7 @@ import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, TILESETS, TITLE_IMA
 import { createGalleryPlaceholder, createGrayboxTiles, createPlaceholderAtlas, measureAtlasDensity, missingFrames } from '../assets/placeholders';
 import { registerAnimations } from '../assets/animations';
 import { upscaleTexture } from '../assets/upscale';
+import { UI_ART_DENSITY, WORLD_ART_DENSITY } from '../core/Density';
 import { PALETTE, hex } from '../assets/palette';
 import { REGISTRY_AVAILABLE_JSON } from './BootScene';
 import { LEVELS, mapCacheKey } from '../levels';
@@ -65,7 +66,8 @@ export class PreloadScene extends Phaser.Scene {
         continue;
       }
       // ?upscale: ขยายไฟล์จริงเป็น density เป้าหมาย เพื่อตรวจว่าโค้ดรองรับไฟล์ความละเอียดใหม่ (ภาพต้องเหมือนเดิม)
-      if (UPSCALE) {
+      // boss ข้ามไว้: ขยาย 3 เท่าเป็น texture เดียว 3072×4662 ใหญ่เกินหน่วยความจำของ browser ทดสอบ (ไฟล์จริงต้องแบ่งหน้า ART_HANDOFF.md หัวข้อ 3.0)
+      if (UPSCALE && atlas.key !== 'boss_bramble_king') {
         const now = measureAtlasDensity(this.textures, atlas);
         if (now !== null && atlas.density !== undefined && atlas.density % now === 0) upscaleTexture(this.textures, atlas.key, atlas.density / now);
       }
@@ -86,6 +88,10 @@ export class PreloadScene extends Phaser.Scene {
     }
     if (partial.length > 0) {
       console.info(`[assets] filling missing frames with placeholders: ${partial.join(', ')}`);
+    }
+    if (UPSCALE) {
+      for (const t of TILESETS) upscaleTexture(this.textures, t.key, WORLD_ART_DENSITY);
+      for (const b of [...WORLD1_BACKGROUND.layers, WORLD1_BACKGROUND.bossFar]) upscaleTexture(this.textures, b.key, UI_ART_DENSITY);
     }
     createGrayboxTiles(this.textures, GRAYBOX_TILES, TILE_SIZE);
     const galleryPlaceholders = GALLERY_IMAGES.filter((g) => !this.textures.exists(g.key));

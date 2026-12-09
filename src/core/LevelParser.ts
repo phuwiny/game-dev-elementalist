@@ -76,8 +76,11 @@ export interface LevelArt {
   /** ชื่อ tileset ใน Tiled = key ของ texture */
   tileset: string;
   firstgid: number;
+  /** margin และ spacing ของ tileset ที่ density 1 (tile 16 px) */
   margin: number;
   spacing: number;
+  /** ความกว้างไฟล์ tileset ที่ density 1 ตามแผนที่ ใช้หา density ของไฟล์จริง (0 = ไม่ทราบ) */
+  imageWidth: number;
   /** gid ของชั้น terrain [row][col] (0 = ว่าง, รวม flip flag ของ Tiled) */
   terrain: number[][];
   /** ชั้นตกแต่งที่ชื่อขึ้นต้นด้วย "decor" เรียงจากล่างขึ้นบน (ชั้นหลังวาดทับชั้นก่อน) แต่ละชั้นเป็น gid [row][col] */
