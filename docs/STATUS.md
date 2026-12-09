@@ -30,7 +30,8 @@
 | #23 | แก้ `thorn_beetle_death` ใน manifest เป็น 5 frame ตามภาพที่ส่ง + test ว่า atlas จริงมีทุก frame ที่ manifest ประกาศ | merged |
 | (ถัดไป) | Concept art gallery ปลดล็อกด้วย Spirit Shard (ภาพแทนชั่วคราวจนกว่า Codex จะส่ง) | PR นี้ |
 | (ถัดไป) | หน้า Title ใช้โลโก้และฉากของ Codex (Phase E, #29) ตาม mockup | PR นี้ |
-| (ถัดไป) | ความละเอียดตามจอ: canvas scale จำนวนเต็ม, โหมด Fill / Pixel-perfect ในหน้า Settings | PR นี้ |
+| #33 | ความละเอียดตามจอ: canvas scale จำนวนเต็ม, โหมด Fill / Pixel-perfect ในหน้า Settings | เปิดอยู่ |
+| (ถัดไป) | Art density ระยะ 0: เกมรับไฟล์ภาพ density 3 (ในด่าน) / 2 (UI, ฉากหลัง) วัด density จากไฟล์จริง, atlas หลายหน้า, สเปกใหม่ ART_HANDOFF.md หัวข้อ 3.0 (ต่อจาก #33) | PR นี้ |
 | #3 | (Codex) art/phase-a เดิม รวมอยู่ใน #5 แล้ว | เปิดค้าง ปิดได้ |
 
 ลิงก์อื่น: GDD ฉบับ Claude Docs <https://claude.ai/artifact/MZuWdrBm1rpa1anhEG9ppD> (ฉบับใน repo คือ `docs/GDD.md` เป็นหลัก) · ตัวเล่นทดสอบบน claude.ai <https://claude.ai/artifact/9ZhqvBnLoj4FhthKxjDMYN> (session เดิมเป็นคน publish session ใหม่อัปเดตลิงก์นี้ไม่ได้ ถ้าต้องการให้ build แล้วเปิด `npm run preview` ในเครื่องแทน)
@@ -41,8 +42,14 @@
   - **สองโหมด** เลือกที่แถว `Display` ในหน้า Settings บันทึกใน localStorage key `display`: **Fill** (ค่าเริ่มต้น) ใช้ scale ใหญ่สุดที่พอดีหน้าต่าง ต่ำสุด 2 แล้วให้ `Phaser.Scale.FIT` ยืดเต็มหน้าต่าง (จอ 1080p เต็มจอได้ 1920×1080 พอดี แต่ tile ใน 1 texel = 4.5 pixel ไม่เท่ากันทุกช่อง) **Pixel-perfect** ใช้ scale เลขคู่เท่านั้น กล่อง `#game` มีขนาด CSS = canvas ÷ dpr วางกลางจอด้วย margin ที่ปัดเป็น pixel จริงเต็มหน่วย ภาพคมทุก pixel แลกกับขอบดำ (1080p ได้ 1280×720 กลางจอ) ถ้าหน้าต่างเล็กกว่า 1280×720 pixel จริงใช้แบบ Fill
   - **ย่อ/ขยายหน้าต่างระหว่างเล่น** (debounce 150 ms) หรือ `devicePixelRatio` เปลี่ยน (เช็กทุก 500 ms เพราะลากหน้าต่างข้ามจอ Retina บน macOS ไม่มี resize และ headless ทดสอบ event ของ `matchMedia` ไม่ได้) ถ้า scale เปลี่ยน `game.scale.setGameSize` แล้วส่ง `DISPLAY_CHANGED` กล้องที่ลงทะเบียนผ่าน `onRenderScaleChanged` (UI ทุกหน้าและกล้องด่าน) ตั้ง zoom ใหม่ `ParallaxBackground` วางกลางกล้องใหม่เมื่อ scale เปลี่ยน (ทำงานแม้เกมหยุดอยู่ใต้ Pause) ข้อความที่สร้างแล้วไม่วาดใหม่ (`resolution` ตาม scale ตอนสร้าง) จะคมเต็มที่เมื่อเข้าหน้าใหม่
   - `?lowres` ยังบังคับ canvas 640×360 สำหรับ e2e ส่วน `tests/e2e/display.py` ทดสอบ scale จริง (ไม่ใช้ `?lowres`)
-- **Aclaire V4:** atlas `player` วาดที่ `density: 2` (frame 96×128, run 128×128, attack 192×128) ในด่านแสดงที่ scale 1/3 = สูง ~41 px ในพิกัดด่าน (~62 px บนจอ logical) hitbox 11×31 px ในด่าน (~16×46 logical เท้าถึงหน้าผาก) กระโดดสูงสุด ~64 px
-- **ฉากและศัตรู:** Codex ยังวาดขนาดเดิม (tile 16, ศัตรู 32, palette 35 สี) ผู้ใช้อนุมัติภาพทดสอบสไตล์ World 1 แล้ว
+- **Art density (แผน `docs/superpowers/plans/2026-12-09-art-density.md`, สเปก ART_HANDOFF.md หัวข้อ 3.0):** ภาพในด่าน density 3 ต่อ world px, UI/ฉากหลัง/font density 2 ต่อ logical px ที่ canvas 1280×720 พิกเซลไฟล์ = พิกเซลจอ
+  - `manifest.ts` ประกาศขนาดที่ density เป้าหมาย (`densify`) แต่ density จริงวัดจากขนาด frame ของไฟล์ตอนโหลด (`detectDensity` ใน `src/core/Density.ts`, `measureAtlasDensity`, `setTextureDensity`) ไฟล์เดิม density 1 กับไฟล์ใหม่ใช้ปนกันได้ ขนาดบนจอและ gameplay เท่าเดิม
+  - sprite ทุกตัวเรียก `fitDensity(obj)` (`src/assets/frames.ts`) **ก่อน**สร้าง physics body; hitbox ของ dynamic body คูณ `textureDensity(key)` (ดู `Enemy.setHitbox`) static body ใช้ displayWidth จึงไม่ต้องคูณ `setCrop` และ NineSlice ใช้หน่วย pixel ของ texture (`addNineSlice` ใน `src/ui/widgets.ts`)
+  - tileset: `TerrainArt` สร้าง tilemap ที่ tile 16·d แล้ว `setScale(1/d)` ตาราง 16 px ของด่านเหมือนเดิม; ฉากหลังวัด density จากความสูงไฟล์ (`ParallaxBackground.fit`); font_hud วัดจาก `size` ใน BMFont (`measureHudFont`)
+  - atlas ใหญ่เกิน 4096 ต่อหน้า (บอส) ใช้ TexturePacker multipack ที่ path JSON เดิม: `BootScene` อ่าน JSON แล้ว `PreloadScene` ใช้ `load.multiatlas`
+  - `?upscale` ขยายไฟล์จริงแบบ nearest ตอนโหลดเป็น density เป้าหมาย (ยกเว้น boss เพราะ texture ใหญ่เกิน browser ทดสอบ) ใช้จำลองไฟล์ความละเอียดใหม่ หน้าตาต้องเหมือนเดิมทุกอย่าง
+- **Aclaire V4:** atlas `player` วาดที่ `density: 2` ต่อ logical px (ระบบใหม่เรียก density 3 ต่อ world px ไฟล์เดียวกัน) (frame 96×128, run 128×128, attack 192×128) ในด่านแสดงที่ scale 1/3 = สูง ~41 px ในพิกัดด่าน (~62 px บนจอ logical) hitbox 11×31 px ในด่าน (~16×46 logical เท้าถึงหน้าผาก) กระโดดสูงสุด ~64 px
+- **ฉากและศัตรู:** Codex ยังวาดขนาดเดิม (tile 16, ศัตรู 32, palette 35 สี) ผู้ใช้อนุมัติภาพทดสอบสไตล์ World 1 แล้ว ผู้ใช้ตัดสินใจ (2026-12-09) ให้วาดใหม่ที่ density 3/2 ทุกชิ้น เริ่มจากชุดทดลอง ART_HANDOFF.md หัวข้อ 3.8
 - **ภูต density 2:** Valvaliz/Eathy ใช้ภาพ expression v2 (64×64) ใน atlas `spirits_hd` (`public/assets/sprites/spirits/hd/` คัดลอกจาก `art/previews/phase_b/2026-11-04_spirit_expressions_v2/` แบบ byte-identical ตามที่ผู้ใช้อนุมัติ) ส่วน Burnil/Wata ยังอยู่ใน `spirits` 32×32 ทุกจุดที่แสดงภูต (companion, ภูตในด่าน, icon ตอน "joined!") สร้างผ่าน `src/assets/spirits.ts` ซึ่งเลือก atlas ด้วย `spiritAtlasKey` และตั้ง scale ตาม density ให้ขนาดในเกม 32×32 เท่ากันทุกตน ในด่านภาพ density 2 แสดงที่ 1.5 pixel canvas ต่อ texel (ไม่เป็นจำนวนเต็ม) และใน `?lowres` เหลือ 0.75
 - **UI ของ Codex:** `src/ui/widgets.ts` มี `addPanel` (9-slice ขอบ 16), `MenuButton` (button_* ยืดแบบ 9-slice ขอบ 4 ตามความกว้างข้อความ: hover = รายการที่เลือก, pressed = ตอนกดยืนยัน) และ `addCursor` ใช้ที่ Title (ปุ่ม + ลูกศร), Settings (กล่อง + ลูกศร), Pause (กล่อง), Stage Clear / Game Over (กล่อง + ปุ่ม ENTER/ESC) e2e อ่านรายการที่เลือกใน Title จาก `TitleScene.selectedLabel` (เดิมดูจากข้อความที่ขึ้นต้นด้วย `>`)
 - **font_hud:** ใช้กับตัวเลขและชื่อบอสบน HUD (`src/ui/hudText.ts`, scale 2 = ช่องสูง 16 logical px, tint ตามสี, เงา 1 px) font มีแค่ตัวพิมพ์ใหญ่ `addHudText` แปลงให้เอง ถ้าโหลดไม่ได้ใช้ font ระบบ ข้อความลอยในด่าน ("CHECKPOINT", "1UP" ฯลฯ) และเมนูยังใช้ font ระบบ: font_hud ไม่มีตัวพิมพ์เล็ก และมีแค่เงา 1 px ทำให้อ่านยากบนผนังซากปรัก
@@ -63,6 +70,7 @@
 ## งานถัดไป
 
 ฝั่ง Codex
+0. **ชุดทดลอง art density (ART_HANDOFF.md หัวข้อ 3.8)** tileset 48 px, Moss Slime 96×96, `bg_w1_far` 1280×720, ไอคอน HUD ×2 พร้อมแก้ validator ตามหัวข้อ 3.0 แล้วหยุดรอผู้ใช้อนุมัติ ก่อนวาดที่เหลือ (ระยะ 2 ของแผน)
 1. ภาพ gallery 3 ภาพ (ART_HANDOFF.md หัวข้อ 8.1): concept art จริง 1280×720 ลง `public/assets/gallery/` พร้อมแก้ validator ให้ยกเว้น palette/binary alpha ในโฟลเดอร์นั้น ผู้ใช้เลือกภาพ
 2. แก้ภาพ Phase C ตามผลทดสอบในเกม:
    - tile มุมใน 11–14 ของ `tiles_w1_ember_woods`: ถ้าตั้งใจให้ใช้ที่มุมเว้า (tile อยู่กลางเนื้อดินแต่เฉียงหนึ่งด้านว่าง) ภาพปัจจุบันไม่เข้า เพราะมีฝาหญ้าหรือเส้นขอบพาดทั้งด้านที่ติดดิน ขอให้บอกว่าตั้งใจใช้ตรงไหน หรือวาดใหม่ให้มีขอบเฉพาะมุมเว้า
@@ -70,6 +78,7 @@
 4. ปรับปรุงฉากหลังโลก 1 ทั้ง 4 ไฟล์ (ART_HANDOFF.md หัวข้อ 8.3): โทนไม่ตรง keyframe, ชั้น mid/near ซ้ำและแบน, ชั้น near ทับ HUD, ใบไม้สีอิ่มเท่าไฟ, boss_far กลืนกับมงกุฎบอส ส่ง study 2 แบบก่อนแล้ว**รอผู้ใช้เลือก** จึงทำไฟล์จริง ชื่อไฟล์และ key เดิม mid/near กว้าง 1280 ได้ (แก้ validator ด้วย)
 
 ฝั่ง Claude
+0. เมื่อ Codex ส่งชุดทดลอง density: เปิดเกมดูกับไฟล์จริง ถ่าย screenshot เทียบภาพเดิมให้ผู้ใช้ตัดสิน รัน `tests/e2e/density.py` (ควรยังผ่านเพราะเทียบขนาดบนจอ) และ e2e เดิม
 1. ถ้า Codex ส่งภาพแก้ ให้รัน `python3 tools/levels/w1.py public/assets/maps` ใหม่เมื่อ ID หรือบทบาท tile เปลี่ยน
 2. ตรวจภาพที่ Codex ส่งในเกมทุกรอบ (รวมฉากหลังใหม่ตาม acceptance criteria หัวข้อ 8.3: HUD อ่านได้, รอยต่อตอนเลื่อนกล้อง, สนามบอส): เท้าตรงพื้น, hitbox, ไม่ jitter, กล้องในสนามบอส (บอสสูง 192 px มงกุฎชิดขอบบนจอ)
 3. Playtest รอบแรกกับผู้ใช้แล้วปรับความยาก/ความยาวด่าน (ด่าน W1 ยาว 170–204 tile สั้นกว่าเป้า GDD)
@@ -96,6 +105,8 @@ python3 tests/e2e/gallery.py                    # Gallery: ล็อกตอน
 python3 tests/e2e/items.py                      # Spirit Orb +50 / ไม่เก็บตอนเต็ม, 1UP Feather ปีนแท่นด้วยการกระโดดจริง, ซ่อนจากกล้องตอนยืนพื้น, ไม่เก็บตอนชีวิตครบ, เก็บแล้วบันทึกทันที เล่นซ้ำ/reload เป็นเงาจาง
 python3 tests/e2e/core_ui.py                    # UI ของ Codex: ปุ่ม/cursor ใน Title, panel ใน Settings/Pause/Stage Clear/Game Over, font_hud บน HUD, icon shard, checkpoint_spark
 python3 tests/e2e/spirits.py                    # ภูต: 4 ตน 32×32 ทุกจุด (pickup, icon, companion) สลับธาตุ/cast ด้วยปุ่มจริงแล้วขนาดและตำแหน่งไม่กระโดด + ภาพสีหน้าใน SHOT_DIR
+python3 tests/e2e/density.py [shot_dir]         # art density: snapshot ทุก object ในหน้า Title/WorldMap/Settings/Gallery/w1_1/w1_3/lab เทียบปกติกับ ?upscale ต้องเท่ากัน
+python3 tests/e2e/multiatlas.py                 # atlas หลายหน้า: ตัด JSON บอสเป็น 2 หน้าตอนโหลด แล้วต้องได้ frame ครบ ไม่มี error
 python3 tests/e2e/player_anims.py               # Aclaire: 59 frame ชิดพื้น/กึ่งกลาง และกดปุ่มจริงแล้วเล่นท่าถูก (run, combo, jump, double jump, cast, dash, slam, hurt, dead)
 ```
 
@@ -103,7 +114,7 @@ python3 tests/e2e/player_anims.py               # Aclaire: 59 frame ชิดพ
 - ข้อควรระวังเวลาเขียนสคริปต์: `page.evaluate` ห้าม return object ของ Phaser (เช่นผลของ `scene.start`) ให้ครอบด้วย `{ ...; }` ไม่งั้นค้าง, กดปุ่มให้ค้าง ≥ 60 ms เพราะเกมอ่าน input ทีละ frame, ทดสอบอันตรายด้วยการวิ่งกระโดดจริงเสมอ
 - Bot สู้บอสไม่หลบเมล็ดหนาม ผลตายบ้างในสนามบอสไม่ได้แปลว่าเกมผิด
 - `page.evaluate("() => obj.method()")` ที่ method คืน `this` (เช่น `player.setPosition`) ทำให้ Playwright พยายาม serialize object ของ Phaser และผลลัพธ์เพี้ยนแบบสุ่ม ให้ใช้ `() => { obj.method(); }` เสมอ
-- ตัวช่วยใน URL: `?unlock` ภูตครบ 4 ตน, `?debug` เห็น hitbox, `?lowres`
+- ตัวช่วยใน URL: `?unlock` ภูตครบ 4 ตน, `?debug` เห็น hitbox, `?lowres`, `?upscale` ขยายภาพเป็น density เป้าหมาย (ดูหัวข้อ art density ข้างบน)
 
 ## วิธีทำงานกับ GitHub
 
