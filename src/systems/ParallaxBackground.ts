@@ -43,6 +43,8 @@ export class ParallaxBackground {
 
   update(): void {
     for (const { sprite, parallax } of this.layers) {
+      // ขนาดกล้องเปลี่ยนเมื่อ canvas resize (src/systems/Display.ts) วางกลางจอใหม่ทุก frame
+      sprite.setPosition(this.camera.width / 2, this.camera.height / 2);
       // เลื่อนทีละ pixel ภาพเต็มหน่วย ไม่ให้ภาพสั่น
       sprite.tilePositionX = Math.round(this.camera.scrollX * WORLD_SCALE * parallax);
     }

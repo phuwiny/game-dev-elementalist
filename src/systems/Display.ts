@@ -1,0 +1,95 @@
+import Phaser from 'phaser';
+import { WORLD_SCALE } from '../config/constants';
+import { computeLayout, loadDisplayMode, saveDisplayMode, type DisplayLayout, type DisplayMode } from '../core/Display';
+import { SaveStore } from '../core/SaveStore';
+
+/**
+ * ความละเอียดของ canvas ตอนรัน (กติกาอยู่ใน src/core/Display.ts)
+ * คำนวณใหม่เมื่อหน้าต่างเปลี่ยนขนาดหรือผู้เล่นเปลี่ยนโหมด ถ้า scale เปลี่ยนจะ resize canvas
+ * แล้วส่ง DISPLAY_CHANGED ให้กล้องของแต่ละ scene ตั้ง zoom ใหม่ (ผ่าน onRenderScaleChanged)
+ */
+
+/** game.events.emit(DISPLAY_CHANGED, renderScale) */
+export const DISPLAY_CHANGED = 'display-changed';
+
+const RESIZE_DEBOUNCE_MS = 150;
+
+let mode: DisplayMode = 'fill';
+let current: DisplayLayout | null = null;
+
+const lowres = (): boolean => new URLSearchParams(window.location.search).has('lowres');
+
+function measure(): DisplayLayout {
+  return computeLayout({
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    devicePixelRatio: window.devicePixelRatio || 1,
+    mode,
+    lowres: lowres(),
+  });
+}
+
+/** ตั้งขนาดกล่อง #game: px พอดี canvas (pixel-perfect) หรือเต็มหน้าต่าง */
+function applyContainer(layout: DisplayLayout): void {
+  const el = document.getElementById('game');
+  if (!el) return;
+  el.style.width = layout.cssWidth === null ? '100%' : `${layout.cssWidth}px`;
+  el.style.height = layout.cssHeight === null ? '100%' : `${layout.cssHeight}px`;
+}
+
+/** เรียกก่อน new Phaser.Game: อ่านโหมดที่บันทึกไว้ คำนวณขนาด canvas และตั้งกล่อง #game */
+export function initDisplay(): DisplayLayout {
+  mode = loadDisplayMode(new SaveStore());
+  current = measure();
+  applyContainer(current);
+  return current;
+}
+
+function relayout(game: Phaser.Game): void {
+  const next = measure();
+  applyContainer(next);
+  const changed = next.renderScale !== current?.renderScale;
+  current = next;
+  if (changed) {
+    // setGameSize ส่ง RESIZE ให้ CameraManager ปรับขนาดกล้องที่เต็ม canvas ก่อน แล้วค่อยตั้ง zoom
+    game.scale.setGameSize(next.canvasWidth, next.canvasHeight);
+    game.events.emit(DISPLAY_CHANGED, next.renderScale);
+  }
+  game.scale.refresh();
+}
+
+/** ฟังการเปลี่ยนขนาดหน้าต่าง (รวม F11 และการลากหน้าต่างข้ามจอที่ dpr ต่างกัน) */
+export function attachDisplay(game: Phaser.Game): void {
+  let timer: number | undefined;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => relayout(game), RESIZE_DEBOUNCE_MS);
+  });
+}
+
+/** scale ของ canvas เทียบกับพิกัด logical 640×360 */
+export function renderScale(): number {
+  return current?.renderScale ?? 2;
+}
+
+/** zoom ของกล้องในด่าน (1 pixel ในด่าน = WORLD_SCALE pixel logical) */
+export function worldZoom(): number {
+  return WORLD_SCALE * renderScale();
+}
+
+export function displayMode(): DisplayMode {
+  return mode;
+}
+
+export function setDisplayMode(game: Phaser.Game, next: DisplayMode): void {
+  mode = next;
+  saveDisplayMode(new SaveStore(), next);
+  relayout(game);
+}
+
+/** เรียก cb ทุกครั้งที่ scale เปลี่ยน ถอด listener เองเมื่อ scene ปิด */
+export function onRenderScaleChanged(scene: Phaser.Scene, cb: (scale: number) => void): void {
+  const events = scene.game.events;
+  events.on(DISPLAY_CHANGED, cb);
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => events.off(DISPLAY_CHANGED, cb));
+}
