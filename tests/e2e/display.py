@@ -122,6 +122,10 @@ with sync_playwright() as pw:
     s = state(page)
     check(s['w'] == 1280 and near(s['cssW'], 1280), f"mode from Pause: canvas 1280 shown 1:1 ({s['w']}, {s['cssW']})")
     check(near(s['gameZoom'], 3), f"mode from Pause: paused level camera zoom 3 ({s['gameZoom']})")
+    # เกมหยุดอยู่ update() ไม่ทำงาน แต่ฉากหลังยังวาดใต้ Pause ต้องย้ายกลางกล้องใหม่ทันที
+    bg = page.evaluate("""() => { const g = window.__game.scene.getScene('GameScene'); const cam = g.cameras.main;
+      return g.background.layers.map(l => [l.sprite.x - cam.width / 2, l.sprite.y - cam.height / 2]); }""")
+    check(len(bg) > 0 and all(near(dx, 0) and near(dy, 0) for dx, dy in bg), f"mode from Pause: parallax centered on resized camera while paused ({bg})")
     check(page.evaluate(f"() => localStorage.getItem('{SAVE_KEY}')") == '"pixel-perfect"', 'mode from Pause: saved')
     shot(page, 'mode_from_pause')
     tap(page, 'Escape')  # close Settings
