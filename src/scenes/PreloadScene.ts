@@ -1,14 +1,17 @@
 import Phaser from 'phaser';
 import { useUiCamera } from '../ui/screen';
 import { GAME_HEIGHT, GAME_WIDTH, SceneKey, TILE_SIZE } from '../config/constants';
-import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, TILESETS, TITLE_IMAGES, WORLD1_BACKGROUND, fillTextureKey } from '../assets/manifest';
-import { createGalleryPlaceholder, createGrayboxTiles, createPlaceholderAtlas, missingFrames } from '../assets/placeholders';
+import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, TILESETS, TITLE_IMAGES, WORLD1_BACKGROUND, fillTextureKey, setTextureDensity } from '../assets/manifest';
+import { createGalleryPlaceholder, createGrayboxTiles, createPlaceholderAtlas, measureAtlasDensity, missingFrames } from '../assets/placeholders';
 import { registerAnimations } from '../assets/animations';
+import { upscaleTexture } from '../assets/upscale';
 import { PALETTE, hex } from '../assets/palette';
 import { REGISTRY_AVAILABLE_JSON } from './BootScene';
 import { LEVELS, mapCacheKey } from '../levels';
 
 export const GRAYBOX_TILES = 'graybox_tiles';
+/** `?upscale`: จำลองไฟล์ความละเอียดใหม่ (src/assets/upscale.ts) */
+export const UPSCALE = new URLSearchParams(window.location.search).has('upscale');
 const ANIMATIONS_KEY = 'animations';
 
 /**
@@ -61,10 +64,20 @@ export class PreloadScene extends Phaser.Scene {
         placeholders.push(atlas.key);
         continue;
       }
-      // atlas จริงส่งมาบางท่า: เติม placeholder เฉพาะ frame ที่ยังไม่มี ลง texture แยก
+      // ?upscale: ขยายไฟล์จริงเป็น density เป้าหมาย เพื่อตรวจว่าโค้ดรองรับไฟล์ความละเอียดใหม่ (ภาพต้องเหมือนเดิม)
+      if (UPSCALE) {
+        const now = measureAtlasDensity(this.textures, atlas);
+        if (now !== null && atlas.density !== undefined && atlas.density % now === 0) upscaleTexture(this.textures, atlas.key, atlas.density / now);
+      }
+      // density ของไฟล์จริง (Codex อาจยังส่งไฟล์ความละเอียดเดิม) ทุก sprite ใช้ค่านี้ผ่าน textureScale
+      const measured = measureAtlasDensity(this.textures, atlas);
+      if (measured === null) console.warn(`[assets] ${atlas.key}: frame size does not match any density, check ART_HANDOFF.md`);
+      const density = measured ?? atlas.density ?? 1;
+      setTextureDensity(atlas.key, density);
+      // atlas จริงส่งมาบางท่า: เติม placeholder เฉพาะ frame ที่ยังไม่มี ลง texture แยก ที่ density เดียวกับไฟล์จริง
       const missing = missingFrames(this.textures, atlas);
       if (missing.size > 0) {
-        createPlaceholderAtlas(this.textures, atlas, { key: fillTextureKey(atlas.key), only: missing });
+        createPlaceholderAtlas(this.textures, atlas, { key: fillTextureKey(atlas.key), only: missing, density });
         partial.push(`${atlas.key} (${missing.size} frames)`);
       }
     }

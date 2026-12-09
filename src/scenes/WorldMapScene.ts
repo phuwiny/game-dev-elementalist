@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, SceneKey } from '../config/constants';
+import { GAME_WIDTH, SceneKey, WORLD_SCALE } from '../config/constants';
 import { PALETTE, hex } from '../assets/palette';
 import { animKey, textureScale } from '../assets/manifest';
 import { textStyle } from '../ui/text';
@@ -75,7 +75,7 @@ export class WorldMapScene extends Phaser.Scene {
       });
     }
 
-    const cursor = this.add.sprite(nodeX(selected, n), NODE_Y - 8, 'player', 'idle_000').setOrigin(0.5, 1).setScale(textureScale('player'));
+    const cursor = this.add.sprite(nodeX(selected, n), NODE_Y - 8, 'player', 'idle_000').setOrigin(0.5, 1).setScale(textureScale('player') * WORLD_SCALE); // หน้าจอนี้ใช้พิกัด logical
     cursor.play(animKey('player', 'idle'));
 
     const info = this.add.text(cx, 270, '', textStyle(12, PALETTE.neutral4)).setOrigin(0.5);
