@@ -32,7 +32,7 @@
 | (ถัดไป) | หน้า Title ใช้โลโก้และฉากของ Codex (Phase E, #29) ตาม mockup | PR นี้ |
 | #3 | (Codex) art/phase-a เดิม รวมอยู่ใน #5 แล้ว | เปิดค้าง ปิดได้ |
 
-ลิงก์อื่น: GDD ฉบับ Claude Docs <https://claude.ai/artifact/MZuWdrBm1rpa1anhEG9ppD> (ฉบับใน repo คือ `docs/GDD.md` เป็นหลัก) · ตัวเล่นทดสอบบน claude.ai <https://claude.ai/artifact/9ZhqvBnLoj4FhthKxjDMYN> (session เดิมเป็นคน publish session ใหม่อัปเดตลิงก์นี้ไม่ได้ ถ้าต้องการให้ build แล้วเปิด `npm run preview` ในเครื่องแทน)
+ลิงก์อื่น: GDD ฉบับ Claude Docs <https://claude.ai/artifact/MZuWdrBm1rpa1anhEG9ppD> (ฉบับใน repo คือ `docs/GDD.md` เป็นหลัก) · ตัวเล่นทดสอบบน claude.ai <https://claude.ai/artifact/DCvFEBkmtfmrF2wBsAuYF8> (artifact `Elemental Spirit` slug `62d7a8b2-5600-4648-bedb-984c997cbfff` ล่าสุดเป็น build ของ `main` @ `57ad0b8` รวม #31 #32 #33 ซึ่งยังไม่ merge วิธีอัปเดต: `npm run build` แล้ว publish ไฟล์ใน `dist/` ทับ slug นี้แบบ patch ส่งเฉพาะไฟล์ที่ hash เปลี่ยน ลบ bundle `assets/index-*.js` ตัวเก่า และใช้ `index.html` ตัวที่ publish ไว้เดิมโดยแก้แค่ชื่อ bundle ส่วนลิงก์เก่า `9ZhqvBnLoj4FhthKxjDMYN` เลิกใช้แล้ว)
 
 ## การตัดสินใจที่ต้องรู้ (ไม่ซ้ำกับ GDD)
 
