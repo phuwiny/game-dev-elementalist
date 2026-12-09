@@ -13,6 +13,7 @@ import { SaveStore } from '../core/SaveStore';
 export const DISPLAY_CHANGED = 'display-changed';
 
 const RESIZE_DEBOUNCE_MS = 150;
+const DPR_POLL_MS = 500;
 
 let mode: DisplayMode = 'fill';
 let current: DisplayLayout | null = null;
@@ -73,13 +74,24 @@ function relayout(game: Phaser.Game): void {
   game.scale.refresh();
 }
 
-/** ฟังการเปลี่ยนขนาดหน้าต่าง (รวม F11 และการลากหน้าต่างข้ามจอที่ dpr ต่างกัน) */
+/**
+ * ฟังการเปลี่ยนขนาดหน้าต่าง (รวม F11) และการเปลี่ยน devicePixelRatio
+ * ลากหน้าต่างข้ามจอ Retina/จอธรรมดาบน macOS ขนาด CSS เท่าเดิม จึงไม่มี resize
+ * ใช้การเช็ก dpr เป็นช่วงแทน matchMedia เพราะทดสอบ event ของ matchMedia ใน headless browser ไม่ได้
+ */
 export function attachDisplay(game: Phaser.Game): void {
   let timer: number | undefined;
-  window.addEventListener('resize', () => {
+  const schedule = (): void => {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => relayout(game), RESIZE_DEBOUNCE_MS);
-  });
+  };
+  window.addEventListener('resize', schedule);
+  let dpr = window.devicePixelRatio;
+  window.setInterval(() => {
+    if (window.devicePixelRatio === dpr) return;
+    dpr = window.devicePixelRatio;
+    schedule();
+  }, DPR_POLL_MS);
 }
 
 /** scale ของ canvas เทียบกับพิกัด logical 640×360 */

@@ -95,6 +95,18 @@ with sync_playwright() as pw:
     check(near((s['left'] * 1.25) % 1, 0) and near((s['top'] * 1.25) % 1, 0), f"pixel-perfect dpr 1.25: offset on whole device px ({s['left']}, {s['top']})")
     ctx.close()
 
+    # ---- dpr changes, window size stays (ลากหน้าต่างจากจอ Retina ไปจอธรรมดาบน macOS) ----
+    ctx, page = open_page(1280, 720, dpr=2, mode='pixel-perfect')
+    s = state(page)
+    check(s['w'] == 2560 and near(s['cssW'], 1280), f"dpr 2: canvas 2560 shown at 1280 CSS px ({s['w']}, {s['cssW']})")
+    cdp = ctx.new_cdp_session(page)
+    cdp.send('Emulation.setDeviceMetricsOverride', {'width': 1280, 'height': 720, 'deviceScaleFactor': 1, 'mobile': False})
+    page.wait_for_timeout(1000)
+    s = state(page)
+    check(page.evaluate('() => window.devicePixelRatio') == 1 and s['w'] == 1280 and near(s['cssW'], 1280),
+          f"dpr 2 → 1, same window: canvas 1280 shown 1:1 ({s['w']}, {s['cssW']})")
+    ctx.close()
+
     # ---- resize mid-level ----
     ctx, page = open_page(1280, 720)
     start_level(page)
