@@ -50,3 +50,18 @@ describe('textureScale follows the detected file density', () => {
   });
   it('unknown keys are density 1', () => expect(textureScale('nope')).toBe(1));
 });
+
+import { isMultiAtlas } from '../src/core/Density';
+
+describe('isMultiAtlas', () => {
+  it('detects a TexturePacker multipack json (textures array)', () =>
+    expect(isMultiAtlas({ textures: [{ image: 'boss-0.png', frames: [] }, { image: 'boss-1.png', frames: [] }] })).toBe(true));
+  it('treats a single-page hash or array atlas as normal', () => {
+    expect(isMultiAtlas({ frames: { idle_000: {} }, meta: {} })).toBe(false);
+    expect(isMultiAtlas({ frames: [], meta: {} })).toBe(false);
+  });
+  it('is false for anything that is not an object', () => {
+    expect(isMultiAtlas(null)).toBe(false);
+    expect(isMultiAtlas('x')).toBe(false);
+  });
+});
