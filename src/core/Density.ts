@@ -29,12 +29,9 @@ export function scaleDensity(declaredSize: number, declaredDensity: number, dens
   return (declaredSize * density) / declaredDensity;
 }
 
-/** ขนาดสูงสุดของภาพ atlas หนึ่งหน้า (ART_HANDOFF.md หัวข้อ 3.0) ใหญ่กว่านี้ต้องแบ่งหน้าแบบ multipack */
-export const MAX_ATLAS_PAGE = 4096;
-
 /**
  * JSON ของ atlas แบบหลายหน้า (TexturePacker multipack: `{ textures: [{ image, frames }, ...] }`)
- * atlas ที่ density 3 ใหญ่เกินหน้าเดียวได้ (บอส 576×576 ต่อ frame) จึงต้องรองรับทั้งสองแบบใน path JSON เดิม
+ * atlas ที่ density 3 ใหญ่เกินหน้าเดียวได้ (บอส 576×576 ต่อ frame, หน้าละไม่เกิน 4096×4096 ตาม ART_HANDOFF.md หัวข้อ 3.3) จึงต้องรองรับทั้งสองแบบใน path JSON เดิม
  */
 export function isMultiAtlas(json: unknown): boolean {
   return typeof json === 'object' && json !== null && Array.isArray((json as { textures?: unknown }).textures);

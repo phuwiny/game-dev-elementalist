@@ -70,7 +70,7 @@ export class PreloadScene extends Phaser.Scene {
         continue;
       }
       // ?upscale: ขยายไฟล์จริงเป็น density เป้าหมาย เพื่อตรวจว่าโค้ดรองรับไฟล์ความละเอียดใหม่ (ภาพต้องเหมือนเดิม)
-      // boss ข้ามไว้: ขยาย 3 เท่าเป็น texture เดียว 3072×4662 ใหญ่เกินหน่วยความจำของ browser ทดสอบ (ไฟล์จริงต้องแบ่งหน้า ART_HANDOFF.md หัวข้อ 3.0)
+      // boss ข้ามไว้: ขยาย 3 เท่าเป็น texture เดียว 3072×4662 ใหญ่เกินหน่วยความจำของ browser ทดสอบ (ไฟล์จริงต้องแบ่งหน้า ART_HANDOFF.md หัวข้อ 3.3)
       if (UPSCALE && atlas.key !== 'boss_bramble_king' && this.textures.get(atlas.key).source.length === 1) {
         const now = measureAtlasDensity(this.textures, atlas);
         if (now !== null && atlas.density !== undefined && atlas.density % now === 0) upscaleTexture(this.textures, atlas.key, atlas.density / now);
