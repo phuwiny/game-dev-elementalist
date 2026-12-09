@@ -1,6 +1,6 @@
 # STATUS — สถานะงานและบันทึกส่งต่อ
 
-อัปเดตล่าสุด 2026-11-04 · ใช้เอกสารนี้เริ่มงานต่อใน session ใหม่ของ Claude (Claude Code หรือ chat ใหม่) อ่านคู่กับ `CLAUDE.md`, `docs/GDD.md` และ `ART_HANDOFF.md`
+อัปเดตล่าสุด 2026-12-09 · ใช้เอกสารนี้เริ่มงานต่อใน session ใหม่ของ Claude (Claude Code หรือ chat ใหม่) อ่านคู่กับ `CLAUDE.md`, `docs/GDD.md` และ `ART_HANDOFF.md`
 
 ## สถานะตอนนี้
 
@@ -30,13 +30,17 @@
 | #23 | แก้ `thorn_beetle_death` ใน manifest เป็น 5 frame ตามภาพที่ส่ง + test ว่า atlas จริงมีทุก frame ที่ manifest ประกาศ | merged |
 | (ถัดไป) | Concept art gallery ปลดล็อกด้วย Spirit Shard (ภาพแทนชั่วคราวจนกว่า Codex จะส่ง) | PR นี้ |
 | (ถัดไป) | หน้า Title ใช้โลโก้และฉากของ Codex (Phase E, #29) ตาม mockup | PR นี้ |
+| (ถัดไป) | ความละเอียดตามจอ: canvas scale จำนวนเต็ม, โหมด Fill / Pixel-perfect ในหน้า Settings | PR นี้ |
 | #3 | (Codex) art/phase-a เดิม รวมอยู่ใน #5 แล้ว | เปิดค้าง ปิดได้ |
 
 ลิงก์อื่น: GDD ฉบับ Claude Docs <https://claude.ai/artifact/MZuWdrBm1rpa1anhEG9ppD> (ฉบับใน repo คือ `docs/GDD.md` เป็นหลัก) · ตัวเล่นทดสอบบน claude.ai <https://claude.ai/artifact/9ZhqvBnLoj4FhthKxjDMYN> (session เดิมเป็นคน publish session ใหม่อัปเดตลิงก์นี้ไม่ได้ ถ้าต้องการให้ build แล้วเปิด `npm run preview` ในเครื่องแทน)
 
 ## การตัดสินใจที่ต้องรู้ (ไม่ซ้ำกับ GDD)
 
-- **ความละเอียด:** พิกัด logical 640×360 สำหรับเมนูและ HUD (`useUiCamera` ใน `src/ui/screen.ts`) canvas จริง 1280×720 (`RENDER_SCALE = 2`) กล้องในด่าน zoom 3 (`WORLD_SCALE = 1.5` × `RENDER_SCALE`) ภาพ 16 px ขยายเป็นจำนวนเต็มพอดี
+- **ความละเอียด:** พิกัด logical 640×360 สำหรับเมนูและ HUD (`useUiCamera` ใน `src/ui/screen.ts`) canvas จริงเป็น scale จำนวนเต็มของ 640×360 ตามจอ นับ pixel จริงของจอ (CSS px × `devicePixelRatio`) สูงสุด 6 (`MAX_RENDER_SCALE`) กติกาอยู่ใน `src/core/Display.ts` (`computeLayout`, unit test `tests/display.test.ts`) ส่วนที่แตะ DOM/Phaser อยู่ใน `src/systems/Display.ts` ใช้ `renderScale()` และ `worldZoom()` (= `WORLD_SCALE` × `renderScale()`) แทนค่าคงที่ `RENDER_SCALE`/`WORLD_ZOOM` เดิม มุมมองในด่านกว้าง 426.67 world px เท่ากันทุก scale
+  - **สองโหมด** เลือกที่แถว `Display` ในหน้า Settings บันทึกใน localStorage key `display`: **Fill** (ค่าเริ่มต้น) ใช้ scale ใหญ่สุดที่พอดีหน้าต่าง ต่ำสุด 2 แล้วให้ `Phaser.Scale.FIT` ยืดเต็มหน้าต่าง (จอ 1080p เต็มจอได้ 1920×1080 พอดี แต่ tile ใน 1 texel = 4.5 pixel ไม่เท่ากันทุกช่อง) **Pixel-perfect** ใช้ scale เลขคู่เท่านั้น กล่อง `#game` มีขนาด CSS = canvas ÷ dpr วางกลางจอด้วย margin ที่ปัดเป็น pixel จริงเต็มหน่วย ภาพคมทุก pixel แลกกับขอบดำ (1080p ได้ 1280×720 กลางจอ) ถ้าหน้าต่างเล็กกว่า 1280×720 pixel จริงใช้แบบ Fill
+  - **ย่อ/ขยายหน้าต่างระหว่างเล่น** (debounce 150 ms) ถ้า scale เปลี่ยน `game.scale.setGameSize` แล้วส่ง `DISPLAY_CHANGED` กล้องที่ลงทะเบียนผ่าน `onRenderScaleChanged` (UI ทุกหน้าและกล้องด่าน) ตั้ง zoom ใหม่ `ParallaxBackground` วางกลางกล้องใหม่ทุก frame ข้อความที่สร้างแล้วไม่วาดใหม่ (`resolution` ตาม scale ตอนสร้าง) จะคมเต็มที่เมื่อเข้าหน้าใหม่
+  - `?lowres` ยังบังคับ canvas 640×360 สำหรับ e2e ส่วน `tests/e2e/display.py` ทดสอบ scale จริง (ไม่ใช้ `?lowres`)
 - **Aclaire V4:** atlas `player` วาดที่ `density: 2` (frame 96×128, run 128×128, attack 192×128) ในด่านแสดงที่ scale 1/3 = สูง ~41 px ในพิกัดด่าน (~62 px บนจอ logical) hitbox 11×31 px ในด่าน (~16×46 logical เท้าถึงหน้าผาก) กระโดดสูงสุด ~64 px
 - **ฉากและศัตรู:** Codex ยังวาดขนาดเดิม (tile 16, ศัตรู 32, palette 35 สี) ผู้ใช้อนุมัติภาพทดสอบสไตล์ World 1 แล้ว
 - **ภูต density 2:** Valvaliz/Eathy ใช้ภาพ expression v2 (64×64) ใน atlas `spirits_hd` (`public/assets/sprites/spirits/hd/` คัดลอกจาก `art/previews/phase_b/2026-11-04_spirit_expressions_v2/` แบบ byte-identical ตามที่ผู้ใช้อนุมัติ) ส่วน Burnil/Wata ยังอยู่ใน `spirits` 32×32 ทุกจุดที่แสดงภูต (companion, ภูตในด่าน, icon ตอน "joined!") สร้างผ่าน `src/assets/spirits.ts` ซึ่งเลือก atlas ด้วย `spiritAtlasKey` และตั้ง scale ตาม density ให้ขนาดในเกม 32×32 เท่ากันทุกตน ในด่านภาพ density 2 แสดงที่ 1.5 pixel canvas ต่อ texel (ไม่เป็นจำนวนเต็ม) และใน `?lowres` เหลือ 0.75
@@ -82,6 +86,7 @@ python3 tests/e2e/w1_bot.py w1_3 clean --boss   # ด่าน 1-3 + สู้�
 python3 tests/e2e/lab_test.py                   # Elements Lab 38 checks
 python3 tests/e2e/flow.py                       # เมนู, World Map, เซฟ, Game Over
 python3 tests/e2e/boss_reset.py                 # สนามบอส: ประตูปิด, ตายแล้วรีเซ็ต, phase 1→3
+python3 tests/e2e/display.py [shot_dir]          # canvas ตามจอ: Fill / Pixel-perfect, dpr 1.25, ย่อขยายหน้าต่างกลางด่าน
 python3 tests/e2e/oneway.py                     # แท่น one-way: ทะลุจากล่าง ลงยืนจากบน
 python3 tests/e2e/music.py                      # เพลง: เริ่มหลังกดปุ่มแรก, เปลี่ยนตาม scene/บอส, pause เบาลง, M ปิด, jingle, ไฟล์จริงแทน score
 python3 tests/e2e/shards.py                     # Spirit Shard: เก็บครบ 9 ชิ้นด้วย input จริง (hop/เผาลัง), บันทึกเมื่อผ่านด่านเท่านั้น, HUD/Stage Clear/เงาชิ้นที่เก็บแล้ว
