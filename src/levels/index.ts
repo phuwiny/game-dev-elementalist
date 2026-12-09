@@ -1,4 +1,5 @@
 import { ElementType } from '../core/Element';
+import type { WorldDef } from '../core/StageSelect';
 import { GRAYBOX_LEVEL } from './graybox';
 import { LAB_LEVEL } from './lab';
 
@@ -26,6 +27,26 @@ export const ADVENTURE_LEVELS: readonly LevelDef[] = [
     startSpirits: [ElementType.Fire],
     boss: 'bramble_king',
   },
+];
+
+/**
+ * โลกทั้ง 5 ใน Stage Select (GDD หัวข้อ 3 ตารางโลก) รวม 14 ด่าน
+ * ด่านที่มี `level` เข้าเล่นได้เมื่อปลดล็อก ด่านอื่นยังไม่มีข้อมูลในเกม แสดงบนแผนที่แบบล็อก
+ */
+export const WORLDS: readonly WorldDef[] = [
+  {
+    index: 1,
+    name: 'Ember Woods',
+    stages: [
+      { code: '1-1', name: 'Ember Trail', level: 'w1_1' },
+      { code: '1-2', name: 'Burning Canopy', level: 'w1_2' },
+      { code: '1-3', name: 'Bramble Hollow', level: 'w1_3', boss: 'Bramble King' },
+    ],
+  },
+  { index: 2, name: 'Tidal Caverns', stages: [{ code: '2-1' }, { code: '2-2' }, { code: '2-3', boss: 'Magma Serpent' }] },
+  { index: 3, name: 'Sky Cliffs', stages: [{ code: '3-1' }, { code: '3-2' }, { code: '3-3', boss: 'Tempest Roc' }] },
+  { index: 4, name: 'Stone Citadel', stages: [{ code: '4-1' }, { code: '4-2' }, { code: '4-3', boss: 'Moat Hydra' }] },
+  { index: 5, name: 'Spirit Sanctum', stages: [{ code: '5-1' }, { code: '5-2', boss: 'Hollow Warden' }] },
 ];
 
 /** ด่านทดสอบระหว่างพัฒนา */
