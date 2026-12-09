@@ -620,9 +620,29 @@
         "h": 48
       }
     },
-    "stage_focus_ring": {
+    "stage_aclaire_pin": {
       "frame": {
         "x": 70,
+        "y": 224,
+        "w": 33,
+        "h": 42
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 33,
+        "h": 42
+      },
+      "sourceSize": {
+        "w": 33,
+        "h": 42
+      }
+    },
+    "stage_focus_ring": {
+      "frame": {
+        "x": 105,
         "y": 224,
         "w": 40,
         "h": 28
@@ -642,7 +662,7 @@
     },
     "stage_shard_collected": {
       "frame": {
-        "x": 112,
+        "x": 147,
         "y": 224,
         "w": 8,
         "h": 10
@@ -662,7 +682,7 @@
     },
     "stage_shard_empty": {
       "frame": {
-        "x": 122,
+        "x": 157,
         "y": 224,
         "w": 8,
         "h": 10
@@ -682,7 +702,7 @@
     },
     "world_map_node_cleared": {
       "frame": {
-        "x": 132,
+        "x": 167,
         "y": 224,
         "w": 16,
         "h": 16
@@ -702,7 +722,7 @@
     },
     "world_map_node_locked": {
       "frame": {
-        "x": 150,
+        "x": 185,
         "y": 224,
         "w": 16,
         "h": 16
@@ -722,7 +742,7 @@
     },
     "world_map_node_open": {
       "frame": {
-        "x": 168,
+        "x": 203,
         "y": 224,
         "w": 16,
         "h": 16
