@@ -29,12 +29,27 @@ function measure(): DisplayLayout {
   });
 }
 
-/** ตั้งขนาดกล่อง #game: px พอดี canvas (pixel-perfect) หรือเต็มหน้าต่าง */
+/** ระยะขอบที่วางกล่องกลางหน้าต่าง ปัดเป็น pixel จริงของจอเต็มหน่วย (ห้ามใช้ translate -50% ที่ได้ครึ่ง pixel แล้วภาพเบลอ) */
+function centerOffset(free: number): number {
+  const dpr = window.devicePixelRatio || 1;
+  return Math.max(0, Math.floor((free * dpr) / 2)) / dpr;
+}
+
+/** ตั้งขนาดกล่อง #game: px พอดี canvas กลางหน้าต่าง (pixel-perfect) หรือเต็มหน้าต่าง */
 function applyContainer(layout: DisplayLayout): void {
   const el = document.getElementById('game');
   if (!el) return;
-  el.style.width = layout.cssWidth === null ? '100%' : `${layout.cssWidth}px`;
-  el.style.height = layout.cssHeight === null ? '100%' : `${layout.cssHeight}px`;
+  if (layout.cssWidth === null || layout.cssHeight === null) {
+    el.style.width = '100%';
+    el.style.height = '100%';
+    el.style.marginLeft = '0';
+    el.style.marginTop = '0';
+    return;
+  }
+  el.style.width = `${layout.cssWidth}px`;
+  el.style.height = `${layout.cssHeight}px`;
+  el.style.marginLeft = `${centerOffset(window.innerWidth - layout.cssWidth)}px`;
+  el.style.marginTop = `${centerOffset(window.innerHeight - layout.cssHeight)}px`;
 }
 
 /** เรียกก่อน new Phaser.Game: อ่านโหมดที่บันทึกไว้ คำนวณขนาด canvas และตั้งกล่อง #game */
