@@ -1,8 +1,8 @@
-"""Display scale: canvas เป็น scale จำนวนเต็มของ 640×360 ตามจอ (needs `npm run build` + preview on :4173).
+"""Display scale: canvas เป็น scale เลขคู่ของ 640×360 ตามจอ (needs `npm run build` + preview on :4173).
 
 usage: python3 display.py [shot_dir]
 ไม่ใช้ ?lowres เพราะต้องทดสอบ scale จริง (software GL จึงช้ากว่า e2e อื่น)
- - fill 1080p: canvas 1920×1080, กล้อง UI zoom 3
+ - fill 1080p: canvas 2560×1440 (scale คู่ 4) ย่อเต็มจอ 1920×1080 แบบ smooth, กล้อง UI zoom 4
  - pixel-perfect 1080p: canvas 1280×720 แสดง 1:1 กลางจอ
  - pixel-perfect dpr 1.25 (Windows scaling 125%): canvas 1280 แสดง 1024 CSS px
  - ขยายหน้าต่างระหว่างเล่นในด่าน: canvas, กล้องด่าน, กล้อง HUD ปรับตาม มุมมองด่านกว้างเท่าเดิม
@@ -25,7 +25,7 @@ STATE_JS = """() => {
   const game = cam('GameScene'), ui = cam('UIScene') || cam('TitleScene');
   return { w: g.canvas.width, h: g.canvas.height, cssW: r.width, cssH: r.height, left: r.left, top: r.top,
     gameZoom: game && game.zoom, gameCamW: game && game.width, viewW: game && game.worldView.width,
-    uiZoom: ui && ui.zoom, uiCamW: ui && ui.width };
+    uiZoom: ui && ui.zoom, uiCamW: ui && ui.width, rendering: getComputedStyle(g.canvas).imageRendering };
 }"""
 
 
@@ -72,8 +72,10 @@ with sync_playwright() as pw:
     # ---- fill 1080p ----
     ctx, page = open_page(1920, 1080)
     s = state(page)
-    check((s['w'], s['h']) == (1920, 1080), f"fill 1080p: canvas 1920×1080 ({s['w']}×{s['h']})")
-    check(near(s['uiZoom'], 3), f"fill 1080p: Title camera zoom 3 ({s['uiZoom']})")
+    check((s['w'], s['h']) == (2560, 1440), f"fill 1080p: canvas 2560×1440 ({s['w']}×{s['h']})")
+    check(near(s['cssW'], 1920) and near(s['cssH'], 1080), f"fill 1080p: scaled down to fill 1920×1080 ({s['cssW']}×{s['cssH']})")
+    check(s['rendering'] == 'auto', f"fill 1080p: smooth scaling, not nearest ({s['rendering']})")
+    check(near(s['uiZoom'], 4), f"fill 1080p: Title camera zoom 4 ({s['uiZoom']})")
     shot(page, 'fill_1080p')
     ctx.close()
 
@@ -83,6 +85,7 @@ with sync_playwright() as pw:
     check((s['w'], s['h']) == (1280, 720), f"pixel-perfect 1080p: canvas 1280×720 ({s['w']}×{s['h']})")
     check(near(s['cssW'], 1280) and near(s['cssH'], 720), f"pixel-perfect 1080p: shown 1:1 ({s['cssW']}×{s['cssH']})")
     check(near(s['left'], 320) and near(s['top'], 180), f"pixel-perfect 1080p: centered at (320, 180) ({s['left']}, {s['top']})")
+    check(s['rendering'] == 'pixelated', f"pixel-perfect 1080p: nearest ({s['rendering']})")
     shot(page, 'pixel_perfect_1080p')
     ctx.close()
 
@@ -115,9 +118,9 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width': 1920, 'height': 1080})
     page.wait_for_timeout(600)
     s = state(page)
-    check(s['w'] == 1920, f"resize mid-level: canvas 1920 ({s['w']})")
-    check(near(s['gameZoom'], 4.5) and s['gameCamW'] == 1920, f"resize mid-level: level camera zoom 4.5, width 1920 ({s['gameZoom']}, {s['gameCamW']})")
-    check(near(s['uiZoom'], 3) and s['uiCamW'] == 1920, f"resize mid-level: HUD camera zoom 3, width 1920 ({s['uiZoom']}, {s['uiCamW']})")
+    check(s['w'] == 2560, f"resize mid-level: canvas 2560 ({s['w']})")
+    check(near(s['gameZoom'], 6) and s['gameCamW'] == 2560, f"resize mid-level: level camera zoom 6, width 2560 ({s['gameZoom']}, {s['gameCamW']})")
+    check(near(s['uiZoom'], 4) and s['uiCamW'] == 2560, f"resize mid-level: HUD camera zoom 4, width 2560 ({s['uiZoom']}, {s['uiCamW']})")
     check(near(s['viewW'], VIEW_W), f"resize mid-level: level view still {VIEW_W:.2f} world px ({s['viewW']})")
     shot(page, 'resize_mid_level')
 

@@ -61,9 +61,19 @@ export function initDisplay(): DisplayLayout {
   return current;
 }
 
+/**
+ * fill: canvas ใหญ่กว่าจอแล้วให้ browser ย่อ ต้องย่อแบบ smooth ถ้าใช้ nearest pixel จะหนาไม่เท่ากันอีก
+ * ตั้งเป็น inline style ทับค่าที่ Phaser ตั้งให้เองเมื่อ pixelArt (CSS ใน index.html แพ้ inline style)
+ */
+function applySmoothing(canvas: HTMLCanvasElement, layout: DisplayLayout): void {
+  if (layout.smooth) Phaser.Display.Canvas.CanvasInterpolation.setBicubic(canvas);
+  else Phaser.Display.Canvas.CanvasInterpolation.setCrisp(canvas);
+}
+
 function relayout(game: Phaser.Game): void {
   const next = measure();
   applyContainer(next);
+  if (game.canvas) applySmoothing(game.canvas, next);
   const changed = next.renderScale !== current?.renderScale;
   current = next;
   if (changed) {
@@ -80,6 +90,12 @@ function relayout(game: Phaser.Game): void {
  * ใช้การเช็ก dpr เป็นช่วงแทน matchMedia เพราะทดสอบ event ของ matchMedia ใน headless browser ไม่ได้
  */
 export function attachDisplay(game: Phaser.Game): void {
+  // Phaser ตั้ง crisp ให้ canvas ตอน boot จึงตั้งทับหลังจากนั้น
+  const smoothing = (): void => {
+    if (current && game.canvas) applySmoothing(game.canvas, current);
+  };
+  smoothing();
+  game.events.once(Phaser.Core.Events.READY, smoothing);
   let timer: number | undefined;
   const schedule = (): void => {
     window.clearTimeout(timer);
