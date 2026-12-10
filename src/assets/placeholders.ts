@@ -819,8 +819,57 @@ function paintUi(p: PixelPen, f: FrameInfo): void {
     case 'cursor_arrow':
       for (let i = 0; i < 4; i += 1) p.rect(1 + i, i, 1, 8 - i * 2, C.gold);
       return;
+    case 'stage_aclaire_pin':
+      // หมุดวงกลมทอง ปลายแหลมลงล่าง (ปลายอยู่ที่ขอบล่างของ frame)
+      p.disc(16, 15, 15, C.outline);
+      p.disc(16, 15, 13, C.gold);
+      p.disc(16, 15, 10, C.neutral1);
+      for (let i = 0; i < 11; i += 1) p.rect(16 - Math.max(0, 5 - Math.floor(i / 2)), 30 + i, Math.max(1, 11 - i), 1, C.gold);
+      return;
+    case 'stage_focus_ring':
+      p.rect(0, 4, f.w, f.h - 8, C.outline);
+      p.rect(2, 6, f.w - 4, f.h - 12, C.gold);
+      p.rect(4, 8, f.w - 8, f.h - 16, C.outline);
+      return;
+    case 'stage_shard_empty':
+    case 'stage_shard_collected': {
+      const fill = f.name.endsWith('collected') ? C.pink2 : C.neutral1;
+      for (let i = 0; i < 5; i += 1) p.rect(4 - i, i, i * 2, 1, C.outline);
+      for (let i = 0; i < 5; i += 1) p.rect(i, 5 + i, 8 - i * 2, 1, C.outline);
+      p.rect(3, 2, 2, 6, fill);
+      p.rect(2, 4, 4, 2, fill);
+      return;
+    }
+    case 'hud_portrait_frame':
+      // กรอบหน้าวงกลมซ้าย + รางเกจว่างสองแถว (ตำแหน่งตาม art/reports/phase_e.md)
+      p.disc(36, 37, 34, C.outline);
+      p.disc(36, 37, 31, C.gold);
+      p.disc(36, 37, 28, C.skin3);
+      p.rect(77, 19, 80, 12, C.outline);
+      p.rect(79, 21, 76, 8, C.neutral1);
+      p.rect(77, 36, 80, 12, C.outline);
+      p.rect(79, 38, 76, 8, C.neutral1);
+      return;
+    case 'hud_fill_hp':
+      p.rect(0, 0, f.w, f.h, C.fire2);
+      p.rect(0, 0, f.w, 2, C.fire);
+      return;
+    case 'hud_fill_spirit':
+      p.rect(0, 0, f.w, f.h, C.water2);
+      p.rect(0, 0, f.w, 2, C.water3);
+      return;
+    case 'hud_fill_denied':
+      p.rect(0, 0, f.w, f.h, C.highlight);
+      return;
     default:
       break;
+  }
+  const flame = /^hud_flame_(\w+)$/.exec(f.name);
+  if (flame) {
+    const color = ELEMENT_COLORS[flame[1]] ?? C.magic;
+    p.disc(36, 37, 36, color);
+    p.rect(40, 0, 120, 6, color);
+    return;
   }
   const icon = /^element_icon_(\w+)_(normal|locked)$/.exec(f.name);
   if (icon) {

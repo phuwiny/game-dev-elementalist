@@ -495,6 +495,14 @@ Spirit Knight ต้องมี 4 ชุดสีเกราะตามสี
 | button | 96×24 | normal, hover, pressed (เกมยืดความกว้างแบบ 9-slice ขอบ 4 px ตามข้อความ ความสูงคงที่ 24) |
 | cursor_arrow | 8×8 | — |
 | world_map_node | 16×16 | locked, open, cleared (frame `world_map_node_locked` ฯลฯ เกมขยาย 2 เท่าบนแผนที่โลก) |
+| stage_aclaire_pin | 33×42 | หมุดเลือกด่านใน Stage Select (Phase E) origin (0.5, 1) ปลายหมุดอยู่ขอบล่าง |
+| stage_focus_ring | 40×28 | วงแหวนโฟกัสหลังจุดด่านที่เลือก (scale 1) |
+| stage_shard_empty / stage_shard_collected | 8×10 | Spirit Shard ต่อ slot ใต้จุดด่าน |
+| hud_flame_fire / water / wind / earth | 164×74 | เปลวรอบกรอบหน้า HUD ตามธาตุที่เลือก (Phase E) |
+| hud_portrait_frame | 164×74 | กรอบอัญมณี หน้าเอแคลร์ยิ้มปิดปาก และรางเกจว่าง |
+| hud_fill_hp / hud_fill_spirit / hud_fill_denied | 76×8 | เกจ HP / Spirit Energy (เกมตัดจากซ้ายตามค่า) และสีกะพริบเมื่อพลังไม่พอ |
+
+**HUD ซ้ายบน (Phase E)** แทนแถวหัวใจและ `energy_bar_*` เดิม (frame เดิมยังอยู่ใน atlas แต่ HUD ไม่ใช้แล้ว) วางทุกชั้นด้วย origin (0, 0) เทียบมุม HUD (6, 5) logical จากล่างขึ้นบน: `hud_flame_<ธาตุ>` (0, 0) ซ่อนเมื่อยังไม่มีธาตุ → `hud_portrait_frame` (0, 0) → `hud_fill_hp` (79, 21) พร้อมขีดแบ่งช่องตาม maxHp → `hud_fill_spirit` หรือ `hud_fill_denied` (79, 38) → `element_slot_select` (64 + 24i, 46) ซ่อนเมื่อยังไม่มีธาตุ → `element_icon_<ธาตุ>_normal/locked` (66 + 24i, 48) เรียงไฟ น้ำ ลม ดิน ไอคอนบอกสถานะปลดล็อก ส่วนเปลวและวงแหวนบอกธาตุที่เลือก ตอนพลังไม่พอเกจกะพริบ `hud_fill_denied` เต็มรางทุก 80 ms
 
 **Bitmap font HUD** (`font_hud.png` + `font_hud.xml` รูปแบบ BMFont XML): ตัวเลข 0–9, A–Z, เครื่องหมาย `× : / - + !` ขนาด glyph 8×8 logical (ไฟล์ใหม่ glyph 16×16, `<info size="16">` และ x/y/width/height/xadvance/lineHeight ×2 เกมวัด density จาก `size`)
 
@@ -509,6 +517,16 @@ Spirit Knight ต้องมี 4 ชุดสีเกราะตามสี
 
 - วาด density 2 ใช้ master palette แสดงแบบ nearest ไม่มีตัวละครหรือภูตบนหน้า Title (ดาบของ Aclaire เป็นส่วนหนึ่งของโลโก้)
 - เมนูวางทับฉากที่ y 133–265 (ปุ่ม 204×24 กึ่งกลาง x=320) และข้อความที่ y 276–340 ห้ามวางรายละเอียด contrast สูงในบริเวณนี้ ภาพอ้างอิงคือ `art/mockups/2026-11-29_title_mockup.png`
+
+### 7.5 Stage Select (Phase E)
+
+| key | ไฟล์ | ขนาด | โลก |
+|---|---|---|---|
+| `stage_select_world_1` … `stage_select_world_5` | `public/assets/stage_select/world_1.png` … `world_5.png` | 640×360 ทึบ แสดงเต็มจอ | Ember Woods, Tidal Caverns, Sky Cliffs, Stone Citadel, Spirit Sanctum |
+
+- แถบในภาพ (logical): หัวข้อ y 0–65, แผนที่ y 65–235, ข้อมูลด่าน y 235–300, ปุ่มโลกและคำสั่ง y 300–360 เกมวาดชื่อโลก ยอด Shard เส้นทาง เลขด่าน และคำสั่งทับเอง ภาพไม่ต้องมีข้อความ
+- เส้นทางที่ y=178 จุดด่าน x=110, 320, 530 (3 ด่าน) หรือ x=198, 442 (2 ด่าน) ใช้ `world_map_node_*` scale 2, `stage_focus_ring` หลังจุดที่เลือก, `stage_aclaire_pin` origin (0.5, 1) ที่ (x, 166), เลขด่าน y=202, Shard 3 ช่อง y=222 ห่างกัน 11 px
+- ภาพอ้างอิง `art/mockups/2026-12-08_stage_select_production.png` ถ้าโหลดภาพไม่ได้ เกมใช้สีพื้นแทน
 
 ---
 

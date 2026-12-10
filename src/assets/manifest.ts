@@ -114,6 +114,15 @@ export const TITLE_IMAGES = {
 } as const;
 
 /**
+ * ภาพฉาก Stage Select ต่อโลก (Phase E, art/reports/phase_e.md, ART_HANDOFF.md หัวข้อ 7.5) 640×360 ทึบ แสดงเต็มจอ
+ * เรียงโลก 1–5 ถ้าโหลดไม่ได้ WorldMapScene ใช้สีพื้นแทน
+ */
+export const STAGE_SELECT_IMAGES: readonly { key: string; png: string }[] = [1, 2, 3, 4, 5].map((n) => ({
+  key: `stage_select_world_${n}`,
+  png: `assets/stage_select/world_${n}.png`,
+}));
+
+/**
  * bitmap font ของ HUD (BMFont XML, ART_HANDOFF.md หัวข้อ 7) มีเฉพาะ A–Z, 0–9 และ `× : / - + !`
  * ถ้าโหลดไม่ได้ src/ui/hudText.ts ใช้ font ของระบบแทน
  */
@@ -402,6 +411,17 @@ export const ATLASES: AtlasDef[] = [
         { name: 'button_hover', width: 96, height: 24 },
         { name: 'button_pressed', width: 96, height: 24 },
         { name: 'cursor_arrow', width: 8, height: 8 },
+        // Stage Select (Phase E): หมุดเลือกด่าน, วงแหวนโฟกัส, Spirit Shard ต่อ slot
+        { name: 'stage_aclaire_pin', width: 33, height: 42 },
+        { name: 'stage_focus_ring', width: 40, height: 28 },
+        { name: 'stage_shard_empty', width: 8, height: 10 },
+        { name: 'stage_shard_collected', width: 8, height: 10 },
+        // HUD แบบรูปเอแคลร์ (Phase E): เปลวตามธาตุ, กรอบหน้า, เกจ HP / Spirit Energy
+        ...ELEMENT_KEYS.map((el) => ({ name: `hud_flame_${el}`, width: 164, height: 74 })),
+        { name: 'hud_portrait_frame', width: 164, height: 74 },
+        { name: 'hud_fill_hp', width: 76, height: 8 },
+        { name: 'hud_fill_spirit', width: 76, height: 8 },
+        { name: 'hud_fill_denied', width: 76, height: 8 },
       ],
     },
     UI_ART_DENSITY,
