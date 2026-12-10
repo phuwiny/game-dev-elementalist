@@ -1,5 +1,7 @@
 import { ElementType } from '../core/Element';
 import type { WorldDef } from '../core/StageSelect';
+import { type LintRules, SINGLE_JUMP_RULES, WATER_WORLD_RULES } from '../core/LevelLint';
+import type { MusicName } from '../assets/scores';
 import { GRAYBOX_LEVEL } from './graybox';
 import { LAB_LEVEL } from './lab';
 
@@ -49,6 +51,24 @@ export const WORLDS: readonly WorldDef[] = [
   { index: 5, name: 'Spirit Sanctum', stages: [{ code: '5-1' }, { code: '5-2', boss: 'Hollow Warden' }] },
 ];
 
+/** ค่าต่อโลกที่ gameplay ใช้ (แยกจาก `WORLDS` ที่เป็นข้อมูลหน้า Stage Select) */
+export interface WorldRules {
+  /** เพลงของด่านในโลกนี้ */
+  music: MusicName;
+  /** กฎ LevelLint ของด่านในโลกนี้ (ตามธาตุที่ผู้เล่นมีและการเคลื่อนที่ที่ทำได้) */
+  lint: LintRules;
+}
+
+/**
+ * key = `WorldDef.index` โลกที่มีด่านเล่นได้ต้องมีค่าในตารางนี้ (tests/worlds.test.ts)
+ * เพิ่มโลกถัดไปพร้อมด่านแรกของโลกนั้น เพราะกฎ lint ขึ้นกับธาตุที่ผู้เล่นมีในโลกนั้น
+ */
+export const WORLD_RULES: Readonly<Partial<Record<number, WorldRules>>> = {
+  1: { music: 'world1', lint: SINGLE_JUMP_RULES },
+  // ยังไม่มีแทร็กของโลก 2 ใช้เพลงโลก 1 ไปก่อน
+  2: { music: 'world1', lint: WATER_WORLD_RULES },
+};
+
 /** ด่านทดสอบระหว่างพัฒนา */
 export const DEV_LEVELS: readonly LevelDef[] = [
   { key: 'lab', name: 'Elements Lab (Phase 2)', rows: LAB_LEVEL },
@@ -74,4 +94,19 @@ export function isAdventure(key: string): boolean {
 export function nextAdventureLevel(key: string): string | null {
   const i = ADVENTURE_ORDER.indexOf(key);
   return i >= 0 && i < ADVENTURE_ORDER.length - 1 ? ADVENTURE_ORDER[i + 1] : null;
+}
+
+/** โลกของด่านนี้ หรือ undefined ถ้าเป็นด่านทดสอบ */
+export function worldOfLevel(key: string): WorldDef | undefined {
+  return WORLDS.find((w) => w.stages.some((st) => st.level === key));
+}
+
+/** ค่าต่อโลกของด่านนี้ (ด่านทดสอบใช้ของโลก 1) */
+export function levelRules(key: string): WorldRules {
+  return WORLD_RULES[worldOfLevel(key)?.index ?? 1] ?? WORLD_RULES[1]!;
+}
+
+/** เพลงของด่าน */
+export function levelMusic(key: string): MusicName {
+  return levelRules(key).music;
 }
