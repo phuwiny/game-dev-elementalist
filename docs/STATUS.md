@@ -49,7 +49,7 @@
   - atlas ใหญ่เกิน 4096 ต่อหน้า (บอส) ใช้ TexturePacker multipack ที่ path JSON เดิม: `BootScene` อ่าน JSON แล้ว `PreloadScene` ใช้ `load.multiatlas`
   - `?upscale` ขยายไฟล์จริงแบบ nearest ตอนโหลดเป็น density เป้าหมาย (ยกเว้น boss เพราะ texture ใหญ่เกิน browser ทดสอบ) ใช้จำลองไฟล์ความละเอียดใหม่ หน้าตาต้องเหมือนเดิมทุกอย่าง
 - **Aclaire V4:** atlas `player` วาดที่ `density: 2` ต่อ logical px (ระบบใหม่เรียก density 3 ต่อ world px ไฟล์เดียวกัน) (frame 96×128, run 128×128, attack 192×128) ในด่านแสดงที่ scale 1/3 = สูง ~41 px ในพิกัดด่าน (~62 px บนจอ logical) hitbox 11×31 px ในด่าน (~16×46 logical เท้าถึงหน้าผาก) กระโดดสูงสุด ~64 px
-- **ฉากและศัตรู:** Codex ยังวาดขนาดเดิม (tile 16, ศัตรู 32, palette 35 สี) ผู้ใช้อนุมัติภาพทดสอบสไตล์ World 1 แล้ว ผู้ใช้ตัดสินใจ (2026-12-09) ให้วาดใหม่ที่ density 3/2 ทุกชิ้น เริ่มจากชุดทดลอง ART_HANDOFF.md หัวข้อ 3.8
+- **ฉากและศัตรู:** Codex ยังวาดขนาดเดิม (tile 16, ศัตรู 32, palette 35 สี) ผู้ใช้อนุมัติภาพทดสอบสไตล์ World 1 แล้ว ผู้ใช้ตัดสินใจ (2026-12-10) ให้วาดใหม่ที่ density 3 เฉพาะศัตรู บอส และภูตทั้ง 4 ตน ส่วน tileset, ฉากหลัง, FX, วัตถุ, ไอเทม, UI และ font ใช้ไฟล์เดิม เริ่มจากชุดทดลอง ART_HANDOFF.md หัวข้อ 3.8
 - **ภูต density 2:** Valvaliz/Eathy ใช้ภาพ expression v2 (64×64) ใน atlas `spirits_hd` (`public/assets/sprites/spirits/hd/` คัดลอกจาก `art/previews/phase_b/2026-11-04_spirit_expressions_v2/` แบบ byte-identical ตามที่ผู้ใช้อนุมัติ) ส่วน Burnil/Wata ยังอยู่ใน `spirits` 32×32 ทุกจุดที่แสดงภูต (companion, ภูตในด่าน, icon ตอน "joined!") สร้างผ่าน `src/assets/spirits.ts` ซึ่งเลือก atlas ด้วย `spiritAtlasKey` และตั้ง scale ตาม density ให้ขนาดในเกม 32×32 เท่ากันทุกตน ในด่านภาพ density 2 แสดงที่ 1.5 pixel canvas ต่อ texel (ไม่เป็นจำนวนเต็ม) และใน `?lowres` เหลือ 0.75
 - **UI ของ Codex:** `src/ui/widgets.ts` มี `addPanel` (9-slice ขอบ 16), `MenuButton` (button_* ยืดแบบ 9-slice ขอบ 4 ตามความกว้างข้อความ: hover = รายการที่เลือก, pressed = ตอนกดยืนยัน) และ `addCursor` ใช้ที่ Title (ปุ่ม + ลูกศร), Settings (กล่อง + ลูกศร), Pause (กล่อง), Stage Clear / Game Over (กล่อง + ปุ่ม ENTER/ESC) e2e อ่านรายการที่เลือกใน Title จาก `TitleScene.selectedLabel` (เดิมดูจากข้อความที่ขึ้นต้นด้วย `>`)
 - **font_hud:** ใช้กับตัวเลขและชื่อบอสบน HUD (`src/ui/hudText.ts`, scale 2 = ช่องสูง 16 logical px, tint ตามสี, เงา 1 px) font มีแค่ตัวพิมพ์ใหญ่ `addHudText` แปลงให้เอง ถ้าโหลดไม่ได้ใช้ font ระบบ ข้อความลอยในด่าน ("CHECKPOINT", "1UP" ฯลฯ) และเมนูยังใช้ font ระบบ: font_hud ไม่มีตัวพิมพ์เล็ก และมีแค่เงา 1 px ทำให้อ่านยากบนผนังซากปรัก
@@ -70,7 +70,7 @@
 ## งานถัดไป
 
 ฝั่ง Codex
-0. **ชุดทดลอง art density (ART_HANDOFF.md หัวข้อ 3.8)** tileset 48 px, Moss Slime 96×96, `bg_w1_far` 1280×720, ไอคอน HUD ×2 พร้อมแก้ validator ตามหัวข้อ 3.0 แล้วหยุดรอผู้ใช้อนุมัติ ก่อนวาดที่เหลือ (ระยะ 2 ของแผน)
+0. **ชุดทดลอง art density (ART_HANDOFF.md หัวข้อ 3.8)** Moss Slime 96×96 พร้อมแก้ validator ตามหัวข้อ 3.0 แล้วหยุดรอผู้ใช้อนุมัติ ก่อนวาด Leaf Wisp, Thorn Beetle, ภูตทั้ง 4 ตน และ Bramble King (ระยะ 2 ของแผน)
 1. ภาพ gallery 3 ภาพ (ART_HANDOFF.md หัวข้อ 8.1): concept art จริง 1280×720 ลง `public/assets/gallery/` พร้อมแก้ validator ให้ยกเว้น palette/binary alpha ในโฟลเดอร์นั้น ผู้ใช้เลือกภาพ
 2. แก้ภาพ Phase C ตามผลทดสอบในเกม:
    - tile มุมใน 11–14 ของ `tiles_w1_ember_woods`: ถ้าตั้งใจให้ใช้ที่มุมเว้า (tile อยู่กลางเนื้อดินแต่เฉียงหนึ่งด้านว่าง) ภาพปัจจุบันไม่เข้า เพราะมีฝาหญ้าหรือเส้นขอบพาดทั้งด้านที่ติดดิน ขอให้บอกว่าตั้งใจใช้ตรงไหน หรือวาดใหม่ให้มีขอบเฉพาะมุมเว้า
