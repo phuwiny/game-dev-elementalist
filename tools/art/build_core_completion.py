@@ -150,11 +150,18 @@ def ui():
    elif el=='wind':d.arc((6,7,17,15),170,480,fill=C[col],width=2);d.line((7,17,16,17),fill=C[col])
    else:gem(d,12,12,6,col)
    if locked:rect(d,(10,13,14,17),4);d.arc((10,9,14,15),180,360,fill=C[4])
-  elif name=='element_slot_select':d.rectangle((0,0,27,27),outline=C[14],width=1);d.rectangle((2,2,25,25),outline=C[27]);
+  elif name=='element_slot_select':
+   d.ellipse((0,0,27,27),outline=C[0])
+   d.ellipse((1,1,26,26),outline=C[14])
+   d.ellipse((3,3,24,24),outline=C[27])
   elif name.startswith('world_map_node'):
-   ellipse(d,(1,1,14,14),0);ellipse(d,(2,2,13,13),26);ellipse(d,(4,4,11,11),1 if name.endswith('locked') else 14 if name.endswith('open') else 21)
-   if name.endswith('cleared'):d.line((5,8,7,10,11,5),fill=C[5],width=1)
-   elif name.endswith('locked'):rect(d,(6,7,10,11),3);d.arc((6,4,10,9),180,360,fill=C[4])
+   locked=name.endswith('locked')
+   ellipse(d,(0,3,15,14),0);ellipse(d,(1,4,14,13),2 if locked else 25)
+   ellipse(d,(0,2,15,12),4 if locked else 27);ellipse(d,(2,3,13,11),1 if locked else 20 if name.endswith('cleared') else 24)
+   if name.endswith('cleared'):d.line((4,7,6,9,11,4),fill=C[23],width=2)
+   elif locked:
+    d.arc((6,4,10,9),180,360,fill=C[4]);rect(d,(5,7,10,10),4);d.point((8,8),fill=C[1])
+   else:ellipse(d,(6,5,9,8),14)
   elif name=='cursor_arrow':poly(d,[(0,0),(7,4),(0,7)],0);poly(d,[(1,1),(5,4),(1,6)],14)
   else:
    frame(d,w,h)
