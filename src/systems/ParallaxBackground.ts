@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH, WORLD_SCALE } from '../config/constants';
 import type { WorldBackground } from '../assets/manifest';
+import { onRenderScaleChanged } from './Display';
 
 /** depth ต่ำกว่าทุกอย่างในด่าน (decor = -1) */
 const BASE_DEPTH = -10;
@@ -27,6 +28,12 @@ export class ParallaxBackground {
         .setDepth(BASE_DEPTH + i);
       this.layers.push({ sprite, parallax: layer.parallax });
     });
+    // canvas resize เปลี่ยนขนาดกล้อง ย้ายกลางจอใหม่ทันที (ตอนหยุดเกม update() ไม่ทำงานแต่ฉากหลังยังวาดใต้ Pause)
+    onRenderScaleChanged(scene, () => this.recenter());
+  }
+
+  private recenter(): void {
+    for (const { sprite } of this.layers) sprite.setPosition(this.camera.width / 2, this.camera.height / 2);
   }
 
   get isEmpty(): boolean {

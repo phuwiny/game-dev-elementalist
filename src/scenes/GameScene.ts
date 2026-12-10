@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { ONE_WAY_DECK_OFFSET, SceneKey, TILE_SIZE, WORLD_ZOOM } from '../config/constants';
+import { ONE_WAY_DECK_OFFSET, SceneKey, TILE_SIZE } from '../config/constants';
+import { onRenderScaleChanged, worldZoom } from '../systems/Display';
 import { BossBalance, ElementBalance, ItemBalance, VitalsBalance } from '../config/balance';
 import { ElementType } from '../core/Element';
 import { ELEMENT_ORDER } from '../core/ElementSelector';
@@ -214,7 +215,8 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const cam = this.cameras.main;
     cam.setBounds(0, 0, worldW, worldH);
     cam.setRoundPixels(true);
-    cam.setZoom(WORLD_ZOOM);
+    cam.setZoom(worldZoom());
+    onRenderScaleChanged(this, () => cam.setZoom(worldZoom()));
     cam.startFollow(this.player, true, 0.15, 0.15);
     cam.setDeadzone(32, 28);
 
@@ -1092,7 +1094,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   private floatText(x: number, y: number, text: string, color: string): void {
     // ข้อความลอยในด่านยังใช้ font ระบบที่มีขอบหนา: font_hud มีแค่เงา 1 px อ่านยากบนผนังซากปรักและใบไม้
     const t = this.add
-      .text(x, y, text, { fontFamily: 'monospace', fontSize: '7px', color, stroke: PALETTE.outline, strokeThickness: 2, resolution: 6 })
+      .text(x, y, text, { fontFamily: 'monospace', fontSize: '7px', color, stroke: PALETTE.outline, strokeThickness: 2, resolution: Math.ceil(worldZoom()) })
       .setOrigin(0.5)
       .setDepth(20);
     this.tweens.add({ targets: t, y: y - 16, alpha: 0, duration: 1200, onComplete: () => t.destroy() });
