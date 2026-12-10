@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH, SceneKey } from '../config/constants';
+import { GAME_WIDTH, SceneKey, WORLD_SCALE } from '../config/constants';
 import { PALETTE, hex } from '../assets/palette';
 import { animKey, textureScale } from '../assets/manifest';
+import { fitDensity } from '../assets/frames';
 import { textStyle } from '../ui/text';
 import { useUiCamera } from '../ui/screen';
 import { ADVENTURE_LEVELS } from '../levels';
@@ -55,7 +56,7 @@ export class WorldMapScene extends Phaser.Scene {
     const labels: Phaser.GameObjects.Text[] = [];
     ADVENTURE_LEVELS.forEach((l, i) => {
       const state = progress.isCleared(l.key) ? 'cleared' : progress.isUnlocked(l.key) ? 'open' : 'locked';
-      this.add.image(nodeX(i, n), NODE_Y, 'ui', `world_map_node_${state}`).setScale(2);
+      this.add.image(nodeX(i, n), NODE_Y, 'ui', `world_map_node_${state}`).setScale(2 * textureScale('ui'));
       labels.push(
         this.add.text(nodeX(i, n), NODE_Y + 28, l.name, textStyle(10, state === 'locked' ? PALETTE.neutral3 : PALETTE.highlight)).setOrigin(0.5, 0),
       );
@@ -75,7 +76,7 @@ export class WorldMapScene extends Phaser.Scene {
       });
     }
 
-    const cursor = this.add.sprite(nodeX(selected, n), NODE_Y - 8, 'player', 'idle_000').setOrigin(0.5, 1).setScale(textureScale('player'));
+    const cursor = this.add.sprite(nodeX(selected, n), NODE_Y - 8, 'player', 'idle_000').setOrigin(0.5, 1).setScale(textureScale('player') * WORLD_SCALE); // หน้าจอนี้ใช้พิกัด logical
     cursor.play(animKey('player', 'idle'));
 
     const info = this.add.text(cx, 270, '', textStyle(12, PALETTE.neutral4)).setOrigin(0.5);
@@ -90,9 +91,9 @@ export class WorldMapScene extends Phaser.Scene {
     // ภูตที่ได้แล้วและชีวิตคงเหลือ
     ELEMENT_ORDER.forEach((el, i) => {
       const owned = progress.spiritList.includes(el);
-      this.add.image(16 + i * 28, 320, 'ui', `element_icon_${el}_${owned ? 'normal' : 'locked'}`).setOrigin(0, 0);
+      fitDensity(this.add.image(16 + i * 28, 320, 'ui', `element_icon_${el}_${owned ? 'normal' : 'locked'}`)).setOrigin(0, 0);
     });
-    this.add.image(GAME_WIDTH - 80, 322, 'ui', 'lives_icon').setOrigin(0, 0);
+    fitDensity(this.add.image(GAME_WIDTH - 80, 322, 'ui', 'lives_icon')).setOrigin(0, 0);
     this.add.text(GAME_WIDTH - 60, 322, `×${vitals.lives}`, textStyle(12)).setOrigin(0, 0);
     this.add.text(cx, 300, 'LEFT/RIGHT select  G gallery  ESC title  DEL reset save', textStyle(10, PALETTE.neutral3)).setOrigin(0.5);
 

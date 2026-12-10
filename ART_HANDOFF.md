@@ -31,7 +31,7 @@
 | หัวข้อ | กำหนด |
 |---|---|
 | สไตล์ | Pixel art 16-bit, แฟนตาซีทั่วไป, สดใสอ่านง่าย ไม่มืดหม่น |
-| ความละเอียดฐานของเกม | 640×360 px logical, canvas จริง 1280×720 (scale เป็นจำนวนเต็มใน engine) ในด่านกล้องขยายภาพทุกอย่างที่ไม่ใช่ Aclaire 3 เท่าของ canvas (เท่ากับ 1.5 เท่าของ logical) Aclaire V4 แสดง 1:1 กับพิกเซลของไฟล์ |
+| ความละเอียดฐานของเกม | 640×360 px logical ในด่านกล้องขยาย 1.5 เท่า (1 world px = 1.5 logical px) ภาพทุกชิ้นวาดที่ density สูงตามหัวข้อ 3.0 จนที่ canvas 1280×720 พิกเซลของไฟล์ 1 จุด = พิกเซลจอ 1 จุด |
 | Tile | 16×16 px |
 | ทิศทางแสง | จากซ้ายบน |
 | การลงเงา | Cel shading 2–3 ระดับต่อวัสดุ ไม่ใช้ dithering หนัก (dither ได้เฉพาะ background ชั้นไกล) |
@@ -114,14 +114,50 @@ Asset ในเกมใช้สีต่อไปนี้เป็นค่�
 
 ## 3. Technical Specs (บังคับ)
 
+### 3.0 Density (ความละเอียดของไฟล์) — สเปกใหม่ 2026-12-09
+
+**density** คือจำนวน pixel ของไฟล์ต่อ 1 pixel ในเกม (ต่อด้าน) ทุก asset วาดที่ density สูงขึ้นเพื่อให้ภาพละเอียดเท่า Aclaire
+
+| กลุ่ม | นับต่อ | density | ที่ canvas 1280×720 |
+|---|---|---|---|
+| ภาพในด่าน: ตัวละคร, ภูต, ศัตรู, บอส, FX, วัตถุ, ไอเทม, tileset | world px (1 world px = 1.5 logical px) | **3** | 1 pixel ไฟล์ = 1 pixel จอ |
+| ภาพ UI และฉากหลัง: atlas `ui`, `font_hud`, background, หน้า Title | logical px | **2** | 1 pixel ไฟล์ = 1 pixel จอ |
+
+- **ตารางขนาดในหัวข้อ 3.1, 5, 6, 7 เป็นขนาดในเกม** (world px หรือ logical px) ขนาดไฟล์ = ขนาดในเกม × density เช่นศัตรู 32×32 → frame ในไฟล์ 96×96, หัวใจ 16×16 → 32×32 ตัวเลขตำแหน่งในเอกสาร (pivot, จุดอ่อนบอส, hitbox) เป็นหน่วยในเกมเช่นกัน
+- **เกมวัด density จากขนาดไฟล์จริงตอนโหลด** วางไฟล์ใหม่แทนไฟล์เดิมได้ทีละไฟล์โดยไม่ต้องแก้โค้ด ระหว่างทางไฟล์ density 1 เดิมกับไฟล์ใหม่ใช้ปนกันได้ ขนาดบนจอเท่าเดิม
+  - ทุก frame ใน atlas หรือไฟล์เดียวกันต้องเป็น density เดียวกัน (เกมวัดจาก frame แรกที่พบ)
+  - ขนาดไฟล์ต้องเป็น ขนาดในเกม × 1, 2 หรือ 3 พอดี ถ้าไม่ลงตัว console ขึ้น `[assets] ... check ART_HANDOFF.md` และภาพจะแสดงผิดขนาด
+- **ความหนาเส้น:** ที่ density 3 เส้นขอบ (outline) หนา 3 pixel ไฟล์ = 1 world px เท่าภาพเดิม ถ้าวาดเส้น 1–2 px จะได้รายละเอียดละเอียดขึ้น เลือกตามสไตล์ที่ผู้ใช้อนุมัติในชุดทดลอง (หัวข้อ 3.8)
+- **palette:** ใช้ master palette 35 สีเหมือนเดิม ภาพที่ใหญ่ขึ้น 9 เท่าอาจดูแบนถ้าใช้สีน้อย ถ้าเห็นว่าต้องเพิ่มเฉดสี ให้เสนอในรายงานของชุดทดลอง อย่าเพิ่มเอง
+- **validator:** `tools/validate_assets.py` เป็นของ Codex ต้องแก้ให้รับขนาดใหม่ทั้งหมดในหัวข้อนี้ (รับทั้ง density เดิมและใหม่ระหว่างช่วงเปลี่ยน) และ atlas หลายหน้า (หัวข้อ 3.3)
+
+**ขนาดไฟล์ใหม่ (สรุป)**
+
+| Asset | ขนาดในเกม | ไฟล์ density เดิม | ไฟล์ใหม่ |
+|---|---|---|---|
+| Aclaire `player` | 32×42.67 world px (48×64 logical) | 96×128, run 128×128, attack 192×128 | **ไม่เปลี่ยน** ไฟล์เดิมเป็น density 3 อยู่แล้ว |
+| ภูต `spirits` (Burnil, Wata) | 32×32 | 32×32 | 96×96 |
+| ภูต `spirits_hd` (Valvaliz, Eathy) | 32×32 | 64×64 (density 2) | 96×96 (วางทับไฟล์ `hd/` เดิมได้) |
+| ศัตรูทั่วไป / Golemling, Sentinel / Spirit Knight | 32×32 / 48×48 / 32×48 | ตามขนาดในเกม | 96×96 / 144×144 / 96×144 |
+| บอส Bramble King, vine_whip, vine_shield, thorn_seed | 192×192, 64×16, 32×32, 16×16 | ตามขนาดในเกม | 576×576, 192×48, 96×96, 48×48 |
+| บอสอื่น (หัวข้อ 6) | 128–192 | — | ×3 |
+| `fx`, `objects`, `items` | ตามหัวข้อ 5.3–5.5 | ตามขนาดในเกม | ×3 (เช่นเหรียญ 12×12 → 36×36, tile-size object 16×16 → 48×48) |
+| Tile | 16×16 | 16×16 (ไฟล์ 288×72) | 48×48 (ไฟล์ 864×216, margin 3, spacing 6 ตามหัวข้อ 3.4) |
+| Background `far` / `mid`, `near` | 640×360 logical | 640×360 / 1280×360 | 1280×720 / 2560×720 (หรือ 1280×720) |
+| atlas `ui` | ตามหัวข้อ 7.3 | ตามขนาดในเกม | ×2 (หัวใจ 32×32, panel 96×96 ขอบ 32, button 192×48 ขอบ 8) |
+| `font_hud` | glyph 8×8 | glyph 8×8, BMFont `size="8"` | glyph 16×16, `size="16"` และค่าตำแหน่ง/advance/lineHeight ×2 |
+| หน้า Title, ภาพ Gallery | 640×360 logical | 1280×720 | **ไม่เปลี่ยน** |
+
 ### 3.1 ขนาด frame
+
+ตารางนี้เป็น**ขนาดในเกม** ขนาดไฟล์ดูหัวข้อ 3.0
 
 | หมวด | Frame size | หมายเหตุ |
 |---|---|---|
-| Aclaire idle/jump และท่าทั่วไป | 48×64 logical; 96×128 physical (density 2) | sprite แสดงผลที่ 0.5 เท่าของพิกเซลไฟล์ |
-| Aclaire run | 64×64 logical; 128×128 physical (density 2) | กรอบกว้างขึ้น แต่ความสูงบนจอเท่า idle |
-| Aclaire attack_1–3 | 96×64 logical; 192×128 physical (density 2) | ลำตัวอยู่กึ่งกลางล่างตำแหน่งเดียวกับ idle แนวดาบยื่นไปทางขวาได้ไม่เกิน 40 logical px จากกึ่งกลางตัว |
-| ภูต | 32×32 (Valvaliz, Eathy: 64×64 physical density 2) | เผื่อปีกของ Valvaliz และลูกหินที่ลอยรอบ Eathy |
+| Aclaire idle/jump และท่าทั่วไป | 48×64 logical; 96×128 physical (density 3 ต่อ world px) | ไฟล์เดิมที่เคยเรียกว่า density 2 ต่อ logical px คือไฟล์เดียวกัน |
+| Aclaire run | 64×64 logical; 128×128 physical (density 3) | กรอบกว้างขึ้น แต่ความสูงบนจอเท่า idle |
+| Aclaire attack_1–3 | 96×64 logical; 192×128 physical (density 3) | ลำตัวอยู่กึ่งกลางล่างตำแหน่งเดียวกับ idle แนวดาบยื่นไปทางขวาได้ไม่เกิน 40 logical px จากกึ่งกลางตัว |
+| ภูต | 32×32 (ไฟล์ 96×96; Valvaliz, Eathy ไฟล์เดิม 64×64 density 2) | เผื่อปีกของ Valvaliz และลูกหินที่ลอยรอบ Eathy |
 | ศัตรูทั่วไป | 32×32 | ยกเว้นตามตาราง 5 |
 | Rock Golemling, Stone Sentinel | 48×48 | |
 | Spirit Knight | 32×48 | |
@@ -138,18 +174,19 @@ Asset ในเกมใช้สีต่อไปนี้เป็นค่�
 ### 3.3 ไฟล์และ Atlas
 - รูปแบบภาพ: PNG 32-bit RGBA, พื้นหลังโปร่งใส, alpha เป็น 0 หรือ 255 เท่านั้น
 - Sprite รวมเป็น texture atlas: `<atlas_name>.png` + `<atlas_name>.json` รูปแบบ **Phaser JSON Hash** (โครงสร้างเดียวกับ TexturePacker "JSON (Hash)")
-- ขนาด atlas สูงสุด 2048×2048, padding ระหว่าง frame 2 px, ห้าม trim, ห้าม rotate
+- ขนาด atlas สูงสุด **4096×4096 ต่อหน้า**, padding ระหว่าง frame 2 px, ห้าม trim, ห้าม rotate
+- atlas ที่ใหญ่เกินหนึ่งหน้า (เช่นบอส 576×576 × 51 frame) ให้แบ่งเป็นหลายหน้าแบบ **TexturePacker multipack**: JSON ไฟล์เดียวที่ path เดิม (`boss_bramble_king.json`) รูปแบบ `{ "textures": [ { "image": "boss_bramble_king-0.png", "size": {...}, "frames": [ { "filename": "idle_000", "frame": {...}, ... } ] }, ... ], "meta": {...} }` ภาพแต่ละหน้าอยู่โฟลเดอร์เดียวกับ JSON และ**ต้องชื่อไม่ซ้ำกัน** เกมตรวจรูปแบบนี้เองแล้วโหลดทุกหน้าเป็น atlas เดียว atlas ที่พอหนึ่งหน้าใช้ JSON Hash แบบเดิม
 - เขียนสคริปต์ `tools/art/pack_atlas.py` เพื่อ pack จาก frame แยกใน `art/frames/<atlas_name>/` ให้ regenerate ได้
 
 ### 3.4 Tileset
 - 1 tileset ต่อโลก กว้าง 16 tile ต่อแถว
-- **Extrude 1 px รอบทุก tile** (margin 1, spacing 2) เพื่อกันเส้นรอยต่อตอน scale ใน Phaser
+- **Extrude รอบทุก tile เท่ากับ density** เพื่อกันเส้นรอยต่อตอน scale ใน Phaser: density 1 = 1 px (margin 1, spacing 2), density 3 = 3 px (margin 3, spacing 6) เกมไม่อ่าน `.tsx` แต่อ่านค่า tileset จากแผนที่ใน `public/assets/maps/` (ฝั่งโค้ด) ซึ่งคงตาราง 16 px, margin 1, spacing 2, `imagewidth` 288 แล้ววัด density จากความกว้าง PNG จริงเทียบกับ `imagewidth` และคูณ margin/spacing เอง ส่วน `.tsx` ของ Codex ให้ตรงกับ PNG จริง (`tilewidth` 48, margin 3, spacing 6) เพื่อเปิดใน Tiled ได้ ลำดับ tile และ property ต้องเหมือนเดิม
 - ให้ไฟล์ `.tsx` สำหรับ Tiled คู่กับ PNG และกำหนด custom property `collides: true` ให้ tile ที่เป็น terrain แข็ง, `oneWay: true` ให้ one-way platform, `hazard: true` ให้หนาม/ลาวา
 - ไม่มีทางลาด (slope) เพราะใช้ Arcade Physics
 
 ### 3.5 Background
 - Parallax 3 ชั้นต่อโลก: `far`, `mid`, `near`
-- แต่ละชั้น 640×360 px และ **ต่อกันได้แนวนอนแบบไร้รอยต่อ** (tileable horizontally) ชั้น `mid` และ `near` กว้าง 1280 px ได้เพื่อลดการซ้ำ (หัวข้อ 8.3)
+- แต่ละชั้น 640×360 logical (ไฟล์ใหม่ **1280×720**, density 2) และ **ต่อกันได้แนวนอนแบบไร้รอยต่อ** (tileable horizontally) ชั้น `mid` และ `near` กว้าง 2 เท่าได้ (ไฟล์ใหม่ 2560×720) เพื่อลดการซ้ำ (หัวข้อ 8.3) แต่ละชั้นเป็น density ต่างกันได้ เกมวัดจากความสูงของไฟล์
 - ชั้น `far` ทึบทั้งภาพ ส่วน `mid` และ `near` มีพื้นที่โปร่งใส
 
 ### 3.6 Naming Convention
@@ -174,6 +211,15 @@ Asset ในเกมใช้สีต่อไปนี้เป็นค่�
 
 `repeat: -1` = loop, `0` = เล่นครั้งเดียว
 
+### 3.8 ชุดทดลอง density ใหม่ (ทำก่อนชิ้นอื่น แล้วหยุดรอผู้ใช้อนุมัติ)
+
+1. `tiles_w1_ember_woods.png` ที่ tile 48×48 (ไฟล์ 864×216, margin 3, spacing 6) ลำดับ tile เดิม และแก้ขนาดใน `.tsx` ตาม
+2. Moss Slime ใน `enemies_w1` ที่ 96×96 (ศัตรูตัวอื่นใน atlas เดียวกันต้องขยาย ×3 แบบ nearest ไปก่อน เพราะทั้ง atlas ต้อง density เดียวกัน)
+3. `bg_w1_far.png` ที่ 1280×720
+4. ไอคอน HUD ใน atlas `ui` ที่ ×2: `heart_*`, `energy_bar_*`, `element_icon_*` (ชิ้นอื่นใน atlas ขยาย ×2 แบบ nearest ไปก่อน)
+
+ส่งพร้อมภาพเทียบ before/after และรายงานเรื่องความหนาเส้นและ palette (หัวข้อ 3.0) Claude จะเอาเข้าเกมและถ่าย screenshot ให้ผู้ใช้ตัดสินก่อนวาดที่เหลือ
+
 ---
 
 ## 4. โครงสร้างโฟลเดอร์
@@ -192,12 +238,12 @@ public/assets/
   sprites/
     player/        player.png, player.json
     spirits/       spirits.png, spirits.json (Burnil, Wata 32×32)
-      hd/          spirits.png, spirits.json (Valvaliz, Eathy 64×64 density 2, atlas key `spirits_hd`)
+      hd/          spirits.png, spirits.json (Valvaliz, Eathy, atlas key `spirits_hd`)
     fx/            fx.png, fx.json
     objects/       objects.png, objects.json
     items/         items.png, items.json
     enemies/       enemies_w1.png/.json ... enemies_w5.png/.json
-    bosses/        boss_bramble_king.png/.json ... boss_hollow_warden.png/.json
+    bosses/        boss_bramble_king.png/.json ... boss_hollow_warden.png/.json (หลายหน้า: boss_bramble_king.json + boss_bramble_king-0.png, -1.png ...)
   tilesets/        tiles_w1_ember_woods.png/.tsx ... tiles_w5_spirit_sanctum.png/.tsx
   backgrounds/
     w1/            bg_w1_far.png, bg_w1_mid.png, bg_w1_near.png
@@ -215,7 +261,7 @@ public/assets/
 
 ตัวเลขในวงเล็บ = จำนวน frame, ค่า fps เป็นค่าแนะนำ
 
-### 5.1 ตัวเอก Aclaire — atlas `player` (density 2)
+### 5.1 ตัวเอก Aclaire — atlas `player` (density 3 ต่อ world px)
 **ภาพต้นแบบ (ดีไซน์ v2 ใช้ภาพนี้เป็นหลัก ถ้าภาพไม่ตรงกัน ให้ยึดภาพนี้)**
 
 | ไฟล์ใน `art/reference/` | ใช้ทำอะไร |
@@ -257,7 +303,7 @@ public/assets/
 
 **จุดที่อ่านต้องออกที่ขนาด 48×64 logical:** ผมส้ม, ตาฟ้าและสีหน้า, เสื้อชมพูกับเกราะเงินบนอก, กางเกง tan, ช่วงต้นขาสีผิว → ถุงเท้าเทาเข้ม → บูทดำขอบขาว
 
-**ขนาด frame:** `idle`, `jump_up`, `jump_peak` และท่าทั่วไปใช้ 48×64 logical / 96×128 physical; `run` ใช้ 64×64 logical / 128×128 physical. ทุกภาพเป็น density 2 และยึด pivot กึ่งกลางล่างร่วมกัน `attack_1`–`attack_3` ใช้ 96×64 logical / 192×128 physical (ภาพท่าโจมตียังไม่มี seed ที่อนุมัติ ต้องรีวิวก่อนผลิตจริง) ท่า `ground_slam` ใช้ 48×64 เหมือนท่าทั่วไป. hitbox ในเกมประมาณ 16×46 logical (กึ่งกลางล่าง คลุมเท้าถึงหน้าผาก) วาดลำตัวให้อยู่ในช่วงนี้ ผมและหางม้าเกินได้ จุดปล่อยพลังอยู่สูงจากเท้าประมาณ 27 logical px และ FX ซ้อนตัว (slash, aura) วางที่ประมาณ 33 logical px. ภาพ 32×48 ใน Phase A เป็นงานศึกษาเดิม ไม่ใช่ production spec ปัจจุบัน
+**ขนาด frame:** `idle`, `jump_up`, `jump_peak` และท่าทั่วไปใช้ 48×64 logical / 96×128 physical; `run` ใช้ 64×64 logical / 128×128 physical. ทุกภาพเป็น density 3 ต่อ world px (= 2 ต่อ logical px ชื่อเดิมในเอกสารรุ่นก่อน) และยึด pivot กึ่งกลางล่างร่วมกัน `attack_1`–`attack_3` ใช้ 96×64 logical / 192×128 physical (ภาพท่าโจมตียังไม่มี seed ที่อนุมัติ ต้องรีวิวก่อนผลิตจริง) ท่า `ground_slam` ใช้ 48×64 เหมือนท่าทั่วไป. hitbox ในเกมประมาณ 16×46 logical (กึ่งกลางล่าง คลุมเท้าถึงหน้าผาก) วาดลำตัวให้อยู่ในช่วงนี้ ผมและหางม้าเกินได้ จุดปล่อยพลังอยู่สูงจากเท้าประมาณ 27 logical px และ FX ซ้อนตัว (slash, aura) วางที่ประมาณ 33 logical px. ภาพ 32×48 ใน Phase A เป็นงานศึกษาเดิม ไม่ใช่ production spec ปัจจุบัน
 
 | Animation | Frames | fps | Loop |
 |---|---|---|---|
@@ -280,19 +326,19 @@ public/assets/
 
 `idle` และ `jump_up` มี preview ผ่านการรีวิวภาพแล้ว; `run` ใช้ V4 สี่ key ที่พินรับไว้ชั่วคราวและยังต้องเก็บความลื่นไหล ก่อนส่ง production ต้องตรวจที่ 1:1, nearest-neighbor enlargement และบนจอ 640×360 การผ่าน validator ยืนยันเฉพาะไฟล์และข้อกำหนดเชิงเทคนิค
 
-### 5.2 ภูต — atlas `spirits` (32×32) และ `spirits_hd` (64×64 density 2), origin center
+### 5.2 ภูต — atlas `spirits` และ `spirits_hd` (32×32 ในเกม), origin center
 
 ทุกตนแสดงในเกมขนาด 32×32 เท่ากัน แต่แยกไฟล์ตาม density
 
 | atlas key | ไฟล์ | ภูต | frame physical | density | ขนาดในเกม |
 |---|---|---|---|---|---|
-| `spirits` | `public/assets/sprites/spirits/spirits.png/.json` | Burnil, Wata | 32×32 | 1 | 32×32 |
-| `spirits_hd` | `public/assets/sprites/spirits/hd/spirits.png/.json` | Valvaliz, Eathy | 64×64 | 2 | 32×32 (sprite แสดงที่ 0.5 เท่าของพิกเซลไฟล์) |
+| `spirits` | `public/assets/sprites/spirits/spirits.png/.json` | Burnil, Wata | 32×32 (ใหม่ 96×96) | 1 (ใหม่ 3) | 32×32 |
+| `spirits_hd` | `public/assets/sprites/spirits/hd/spirits.png/.json` | Valvaliz, Eathy | 64×64 (ใหม่ 96×96) | 2 (ใหม่ 3) | 32×32 |
 
 - ชื่อ frame ใน `spirits_hd` เหมือนเดิม (`valvaliz_idle_000`, `eathy_icon`) ชื่อ animation ในเกมเป็น `spirits_hd_valvaliz_idle`
 - ไฟล์ใน `hd/` ชื่อ `spirits.*` เพื่อให้ validator อนุญาต icon ที่ไม่มีเลขต่อท้าย (เช็กจากชื่อไฟล์ `spirits`) ถ้าจะเปลี่ยนชื่อไฟล์ต้องแก้ validator ด้วย
 - frame 32×32 เดิมของ Valvaliz/Eathy ที่ยังอยู่ใน atlas `spirits` เกมไม่ใช้แล้ว จะเก็บไว้หรือเอาออกก็ไม่ทำให้เกมพัง
-- ภาพ density 2 ในด่านแสดงที่ 1.5 pixel ของจอ 1280×720 ต่อ 1 pixel ภาพ (ไม่เป็นจำนวนเต็ม) เส้น 1 px บางเส้นจะหนาไม่เท่ากัน ควรตรวจภาพในเกมด้วย `tests/e2e/spirits.py`
+- ภาพ density 2 (ไฟล์ `hd/` ปัจจุบัน) ในด่านแสดงที่ 1.5 pixel ของจอ 1280×720 ต่อ 1 pixel ภาพ (ไม่เป็นจำนวนเต็ม) เส้น 1 px บางเส้นจะหนาไม่เท่ากัน ควรตรวจภาพในเกมด้วย `tests/e2e/spirits.py`
 
 ต้นแบบของภูตทุกตนอยู่ใน `art/reference/` ให้ยึดรูปร่าง สีหน้า และนิสัยตามภาพ
 
@@ -433,6 +479,8 @@ Spirit Knight ต้องมี 4 ชุดสีเกราะตามสี
 
 ### 7.3 UI — atlas `ui`
 
+ขนาดในตารางเป็น logical px ไฟล์ใหม่ ×2 (หัวข้อ 3.0) ขอบ 9-slice ในไฟล์ก็ ×2 เช่น panel ขอบ 32 px ในไฟล์
+
 | Element | ขนาด | สถานะ |
 |---|---|---|
 | heart | 16×16 | full, empty |
@@ -448,7 +496,7 @@ Spirit Knight ต้องมี 4 ชุดสีเกราะตามสี
 | cursor_arrow | 8×8 | — |
 | world_map_node | 16×16 | locked, open, cleared (frame `world_map_node_locked` ฯลฯ เกมขยาย 2 เท่าบนแผนที่โลก) |
 
-**Bitmap font HUD** (`font_hud.png` + `font_hud.xml` รูปแบบ BMFont XML): ตัวเลข 0–9, A–Z, เครื่องหมาย `× : / - + !` ขนาด glyph 8×8
+**Bitmap font HUD** (`font_hud.png` + `font_hud.xml` รูปแบบ BMFont XML): ตัวเลข 0–9, A–Z, เครื่องหมาย `× : / - + !` ขนาด glyph 8×8 logical (ไฟล์ใหม่ glyph 16×16, `<info size="16">` และ x/y/width/height/xadvance/lineHeight ×2 เกมวัด density จาก `size`)
 
 คำถามเปิด: ภาษาของ UI และเมนูยังไม่ได้ตัดสิน ถ้าเป็นภาษาไทยจะใช้ web font ที่รองรับไทยแทน bitmap font ในส่วนเมนู Codex ไม่ต้องทำฟอนต์ไทย
 
@@ -573,12 +621,12 @@ Codex ต้องเขียน `tools/validate_assets.py` (Python 3 + Pillow)
 - [ ] ทุก pixel ที่ alpha = 255 เป็นสีใน master palette หรือชุดสี Aclaire V4 สำหรับ `player` ตามหัวข้อ 2
 - [ ] ไม่มี alpha ระหว่าง 1–254
 - [ ] Aclaire `player` ใช้ไม่เกิน 247 สีทั้ง atlas; ตัวละคร/ศัตรูอื่นไม่เกิน 16 สีต่อ sprite, tileset ไม่เกิน 24 สี
-- [ ] ขนาด frame ตรงตามตารางในหัวข้อ 3.1, 5, 6, 7
+- [ ] ขนาด frame ตรงตามตารางในหัวข้อ 3.1, 5, 6, 7 คูณ density ตามหัวข้อ 3.0 (ทั้ง atlas density เดียว)
 - [ ] ชื่อไฟล์และชื่อ frame ตรง naming convention
-- [ ] Atlas JSON อ่านได้, ทุก frame อ้างพื้นที่ภายในภาพ, atlas ไม่เกิน 2048×2048
+- [ ] Atlas JSON อ่านได้ (JSON Hash หรือ multipack), ทุก frame อ้างพื้นที่ภายในภาพของหน้าตัวเอง, แต่ละหน้าไม่เกิน 4096×4096
 - [ ] ทุก key ใน `animations.json` อ้าง atlas และ frame ที่มีจริง และจำนวน frame ตรง
-- [ ] Background ทุกชั้นขนาด 640×360 (`mid`/`near` กว้าง 1280 ได้) และขอบซ้าย-ขวาต่อกันได้ (คอลัมน์ pixel ซ้ายสุดและขวาสุดต่อเนื่อง)
-- [ ] Tileset กว้าง 16 tile และมี extrude ตามหัวข้อ 3.4
+- [ ] Background ทุกชั้นขนาด 640×360 หรือ 1280×720 (`mid`/`near` กว้าง 2 เท่าได้) และขอบซ้าย-ขวาต่อกันได้ (คอลัมน์ pixel ซ้ายสุดและขวาสุดต่อเนื่อง)
+- [ ] Tileset กว้าง 16 tile และมี extrude เท่ากับ density ตามหัวข้อ 3.4
 
 **สิ่งที่ผู้ใช้จะรีวิวด้วยตา**
 - [ ] ซิลูเอตของตัวเอกและศัตรูแต่ละตัวแยกออกจากกันได้

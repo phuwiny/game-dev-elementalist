@@ -46,6 +46,7 @@ import { setAtlasFrame } from '../assets/frames';
 import { addSpiritIcon, addSpiritSprite } from '../assets/spirits';
 import { buildArtTerrain } from '../systems/TerrainArt';
 import { ParallaxBackground } from '../systems/ParallaxBackground';
+import { fitDensity } from '../assets/frames';
 import { REGISTRY_PROGRESS, REGISTRY_VITALS } from './BootScene';
 
 export const REGISTRY_LEVEL = 'level';
@@ -346,7 +347,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
     sfx.play('earth');
     const size = EB.blockSize;
-    const sprite = this.add.sprite(spot.x + size / 2, spot.y + size, 'fx', 'earth_block_appear_000').setOrigin(0.5, 1).setDepth(3);
+    const sprite = fitDensity(this.add.sprite(spot.x + size / 2, spot.y + size, 'fx', 'earth_block_appear_000')).setOrigin(0.5, 1).setDepth(3);
     sprite.play(animKey('fx', 'earth_block_appear'));
     sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => setAtlasFrame(sprite, 'fx', 'earth_block_idle_000'));
     const zone = this.add.zone(spot.x + size / 2, spot.y + size / 2, size, size);
@@ -581,7 +582,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   private buildPickups(): void {
     const coins = this.physics.add.staticGroup();
     for (const p of this.level.coins) {
-      const c = this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'coin_spin_000');
+      const c = fitDensity(this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'coin_spin_000'));
       c.play(animKey('items', 'coin_spin'));
       coins.add(c);
     }
@@ -599,7 +600,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const shards = this.physics.add.staticGroup();
     for (const s of this.level.shards) {
       const c = this.centerOf(s);
-      const sprite = this.add.sprite(c.x, c.y, 'items', 'spirit_shard_shine_000').setDepth(3);
+      const sprite = fitDensity(this.add.sprite(c.x, c.y, 'items', 'spirit_shard_shine_000')).setDepth(3);
       sprite.play(animKey('items', 'spirit_shard_shine'));
       if (this.savedShards.includes(s.slot)) {
         sprite.setAlpha(0.3);
@@ -618,7 +619,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
     const hearts = this.physics.add.staticGroup();
     for (const p of this.level.hearts) {
-      const h = this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'heart_fruit_bob_000');
+      const h = fitDensity(this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'heart_fruit_bob_000'));
       h.play(animKey('items', 'heart_fruit_bob'));
       hearts.add(h);
     }
@@ -632,7 +633,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     // Spirit Orb: ฟื้น Energy ตอนเกจเต็มอยู่แล้วไม่เก็บ (เก็บไว้ใช้ทีหลังเหมือน Heart Fruit)
     const orbs = this.physics.add.staticGroup();
     for (const p of this.level.orbs) {
-      const o = this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'spirit_orb_pulse_000').setDepth(3);
+      const o = fitDensity(this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'spirit_orb_pulse_000')).setDepth(3);
       o.play(animKey('items', 'spirit_orb_pulse'));
       orbs.add(o);
     }
@@ -649,7 +650,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const savedFeathers = adventure ? this.progress.collectedFeathers(this.def.key) : [];
     const feathers = this.physics.add.staticGroup();
     this.level.feathers.forEach((p, i) => {
-      const f = this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'oneup_feather_float_000').setDepth(3);
+      const f = fitDensity(this.add.sprite(this.centerOf(p).x, this.centerOf(p).y, 'items', 'oneup_feather_float_000')).setDepth(3);
       f.play(animKey('items', 'oneup_feather_float'));
       if (savedFeathers.includes(i)) {
         f.setAlpha(0.3);
@@ -673,7 +674,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const group = this.physics.add.staticGroup();
     for (const p of this.level.checkpoints) {
       const pos = this.footOf(p);
-      const shrine = this.add.sprite(pos.x, pos.y, 'items', 'checkpoint_shrine_unlit_000').setOrigin(0.5, 1);
+      const shrine = fitDensity(this.add.sprite(pos.x, pos.y, 'items', 'checkpoint_shrine_unlit_000')).setOrigin(0.5, 1);
       group.add(shrine);
       (shrine.body as Phaser.Physics.Arcade.StaticBody).setSize(16, 48);
     }
@@ -682,7 +683,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
   private buildGoal(): void {
     const pos = this.footOf(this.level.goal);
-    const flag = this.add.sprite(pos.x, pos.y, 'items', 'goal_flag_wave_000').setOrigin(0.5, 1);
+    const flag = fitDensity(this.add.sprite(pos.x, pos.y, 'items', 'goal_flag_wave_000')).setOrigin(0.5, 1);
     flag.play(animKey('items', 'goal_flag_wave'));
     this.physics.add.existing(flag, true);
     this.physics.add.overlap(this.player, flag, () => {
@@ -1085,7 +1086,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   }
 
   spawnFx(name: string, x: number, y: number): Phaser.GameObjects.Sprite {
-    const s = this.add.sprite(x, y, 'fx', `${name}_000`).setDepth(10);
+    const s = fitDensity(this.add.sprite(x, y, 'fx', `${name}_000`)).setDepth(10);
     s.play(animKey('fx', name));
     s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
     return s;

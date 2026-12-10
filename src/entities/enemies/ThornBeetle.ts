@@ -28,8 +28,7 @@ export class ThornBeetle extends Enemy {
     private readonly onBlocked: (x: number, y: number) => void,
   ) {
     super(scene, x, y, ATLAS, 'thorn_beetle_walk_000', B.hp);
-    this.body.setSize(22, 14);
-    this.body.setOffset(5, 18);
+    this.setHitbox(22, 14, 5, 18);
     this.play(this.anim('move'));
   }
 

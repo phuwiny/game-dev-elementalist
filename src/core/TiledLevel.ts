@@ -42,6 +42,7 @@ interface TiledTile {
 interface TiledTileset {
   firstgid: number;
   name?: string;
+  imagewidth?: number;
   tiles?: TiledTile[];
   tilecount?: number;
   margin?: number;
@@ -248,6 +249,7 @@ function collectArt(map: TiledMap, terrain: readonly number[], decor: readonly (
     firstgid: ts.firstgid,
     margin: ts.margin ?? 0,
     spacing: ts.spacing ?? 0,
+    imageWidth: ts.imagewidth ?? 0,
     terrain: grid(terrain),
     decor: decor.map(grid),
     collidingIds,

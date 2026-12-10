@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { ElementType } from '../core/Element';
 import { ElementBalance, PlayerBalance } from '../config/balance';
-import { animKey } from '../assets/manifest';
+import { animKey, textureDensity } from '../assets/manifest';
+import { fitDensity } from '../assets/frames';
 
 /**
  * กระสุนธาตุของผู้เล่น: fireball (ไฟ) วิ่งตรง และฟองน้ำ (น้ำ) ลอยเป็นวิถีโค้ง
@@ -23,12 +24,14 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     const fire = element === ElementType.Fire;
     super(scene, x, y, 'fx', fire ? 'fireball_000' : 'water_bubble_000');
     scene.add.existing(this);
+    fitDensity(this); // ก่อน group.add ที่สร้าง body
     group.add(this);
     this.setDepth(8);
     this.setFlipX(dir < 0);
     this.play(animKey('fx', fire ? 'fireball' : 'water_bubble'));
 
-    this.body.setSize(10, 10);
+    // ขนาด body เป็น pixel ของ texture: 10×10 px ในด่าน
+    this.body.setSize(10 * textureDensity('fx'), 10 * textureDensity('fx'));
     if (fire) {
       const c = ElementBalance.fire;
       this.body.setAllowGravity(false);
@@ -82,7 +85,7 @@ export class Projectile extends Phaser.Physics.Arcade.Sprite {
     this.spent = true;
     this.body.enable = false;
     const name = this.element === ElementType.Fire ? 'fire_burst' : 'water_splash';
-    const fx = this.scene.add.sprite(this.x, this.y, 'fx', `${name}_000`).setDepth(9);
+    const fx = fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', `${name}_000`)).setDepth(9);
     fx.play(animKey('fx', name));
     fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
     this.destroy();

@@ -7,6 +7,7 @@
  */
 import type Phaser from 'phaser';
 import { type AtlasDef, frameName } from './manifest';
+import { detectDensity, scaleDensity } from '../core/Density';
 import { PALETTE as C } from './palette';
 
 interface FrameInfo {
@@ -82,15 +83,20 @@ const PAINT_SCALE: Record<string, number> = { player: 1.5 };
 export function createPlaceholderAtlas(
   textures: Phaser.Textures.TextureManager,
   atlas: AtlasDef,
-  options: { key?: string; only?: ReadonlySet<string> } = {},
+  options: { key?: string; only?: ReadonlySet<string>; density?: number } = {},
 ): void {
   const key = options.key ?? atlas.key;
   if (textures.exists(key)) textures.remove(key);
 
   const only = options.only;
-  const frames = listFrames(atlas).filter((f) => !only || only.has(f.name));
+  // ขนาด frame ตาม density ที่ขอ (ค่าเริ่มต้น = density ที่ประกาศ) ให้ frame ที่เติมเข้ากับไฟล์จริงที่ยัง density เดิม
+  const declared = atlas.density ?? 1;
+  const density = options.density ?? declared;
+  const frames = listFrames(atlas)
+    .filter((f) => !only || only.has(f.name))
+    .map((f) => ({ ...f, w: scaleDensity(f.w, declared, density), h: scaleDensity(f.h, declared, density) }));
   if (frames.length === 0) return;
-  const layout = packFrames(frames, 1024, 1);
+  const layout = packFrames(frames, 4096, 1);
   const canvas = textures.createCanvas(key, layout.width, layout.height);
   if (!canvas) throw new Error(`Cannot create placeholder texture "${key}"`);
 
@@ -100,7 +106,7 @@ export function createPlaceholderAtlas(
   const painter = PAINTERS[atlas.key] ?? paintUnknown;
 
   // วาด placeholder ที่ขนาดเล็ก แล้วขยายแบบ pixel ให้เต็ม frame จริง (density × ขนาดตัวละคร)
-  const unit = (atlas.density ?? 1) * (PAINT_SCALE[atlas.key] ?? 1);
+  const unit = density * (PAINT_SCALE[atlas.key] ?? 1);
 
   for (const f of frames) {
     const pos = layout.positions.get(f.name);
@@ -193,6 +199,23 @@ export function createGrayboxTiles(textures: Phaser.Textures.TextureManager, key
 export function missingFrames(textures: Phaser.Textures.TextureManager, atlas: AtlasDef): Set<string> {
   const texture = textures.get(atlas.key);
   return new Set(listFrames(atlas).map((f) => f.name).filter((n) => !texture.has(n)));
+}
+
+/**
+ * density ของ atlas จริงที่โหลดมา วัดจาก frame แรกที่มีอยู่ในไฟล์เทียบกับขนาดที่ประกาศ
+ * คืน null ถ้าไม่มี frame ที่ประกาศไว้เลย หรือขนาดไม่เป็น density จำนวนเต็ม (ไฟล์ผิดสเปก)
+ */
+export function measureAtlasDensity(textures: Phaser.Textures.TextureManager, atlas: AtlasDef): number | null {
+  const texture = textures.get(atlas.key);
+  const declared = atlas.density ?? 1;
+  for (const f of listFrames(atlas)) {
+    if (!texture.has(f.name)) continue;
+    const frame = texture.get(f.name);
+    const dw = detectDensity(f.w, declared, frame.realWidth);
+    const dh = detectDensity(f.h, declared, frame.realHeight);
+    return dw !== null && dw === dh ? dw : null;
+  }
+  return null;
 }
 
 function listFrames(atlas: AtlasDef): FrameInfo[] {

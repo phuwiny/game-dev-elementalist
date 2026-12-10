@@ -3,8 +3,8 @@ import { AttackBalance, ElementBalance, PlayerBalance as B } from '../config/bal
 import { Action } from '../core/Bindings';
 import { Combo } from '../core/Combo';
 import { JumpAssist } from '../core/JumpAssist';
-import { animKey, textureScale } from '../assets/manifest';
-import { WORLD_SCALE } from '../config/constants';
+import { animKey, textureDensity } from '../assets/manifest';
+import { fitDensity } from '../assets/frames';
 import type { InputManager } from '../systems/InputManager';
 
 export type PlayerState =
@@ -31,11 +31,6 @@ export const PlayerEvent = {
 } as const;
 
 const ATLAS = 'player';
-/**
- * pixel ของ texture ต่อ 1 pixel ในด่าน: ภาพ V4 วาดที่ density 2 ของจอ logical
- * และด่านถูกขยาย WORLD_SCALE (1.5) เท่า จึงได้ 3 (ภาพ 96×128 = 32×42.7 px ในด่าน)
- */
-const DENSITY = WORLD_SCALE / textureScale(ATLAS);
 
 /**
  * ตำแหน่งบนตัว Aclaire วัดจากฝ่าเท้าขึ้นไป (px ในด่าน) ใช้วาง FX และจุดยิง
@@ -64,6 +59,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   /** เปิดเมื่อได้ภูตลม (Valvaliz) แล้ว: double jump ใช้ได้ตลอดไม่ต้องเลือกธาตุลม */
   doubleJumpUnlocked = false;
 
+  /** pixel ของ texture ต่อ 1 pixel ในด่าน */
+  private readonly density: number;
   private readonly jump = new JumpAssist(B.coyoteTimeMs, B.jumpBufferMs);
   private readonly combo = new Combo(AttackBalance);
   private invulnerableUntil = 0;
@@ -91,10 +88,12 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.setOrigin(0.5, 1);
-    this.setScale(1 / DENSITY);
+    // pixel ของ texture ต่อ 1 pixel ในด่าน (ไฟล์ V4 96×128 = 3 → 32×42.7 px ในด่าน) วัดจากไฟล์จริงตอนโหลด
+    this.density = textureDensity(ATLAS);
+    this.setScale(1 / this.density);
     this.setDepth(6);
     // ขนาด body ระบุเป็น pixel ของ texture แล้ว Phaser คูณ scale ให้เป็นขนาดในเกม
-    this.body.setSize(B.bodyWidth * DENSITY, B.bodyHeight * DENSITY);
+    this.body.setSize(B.bodyWidth * this.density, B.bodyHeight * this.density);
     this.body.setMaxVelocityY(B.maxFallSpeed);
     this.body.setCollideWorldBounds(true);
     this.syncBodyToFrame();
@@ -262,7 +261,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.shielding === on) return;
     this.shielding = on;
     if (on) {
-      this.shieldSprite ??= this.scene.add.sprite(this.x, this.y, 'fx', 'stone_shield_idle_000').setOrigin(0.5, 1).setDepth(7);
+      this.shieldSprite ??= fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', 'stone_shield_idle_000')).setOrigin(0.5, 1).setDepth(7);
       this.shieldSprite.setVisible(true).play(animKey('fx', 'stone_shield_appear'));
     } else if (this.shieldSprite) {
       const s = this.shieldSprite;
@@ -463,6 +462,6 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private syncBodyToFrame(): void {
     const fw = this.frame.realWidth;
     const fh = this.frame.realHeight;
-    this.body.setOffset((fw - B.bodyWidth * DENSITY) / 2, fh - B.bodyHeight * DENSITY);
+    this.body.setOffset((fw - B.bodyWidth * this.density) / 2, fh - B.bodyHeight * this.density);
   }
 }

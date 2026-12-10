@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { ElementBalance } from '../../config/balance';
 import { damageMultiplier, ElementType } from '../../core/Element';
 import { StatusEffects } from '../../core/StatusEffects';
-import { animKey } from '../../assets/manifest';
+import { animKey, textureDensity } from '../../assets/manifest';
+import { fitDensity } from '../../assets/frames';
 
 let nextId = 1;
 
@@ -27,10 +28,18 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   protected constructor(scene: Phaser.Scene, x: number, y: number, atlas: string, frame: string, hp: number) {
     super(scene, x, y, atlas, frame);
     scene.add.existing(this);
+    fitDensity(this); // ก่อนสร้าง body
     scene.physics.add.existing(this);
     this.setOrigin(0.5, 1);
     this.setDepth(4);
     this.hp = hp;
+  }
+
+  /** hitbox เป็น px ในด่าน (ขนาดและระยะจากมุมซ้ายบนของ frame) Phaser ต้องการค่าเป็น pixel ของ texture จึงคูณ density */
+  protected setHitbox(width: number, height: number, offsetX: number, offsetY: number): void {
+    const d = textureDensity(this.texture.key);
+    this.body.setSize(width * d, height * d);
+    this.body.setOffset(offsetX * d, offsetY * d);
   }
 
   get isAlive(): boolean {
@@ -89,7 +98,7 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.body.moves = false;
     this.body.setImmovable(true);
     if (!this.iceOverlay) {
-      this.iceOverlay = this.scene.add.image(this.x, this.y, 'fx', 'freeze_overlay_000').setOrigin(0.5, 1).setDepth(5);
+      this.iceOverlay = fitDensity(this.scene.add.image(this.x, this.y, 'fx', 'freeze_overlay_000')).setOrigin(0.5, 1).setDepth(5);
     }
   }
 
@@ -145,7 +154,7 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.iceOverlay) this.iceOverlay.setPosition(this.x, this.y);
     if (this.status.isBurning) {
       if (!this.burnFx) {
-        this.burnFx = this.scene.add.sprite(this.x, this.y, 'fx', 'burn_status_000').setOrigin(0.5, 1).setDepth(6);
+        this.burnFx = fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', 'burn_status_000')).setOrigin(0.5, 1).setDepth(6);
         this.burnFx.play(animKey('fx', 'burn_status'));
       }
       this.burnFx.setPosition(this.x, this.y - 8);
@@ -156,7 +165,7 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   }
 
   private shatterFx(): void {
-    const fx = this.scene.add.sprite(this.x, this.y, 'fx', 'freeze_shatter_000').setOrigin(0.5, 1).setDepth(9);
+    const fx = fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', 'freeze_shatter_000')).setOrigin(0.5, 1).setDepth(9);
     fx.play(animKey('fx', 'freeze_shatter'));
     fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
   }

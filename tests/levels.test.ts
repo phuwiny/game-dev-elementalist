@@ -236,3 +236,12 @@ describe('lintLevel', () => {
     expect(lintLevel(parseLevel(roomy), SINGLE_JUMP_RULES).filter((i) => i.includes('flat tiles'))).toEqual([]);
   });
 });
+
+describe('tileset density reference', () => {
+  it('keeps the density 1 tileset width from the map for measuring new tileset files', () => {
+    const art = parseTiledMap(load('assets/maps/w1_1.json')).art!;
+    expect(art.imageWidth).toBe(288);
+    expect(art.margin).toBe(1);
+    expect(art.spacing).toBe(2);
+  });
+});

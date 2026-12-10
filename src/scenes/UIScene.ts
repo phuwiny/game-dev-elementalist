@@ -8,7 +8,8 @@ import { addPanel } from '../ui/widgets';
 import { useUiCamera } from '../ui/screen';
 import { REGISTRY_LEVEL, type GameScene, type HudState } from './GameScene';
 import { isAdventure } from '../levels';
-import { setAtlasFrame } from '../assets/frames';
+import { fitDensity, setAtlasFrame } from '../assets/frames';
+import { textureDensity } from '../assets/manifest';
 import { sfx } from '../systems/Sfx';
 import { addSaveWarning } from '../ui/saveWarning';
 import { music } from '../systems/Music';
@@ -55,31 +56,31 @@ export class UIScene extends Phaser.Scene {
     this.lastKey = '';
     this.hearts = [];
     for (let i = 0; i < 9; i += 1) {
-      this.hearts.push(this.add.image(12 + i * 17, 12, 'ui', 'heart_full').setOrigin(0, 0).setVisible(false));
+      this.hearts.push(fitDensity(this.add.image(12 + i * 17, 12, 'ui', 'heart_full')).setOrigin(0, 0).setVisible(false));
     }
 
-    this.add.image(12, 32, 'ui', 'energy_bar_frame').setOrigin(0, 0);
-    this.energyFill = this.add.image(14, 34, 'ui', 'energy_bar_fill_normal').setOrigin(0, 0);
+    fitDensity(this.add.image(12, 32, 'ui', 'energy_bar_frame')).setOrigin(0, 0);
+    this.energyFill = fitDensity(this.add.image(14, 34, 'ui', 'energy_bar_fill_normal')).setOrigin(0, 0);
 
-    this.slotSelect = this.add.image(0, SLOT_Y - 2, 'ui', 'element_slot_select').setOrigin(0, 0).setVisible(false);
+    this.slotSelect = fitDensity(this.add.image(0, SLOT_Y - 2, 'ui', 'element_slot_select')).setOrigin(0, 0).setVisible(false);
     this.slots = ELEMENT_ORDER.map((el, i) =>
-      this.add.image(SLOT_X(i), SLOT_Y, 'ui', `element_icon_${el}_locked`).setOrigin(0, 0),
+      fitDensity(this.add.image(SLOT_X(i), SLOT_Y, 'ui', `element_icon_${el}_locked`)).setOrigin(0, 0),
     );
 
-    this.add.image(GAME_WIDTH - 104, 12, 'ui', 'lives_icon').setOrigin(0, 0);
+    fitDensity(this.add.image(GAME_WIDTH - 104, 12, 'ui', 'lives_icon')).setOrigin(0, 0);
     this.livesText = addHudText(this, GAME_WIDTH - 84, 12, '').setOrigin(0, 0);
-    this.add.image(GAME_WIDTH - 102, 34, 'ui', 'coin_icon').setOrigin(0, 0);
+    fitDensity(this.add.image(GAME_WIDTH - 102, 34, 'ui', 'coin_icon')).setOrigin(0, 0);
     this.coinsText = addHudText(this, GAME_WIDTH - 84, 32, '').setOrigin(0, 0);
 
-    this.shardIcon = this.add.image(GAME_WIDTH - 104, 52, 'items', 'spirit_shard_shine_000').setOrigin(0, 0).setVisible(false);
+    this.shardIcon = fitDensity(this.add.image(GAME_WIDTH - 104, 52, 'items', 'spirit_shard_shine_000')).setOrigin(0, 0).setVisible(false);
     setAtlasFrame(this.shardIcon, 'items', 'spirit_shard_shine_000');
     this.shardsText = addHudText(this, GAME_WIDTH - 84, 52, '', PALETTE.pink3).setOrigin(0, 0).setVisible(false);
 
     this.shownBossHp = -1;
-    this.bossFill = this.add.image(BOSS_BAR_X + 2, BOSS_BAR_Y + 2, 'ui', 'boss_bar_fill').setOrigin(0, 0);
+    this.bossFill = fitDensity(this.add.image(BOSS_BAR_X + 2, BOSS_BAR_Y + 2, 'ui', 'boss_bar_fill')).setOrigin(0, 0);
     this.bossName = addHudText(this, GAME_WIDTH / 2, BOSS_BAR_Y - 2, '').setOrigin(0.5, 1);
     this.bossLayer = this.add
-      .container(0, 0, [this.add.image(BOSS_BAR_X, BOSS_BAR_Y, 'ui', 'boss_bar_frame').setOrigin(0, 0), this.bossFill, this.bossName])
+      .container(0, 0, [fitDensity(this.add.image(BOSS_BAR_X, BOSS_BAR_Y, 'ui', 'boss_bar_frame')).setOrigin(0, 0), this.bossFill, this.bossName])
       .setVisible(false);
 
     this.pauseHint = this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 20, '', textStyle(10, PALETTE.neutral4)).setOrigin(0.5);
@@ -163,7 +164,9 @@ export class UIScene extends Phaser.Scene {
 
     const flash = s.energyDenied && Math.floor(this.time.now / 80) % 2 === 0;
     setAtlasFrame(this.energyFill, 'ui', flash ? 'energy_bar_fill_flash' : 'energy_bar_fill_normal');
-    this.energyFill.setCrop(0, 0, Math.round(ENERGY_FILL_WIDTH * (s.energy / s.energyMax)), 8);
+    // crop เป็น pixel ของ texture
+    const d = textureDensity(this.energyFill.texture.key);
+    this.energyFill.setCrop(0, 0, Math.round(ENERGY_FILL_WIDTH * (s.energy / s.energyMax)) * d, 8 * d);
   }
 
   private renderBoss(boss: HudState['boss']): void {
@@ -171,7 +174,8 @@ export class UIScene extends Phaser.Scene {
     if (!boss || boss.hp === this.shownBossHp) return;
     this.shownBossHp = boss.hp;
     setHudText(this.bossName, boss.name);
-    this.bossFill.setCrop(0, 0, Math.round(BOSS_FILL_WIDTH * (boss.hp / boss.max)), 8);
+    const d = textureDensity(this.bossFill.texture.key);
+    this.bossFill.setCrop(0, 0, Math.round(BOSS_FILL_WIDTH * (boss.hp / boss.max)) * d, 8 * d);
   }
 
   private refreshPauseHint(): void {
