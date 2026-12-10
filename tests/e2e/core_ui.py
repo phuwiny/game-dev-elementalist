@@ -26,13 +26,13 @@ def check(ok, what):
 
 
 def objects(page, scene):
-    """type / texture / frame / size / position / text of every object in a scene (containers flattened)"""
+    """type / texture / frame / size on screen (displayWidth: the same at every art density) / position / text of every object in a scene (containers flattened)"""
     return page.evaluate("""(k) => {
       const out = [];
       const walk = (list) => list.forEach(o => {
         if (o.list) { walk(o.list); return; }
         out.push({ type: o.type, tex: o.texture ? o.texture.key : null, frame: o.frame ? o.frame.name : null,
-                   w: o.width, h: o.height, x: o.x, y: o.y, text: typeof o.text === 'string' ? o.text : null,
+                   w: o.displayWidth, h: o.displayHeight, x: o.x, y: o.y, text: typeof o.text === 'string' ? o.text : null,
                    font: o.font || null, visible: o.visible });
       });
       walk(window.__game.scene.getScene(k).children.list);
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     texts = sorted(o['text'] for o in bitmap)
     check(any(t.startswith('×') for t in texts) and '00' in texts and '0/3' in texts, f'HUD counters in font_hud: {texts}')
     check(all(o['font'] == 'font_hud' for o in bitmap), 'HUD bitmap texts use font_hud')
-    icon = page.evaluate("() => { const u = window.__game.scene.getScene('UIScene'); return [u.shardIcon.texture.key, u.shardIcon.frame.name, u.shardIcon.width, u.shardIcon.height]; }")
+    icon = page.evaluate("() => { const u = window.__game.scene.getScene('UIScene'); return [u.shardIcon.texture.key, u.shardIcon.frame.name, u.shardIcon.displayWidth, u.shardIcon.displayHeight]; }")
     check(icon == ['items', 'spirit_shard_shine_000', 16, 16], f'HUD shard icon is a real items frame {icon}')
 
     # ---- 4. checkpoint spark ----

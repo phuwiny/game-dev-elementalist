@@ -59,8 +59,10 @@ with sync_playwright() as pw:
       }}
       return out;
     }}""")
+    # ?upscale ขยาย atlas `spirits` เป็น density 3 (96×96) ส่วน `spirits_hd` เป็น density 2 อยู่แล้วจึงคง 64×64
+    upscaled = page.evaluate("() => new URLSearchParams(location.search).has('upscale')")
     for el, (k, atlas) in SPIRITS.items():
-        px = '64x64' if atlas == 'spirits_hd' else '32x32'
+        px = '64x64' if atlas == 'spirits_hd' else ('96x96' if upscaled else '32x32')
         i, c = anims.get(f'{k}_idle'), anims.get(f'{k}_cast')
         check(i == {'n': 6, 'fps': 8, 'repeat': -1, 'tex': [atlas], 'size': [px]}, f'{k}_idle 6 frames 8 fps from {atlas} {px}: {i}')
         check(c == {'n': 4, 'fps': 12, 'repeat': 0, 'tex': [atlas], 'size': [px]}, f'{k}_cast 4 frames 12 fps from {atlas} {px}: {c}')

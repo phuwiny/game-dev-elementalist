@@ -7,6 +7,7 @@
  */
 import type Phaser from 'phaser';
 import { type AtlasDef, frameName } from './manifest';
+import { detectDensity, scaleDensity } from '../core/Density';
 import { PALETTE as C } from './palette';
 
 interface FrameInfo {
@@ -82,15 +83,20 @@ const PAINT_SCALE: Record<string, number> = { player: 1.5 };
 export function createPlaceholderAtlas(
   textures: Phaser.Textures.TextureManager,
   atlas: AtlasDef,
-  options: { key?: string; only?: ReadonlySet<string> } = {},
+  options: { key?: string; only?: ReadonlySet<string>; density?: number } = {},
 ): void {
   const key = options.key ?? atlas.key;
   if (textures.exists(key)) textures.remove(key);
 
   const only = options.only;
-  const frames = listFrames(atlas).filter((f) => !only || only.has(f.name));
+  // ขนาด frame ตาม density ที่ขอ (ค่าเริ่มต้น = density ที่ประกาศ) ให้ frame ที่เติมเข้ากับไฟล์จริงที่ยัง density เดิม
+  const declared = atlas.density ?? 1;
+  const density = options.density ?? declared;
+  const frames = listFrames(atlas)
+    .filter((f) => !only || only.has(f.name))
+    .map((f) => ({ ...f, w: scaleDensity(f.w, declared, density), h: scaleDensity(f.h, declared, density) }));
   if (frames.length === 0) return;
-  const layout = packFrames(frames, 1024, 1);
+  const layout = packFrames(frames, 4096, 1);
   const canvas = textures.createCanvas(key, layout.width, layout.height);
   if (!canvas) throw new Error(`Cannot create placeholder texture "${key}"`);
 
@@ -100,7 +106,7 @@ export function createPlaceholderAtlas(
   const painter = PAINTERS[atlas.key] ?? paintUnknown;
 
   // วาด placeholder ที่ขนาดเล็ก แล้วขยายแบบ pixel ให้เต็ม frame จริง (density × ขนาดตัวละคร)
-  const unit = (atlas.density ?? 1) * (PAINT_SCALE[atlas.key] ?? 1);
+  const unit = density * (PAINT_SCALE[atlas.key] ?? 1);
 
   for (const f of frames) {
     const pos = layout.positions.get(f.name);
@@ -193,6 +199,23 @@ export function createGrayboxTiles(textures: Phaser.Textures.TextureManager, key
 export function missingFrames(textures: Phaser.Textures.TextureManager, atlas: AtlasDef): Set<string> {
   const texture = textures.get(atlas.key);
   return new Set(listFrames(atlas).map((f) => f.name).filter((n) => !texture.has(n)));
+}
+
+/**
+ * density ของ atlas จริงที่โหลดมา วัดจาก frame แรกที่มีอยู่ในไฟล์เทียบกับขนาดที่ประกาศ
+ * คืน null ถ้าไม่มี frame ที่ประกาศไว้เลย หรือขนาดไม่เป็น density จำนวนเต็ม (ไฟล์ผิดสเปก)
+ */
+export function measureAtlasDensity(textures: Phaser.Textures.TextureManager, atlas: AtlasDef): number | null {
+  const texture = textures.get(atlas.key);
+  const declared = atlas.density ?? 1;
+  for (const f of listFrames(atlas)) {
+    if (!texture.has(f.name)) continue;
+    const frame = texture.get(f.name);
+    const dw = detectDensity(f.w, declared, frame.realWidth);
+    const dh = detectDensity(f.h, declared, frame.realHeight);
+    return dw !== null && dw === dh ? dw : null;
+  }
+  return null;
 }
 
 function listFrames(atlas: AtlasDef): FrameInfo[] {
@@ -796,8 +819,57 @@ function paintUi(p: PixelPen, f: FrameInfo): void {
     case 'cursor_arrow':
       for (let i = 0; i < 4; i += 1) p.rect(1 + i, i, 1, 8 - i * 2, C.gold);
       return;
+    case 'stage_aclaire_pin':
+      // หมุดวงกลมทอง ปลายแหลมลงล่าง (ปลายอยู่ที่ขอบล่างของ frame)
+      p.disc(16, 15, 15, C.outline);
+      p.disc(16, 15, 13, C.gold);
+      p.disc(16, 15, 10, C.neutral1);
+      for (let i = 0; i < 11; i += 1) p.rect(16 - Math.max(0, 5 - Math.floor(i / 2)), 30 + i, Math.max(1, 11 - i), 1, C.gold);
+      return;
+    case 'stage_focus_ring':
+      p.rect(0, 4, f.w, f.h - 8, C.outline);
+      p.rect(2, 6, f.w - 4, f.h - 12, C.gold);
+      p.rect(4, 8, f.w - 8, f.h - 16, C.outline);
+      return;
+    case 'stage_shard_empty':
+    case 'stage_shard_collected': {
+      const fill = f.name.endsWith('collected') ? C.pink2 : C.neutral1;
+      for (let i = 0; i < 5; i += 1) p.rect(4 - i, i, i * 2, 1, C.outline);
+      for (let i = 0; i < 5; i += 1) p.rect(i, 5 + i, 8 - i * 2, 1, C.outline);
+      p.rect(3, 2, 2, 6, fill);
+      p.rect(2, 4, 4, 2, fill);
+      return;
+    }
+    case 'hud_portrait_frame':
+      // กรอบหน้าวงกลมซ้าย + รางเกจว่างสองแถว (ตำแหน่งตาม art/reports/phase_e.md)
+      p.disc(36, 37, 34, C.outline);
+      p.disc(36, 37, 31, C.gold);
+      p.disc(36, 37, 28, C.skin3);
+      p.rect(77, 19, 80, 12, C.outline);
+      p.rect(79, 21, 76, 8, C.neutral1);
+      p.rect(77, 36, 80, 12, C.outline);
+      p.rect(79, 38, 76, 8, C.neutral1);
+      return;
+    case 'hud_fill_hp':
+      p.rect(0, 0, f.w, f.h, C.fire2);
+      p.rect(0, 0, f.w, 2, C.fire);
+      return;
+    case 'hud_fill_spirit':
+      p.rect(0, 0, f.w, f.h, C.water2);
+      p.rect(0, 0, f.w, 2, C.water3);
+      return;
+    case 'hud_fill_denied':
+      p.rect(0, 0, f.w, f.h, C.highlight);
+      return;
     default:
       break;
+  }
+  const flame = /^hud_flame_(\w+)$/.exec(f.name);
+  if (flame) {
+    const color = ELEMENT_COLORS[flame[1]] ?? C.magic;
+    p.disc(36, 37, 36, color);
+    p.rect(40, 0, 120, 6, color);
+    return;
   }
   const icon = /^element_icon_(\w+)_(normal|locked)$/.exec(f.name);
   if (icon) {

@@ -22,8 +22,7 @@ export class MossSlime extends Enemy {
     private readonly isGroundAt: (x: number, y: number) => boolean,
   ) {
     super(scene, x, y, ATLAS, 'moss_slime_idle_000', B.hp);
-    this.body.setSize(20, 12);
-    this.body.setOffset(6, 20);
+    this.setHitbox(20, 12, 6, 20);
     this.play(this.anim('move'));
   }
 

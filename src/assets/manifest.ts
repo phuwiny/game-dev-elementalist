@@ -8,6 +8,8 @@
  * Phase 1 ประกาศเฉพาะ atlas ที่เกมใช้แล้ว เพิ่มรายการเมื่อระบบใหม่ต้องใช้
  */
 
+import { UI_ART_DENSITY, WORLD_ART_DENSITY } from '../core/Density';
+
 export interface AnimDef {
   /** ชื่อ animation ภายใน atlas เช่น 'run', 'moss_slime_move' */
   name: string;
@@ -24,12 +26,12 @@ export interface AtlasDef {
   key: string;
   png: string;
   json: string;
-  /** ขนาด frame เป็น pixel ของไฟล์ภาพ (physical) */
+  /** ขนาด frame เป็น pixel ของไฟล์ภาพที่ density ที่ประกาศ (physical) */
   frameWidth: number;
   frameHeight: number;
   /**
-   * pixel ของไฟล์ภาพต่อ 1 pixel ในเกม (ค่าเริ่มต้น 1)
-   * player V4 ใช้ 2: ภาพ 96×128 แสดงในเกมเป็น 48×64 (ART_HANDOFF.md หัวข้อ 5.1)
+   * density เป้าหมาย: pixel ของไฟล์ต่อ 1 pixel ในเกม (ค่าเริ่มต้น 1) ภาพในด่านนับต่อ world px, ภาพ UI นับต่อ logical px
+   * ไฟล์จริงอาจยังเป็น density อื่น PreloadScene วัดจากขนาด frame จริงแล้วบันทึกด้วย setTextureDensity (src/core/Density.ts)
    */
   density?: number;
   anims: AnimDef[];
@@ -112,6 +114,15 @@ export const TITLE_IMAGES = {
 } as const;
 
 /**
+ * ภาพฉาก Stage Select ต่อโลก (Phase E, art/reports/phase_e.md, ART_HANDOFF.md หัวข้อ 7.5) 640×360 ทึบ แสดงเต็มจอ
+ * เรียงโลก 1–5 ถ้าโหลดไม่ได้ WorldMapScene ใช้สีพื้นแทน
+ */
+export const STAGE_SELECT_IMAGES: readonly { key: string; png: string }[] = [1, 2, 3, 4, 5].map((n) => ({
+  key: `stage_select_world_${n}`,
+  png: `assets/stage_select/world_${n}.png`,
+}));
+
+/**
  * bitmap font ของ HUD (BMFont XML, ART_HANDOFF.md หัวข้อ 7) มีเฉพาะ A–Z, 0–9 และ `× : / - + !`
  * ถ้าโหลดไม่ได้ src/ui/hudText.ts ใช้ font ของระบบแทน
  */
@@ -120,10 +131,36 @@ export const HUD_FONT = { key: 'font_hud', png: 'assets/ui/font_hud.png', xml: '
 /** texture ที่เก็บ placeholder ของ frame ที่ไฟล์จริงยังไม่มี (atlas ส่งมาไม่ครบทุกท่า) */
 export const fillTextureKey = (atlasKey: string): string => `${atlasKey}__fill`;
 
-/** scale ที่ต้องตั้งให้ sprite ของ atlas นี้ เพื่อให้ขนาดในเกมเป็น logical pixel */
-export function textureScale(atlasKey: string): number {
-  const atlas = ATLASES.find((a) => a.key === atlasKey);
-  return 1 / (atlas?.density ?? 1);
+/** density ที่วัดได้จากไฟล์จริงตอนโหลด (key ของ atlas, tileset, background, font) */
+const measuredDensity = new Map<string, number>();
+
+/** บันทึก density ของไฟล์จริง (PreloadScene / TerrainArt) */
+export function setTextureDensity(key: string, density: number): void {
+  measuredDensity.set(key, density);
+}
+
+/** pixel ของไฟล์ต่อ 1 pixel ในเกม: ค่าที่วัดจากไฟล์จริง ถ้ายังไม่ได้วัดใช้ density ที่ประกาศ ("<atlas>__fill" ใช้ค่าของ atlas) */
+export function textureDensity(key: string): number {
+  const base = key.endsWith('__fill') ? key.slice(0, -'__fill'.length) : key;
+  return measuredDensity.get(base) ?? ATLASES.find((a) => a.key === base)?.density ?? 1;
+}
+
+/** scale ที่ต้องตั้งให้ภาพนี้ เพื่อให้ขนาดในเกมเป็น pixel ในเกม (world px หรือ logical px ตามชนิดภาพ) */
+export function textureScale(key: string): number {
+  return 1 / textureDensity(key);
+}
+
+/** ประกาศ atlas ด้วยขนาดในเกม แล้วคูณเป็นขนาดไฟล์ที่ density เป้าหมาย */
+function densify(atlas: AtlasDef, density: number): AtlasDef {
+  const mul = (v: number | undefined) => (v === undefined ? undefined : v * density);
+  return {
+    ...atlas,
+    frameWidth: atlas.frameWidth * density,
+    frameHeight: atlas.frameHeight * density,
+    density,
+    anims: atlas.anims.map((a) => ({ ...a, width: mul(a.width), height: mul(a.height) })),
+    stills: atlas.stills?.map((st) => ({ ...st, width: mul(st.width), height: mul(st.height) })),
+  };
 }
 
 /** ชื่อภูตที่ใช้เป็น prefix ของ frame ใน atlas spirits (ลำดับ ไฟ น้ำ ลม ดิน) */
@@ -164,10 +201,11 @@ const sprite = (dir: string, key: string) => ({
 export const ATLASES: AtlasDef[] = [
   {
     ...sprite('player', 'player'),
-    // Aclaire V4: 48×64 logical (run 64×64, attack 96×64) วาดที่ density 2
+    // Aclaire V4: 48×64 logical = 32×42.67 world px (run 64×64, attack 96×64 logical)
+    // ไฟล์ 96×128 = 2 pixel ต่อ logical px = 3 pixel ต่อ world px (WORLD_ART_DENSITY)
     frameWidth: 96,
     frameHeight: 128,
-    density: 2,
+    density: WORLD_ART_DENSITY,
     anims: [
       { name: 'idle', frames: 6, frameRate: 8, repeat: -1 },
       { name: 'run', frames: 4, frameRate: 8, repeat: -1, width: 128 },
@@ -187,14 +225,17 @@ export const ATLASES: AtlasDef[] = [
       { name: 'dead', frames: 6, frameRate: 10, repeat: 0 },
     ],
   },
+  densify(
+    {
+      ...sprite('spirits', 'spirits'),
+      frameWidth: 32,
+      frameHeight: 32,
+      ...spiritFrames(SPIRIT_KEYS.filter((k) => spiritAtlasKey(k) === 'spirits')),
+    },
+    WORLD_ART_DENSITY,
+  ),
   {
-    ...sprite('spirits', 'spirits'),
-    frameWidth: 32,
-    frameHeight: 32,
-    ...spiritFrames(SPIRIT_KEYS.filter((k) => spiritAtlasKey(k) === 'spirits')),
-  },
-  {
-    // Valvaliz, Eathy: 32×32 logical วาดที่ density 2 เพื่อให้เห็นสีหน้าชัดขึ้น
+    // Valvaliz, Eathy: 32×32 world px วาดที่ density 2 (ไฟล์ปัจจุบัน) ไฟล์ใหม่ 96×96 density 3 วางแทนได้เลย
     key: 'spirits_hd',
     png: 'assets/sprites/spirits/hd/spirits.png',
     json: 'assets/sprites/spirits/hd/spirits.json',
@@ -203,159 +244,188 @@ export const ATLASES: AtlasDef[] = [
     density: 2,
     ...spiritFrames(HD_SPIRIT_KEYS),
   },
-  {
-    ...sprite('objects', 'objects'),
-    frameWidth: 16,
-    frameHeight: 16,
-    anims: [
-      { name: 'burnable_vine_idle', frames: 1, frameRate: 1, repeat: 0 },
-      { name: 'burnable_vine_burn', frames: 6, frameRate: 12, repeat: 0 },
-      { name: 'wooden_crate_idle', frames: 1, frameRate: 1, repeat: 0 },
-      { name: 'wooden_crate_burn', frames: 6, frameRate: 12, repeat: 0 },
-      { name: 'torch_unlit', frames: 1, frameRate: 1, repeat: 0, height: 32 },
-      { name: 'torch_lit', frames: 4, frameRate: 10, repeat: -1, height: 32 },
-      { name: 'ice_block_idle', frames: 1, frameRate: 1, repeat: 0 },
-      { name: 'ice_block_melt', frames: 5, frameRate: 12, repeat: 0 },
-      { name: 'water_surface_water', frames: 4, frameRate: 6, repeat: -1 },
-      { name: 'water_surface_frozen', frames: 1, frameRate: 1, repeat: 0 },
-      { name: 'magic_seed_seed', frames: 1, frameRate: 1, repeat: 0, height: 64 },
-      { name: 'magic_seed_grow', frames: 8, frameRate: 12, repeat: 0, height: 64 },
-      { name: 'magic_seed_grown', frames: 1, frameRate: 1, repeat: 0, height: 64 },
-      { name: 'windmill_idle', frames: 1, frameRate: 1, repeat: 0, width: 48, height: 48 },
-      { name: 'windmill_spin', frames: 8, frameRate: 14, repeat: -1, width: 48, height: 48 },
-      { name: 'cracked_wall_idle', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 32 },
-      { name: 'cracked_wall_break', frames: 6, frameRate: 14, repeat: 0, width: 32, height: 32 },
-      { name: 'pressure_plate_up', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 8 },
-      { name: 'pressure_plate_down', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 8 },
-      { name: 'gate_door_closed', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 48 },
-      { name: 'gate_door_open', frames: 6, frameRate: 12, repeat: 0, width: 32, height: 48 },
-    ],
-  },
-  {
-    ...sprite('enemies', 'enemies_w1'),
-    frameWidth: 32,
-    frameHeight: 32,
-    anims: [
-      { name: 'moss_slime_idle', frames: 4, frameRate: 6, repeat: -1 },
-      { name: 'moss_slime_move', frames: 6, frameRate: 8, repeat: -1 },
-      { name: 'moss_slime_hurt', frames: 2, frameRate: 10, repeat: 0 },
-      { name: 'moss_slime_death', frames: 5, frameRate: 12, repeat: 0 },
-      { name: 'leaf_wisp_fly', frames: 6, frameRate: 10, repeat: -1 },
-      { name: 'leaf_wisp_dive', frames: 3, frameRate: 12, repeat: -1 },
-      { name: 'leaf_wisp_hurt', frames: 2, frameRate: 10, repeat: 0 },
-      { name: 'leaf_wisp_death', frames: 5, frameRate: 12, repeat: 0 },
-      { name: 'thorn_beetle_walk', frames: 6, frameRate: 8, repeat: -1 },
-      { name: 'thorn_beetle_flipped', frames: 4, frameRate: 8, repeat: -1 },
-      { name: 'thorn_beetle_hurt', frames: 2, frameRate: 10, repeat: 0 },
-      { name: 'thorn_beetle_death', frames: 5, frameRate: 12, repeat: 0 },
-    ],
-  },
-  {
-    ...sprite('bosses', 'boss_bramble_king'),
-    frameWidth: 192,
-    frameHeight: 192,
-    anims: [
-      { name: 'idle', frames: 6, frameRate: 6, repeat: -1 },
-      { name: 'vine_attack', frames: 8, frameRate: 12, repeat: 0 },
-      { name: 'roar', frames: 6, frameRate: 8, repeat: 0 },
-      { name: 'weak_exposed', frames: 4, frameRate: 8, repeat: -1 },
-      { name: 'hurt', frames: 2, frameRate: 10, repeat: 0 },
-      { name: 'death', frames: 10, frameRate: 10, repeat: 0 },
-      { name: 'vine_whip', frames: 6, frameRate: 12, repeat: -1, width: 64, height: 16 },
-      { name: 'vine_shield_idle', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 32 },
-      { name: 'vine_shield_burn', frames: 6, frameRate: 12, repeat: 0, width: 32, height: 32 },
-      { name: 'thorn_seed', frames: 2, frameRate: 8, repeat: -1, width: 16, height: 16 },
-    ],
-  },
-  {
-    ...sprite('items', 'items'),
-    frameWidth: 16,
-    frameHeight: 16,
-    anims: [
-      { name: 'coin_spin', frames: 6, frameRate: 10, repeat: -1, width: 12, height: 12 },
-      { name: 'heart_fruit_bob', frames: 4, frameRate: 6, repeat: -1 },
-      { name: 'spirit_shard_shine', frames: 6, frameRate: 10, repeat: -1 },
-      { name: 'spirit_orb_pulse', frames: 4, frameRate: 8, repeat: -1 },
-      { name: 'oneup_feather_float', frames: 4, frameRate: 8, repeat: -1 },
-      { name: 'checkpoint_shrine_unlit', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 48 },
-      { name: 'checkpoint_shrine_lighting', frames: 6, frameRate: 12, repeat: 0, width: 32, height: 48 },
-      { name: 'checkpoint_shrine_lit', frames: 4, frameRate: 8, repeat: -1, width: 32, height: 48 },
-      { name: 'goal_flag_wave', frames: 6, frameRate: 8, repeat: -1, width: 32, height: 64 },
-    ],
-  },
-  {
-    ...sprite('fx', 'fx'),
-    frameWidth: 32,
-    frameHeight: 32,
-    anims: [
-      { name: 'slash_1', frames: 3, frameRate: 20, repeat: 0 },
-      { name: 'slash_2', frames: 3, frameRate: 20, repeat: 0 },
-      { name: 'slash_3', frames: 3, frameRate: 20, repeat: 0 },
-      { name: 'hit_spark', frames: 4, frameRate: 20, repeat: 0, width: 16, height: 16 },
-      { name: 'poof', frames: 6, frameRate: 16, repeat: 0 },
-      { name: 'fireball', frames: 4, frameRate: 12, repeat: -1, width: 16, height: 16 },
-      { name: 'fire_burst', frames: 6, frameRate: 16, repeat: 0 },
-      { name: 'burn_status', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
-      { name: 'water_bubble', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
-      { name: 'water_splash', frames: 5, frameRate: 16, repeat: 0 },
-      { name: 'freeze_overlay', frames: 1, frameRate: 1, repeat: 0 },
-      { name: 'freeze_shatter', frames: 5, frameRate: 16, repeat: 0 },
-      { name: 'wind_wave', frames: 5, frameRate: 16, repeat: 0 },
-      { name: 'dash_trail', frames: 3, frameRate: 16, repeat: 0, height: 48 },
-      { name: 'ground_slam_wave', frames: 6, frameRate: 16, repeat: 0, width: 64 },
-      { name: 'stone_shield_appear', frames: 4, frameRate: 16, repeat: 0, width: 16 },
-      { name: 'stone_shield_idle', frames: 1, frameRate: 1, repeat: 0, width: 16 },
-      { name: 'stone_shield_break', frames: 4, frameRate: 14, repeat: 0, width: 16 },
-      { name: 'earth_block_appear', frames: 4, frameRate: 16, repeat: 0 },
-      { name: 'earth_block_idle', frames: 1, frameRate: 1, repeat: 0 },
-      { name: 'earth_block_crumble', frames: 4, frameRate: 14, repeat: 0 },
-      { name: 'checkpoint_spark', frames: 5, frameRate: 12, repeat: 0, width: 16, height: 16 },
-      ...ELEMENT_KEYS.map((el) => ({
-        name: `element_switch_aura_${el}`,
-        frames: 5,
-        frameRate: 16,
-        repeat: 0,
-        height: 48,
-      })),
-    ],
-  },
-  {
-    key: 'ui',
-    png: 'assets/ui/ui.png',
-    json: 'assets/ui/ui.json',
-    frameWidth: 16,
-    frameHeight: 16,
-    anims: [],
-    stills: [
-      { name: 'heart_full' },
-      { name: 'heart_empty' },
-      { name: 'energy_bar_frame', width: 96, height: 12 },
-      { name: 'energy_bar_fill_normal', width: 92, height: 8 },
-      { name: 'energy_bar_fill_flash', width: 92, height: 8 },
-      { name: 'element_icon_fire_normal', width: 24, height: 24 },
-      { name: 'element_icon_fire_locked', width: 24, height: 24 },
-      { name: 'element_icon_water_normal', width: 24, height: 24 },
-      { name: 'element_icon_water_locked', width: 24, height: 24 },
-      { name: 'element_icon_wind_normal', width: 24, height: 24 },
-      { name: 'element_icon_wind_locked', width: 24, height: 24 },
-      { name: 'element_icon_earth_normal', width: 24, height: 24 },
-      { name: 'element_icon_earth_locked', width: 24, height: 24 },
-      { name: 'element_slot_select', width: 28, height: 28 },
-      { name: 'lives_icon' },
-      { name: 'coin_icon', width: 12, height: 12 },
-      { name: 'boss_bar_frame', width: 240, height: 12 },
-      { name: 'boss_bar_fill', width: 236, height: 8 },
-      { name: 'world_map_node_locked' },
-      { name: 'world_map_node_open' },
-      { name: 'world_map_node_cleared' },
-      // กล่องเมนูแบบ 9-slice ขอบ 16 px (ART_HANDOFF.md หัวข้อ 7)
-      { name: 'panel_9slice', width: 48, height: 48 },
-      { name: 'button_normal', width: 96, height: 24 },
-      { name: 'button_hover', width: 96, height: 24 },
-      { name: 'button_pressed', width: 96, height: 24 },
-      { name: 'cursor_arrow', width: 8, height: 8 },
-    ],
-  },
+  densify(
+    {
+      ...sprite('objects', 'objects'),
+      frameWidth: 16,
+      frameHeight: 16,
+      anims: [
+        { name: 'burnable_vine_idle', frames: 1, frameRate: 1, repeat: 0 },
+        { name: 'burnable_vine_burn', frames: 6, frameRate: 12, repeat: 0 },
+        { name: 'wooden_crate_idle', frames: 1, frameRate: 1, repeat: 0 },
+        { name: 'wooden_crate_burn', frames: 6, frameRate: 12, repeat: 0 },
+        { name: 'torch_unlit', frames: 1, frameRate: 1, repeat: 0, height: 32 },
+        { name: 'torch_lit', frames: 4, frameRate: 10, repeat: -1, height: 32 },
+        { name: 'ice_block_idle', frames: 1, frameRate: 1, repeat: 0 },
+        { name: 'ice_block_melt', frames: 5, frameRate: 12, repeat: 0 },
+        { name: 'water_surface_water', frames: 4, frameRate: 6, repeat: -1 },
+        { name: 'water_surface_frozen', frames: 1, frameRate: 1, repeat: 0 },
+        { name: 'magic_seed_seed', frames: 1, frameRate: 1, repeat: 0, height: 64 },
+        { name: 'magic_seed_grow', frames: 8, frameRate: 12, repeat: 0, height: 64 },
+        { name: 'magic_seed_grown', frames: 1, frameRate: 1, repeat: 0, height: 64 },
+        { name: 'windmill_idle', frames: 1, frameRate: 1, repeat: 0, width: 48, height: 48 },
+        { name: 'windmill_spin', frames: 8, frameRate: 14, repeat: -1, width: 48, height: 48 },
+        { name: 'cracked_wall_idle', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 32 },
+        { name: 'cracked_wall_break', frames: 6, frameRate: 14, repeat: 0, width: 32, height: 32 },
+        { name: 'pressure_plate_up', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 8 },
+        { name: 'pressure_plate_down', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 8 },
+        { name: 'gate_door_closed', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 48 },
+        { name: 'gate_door_open', frames: 6, frameRate: 12, repeat: 0, width: 32, height: 48 },
+      ],
+    },
+    WORLD_ART_DENSITY,
+  ),
+  densify(
+    {
+      ...sprite('enemies', 'enemies_w1'),
+      frameWidth: 32,
+      frameHeight: 32,
+      anims: [
+        { name: 'moss_slime_idle', frames: 4, frameRate: 6, repeat: -1 },
+        { name: 'moss_slime_move', frames: 6, frameRate: 8, repeat: -1 },
+        { name: 'moss_slime_hurt', frames: 2, frameRate: 10, repeat: 0 },
+        { name: 'moss_slime_death', frames: 5, frameRate: 12, repeat: 0 },
+        { name: 'leaf_wisp_fly', frames: 6, frameRate: 10, repeat: -1 },
+        { name: 'leaf_wisp_dive', frames: 3, frameRate: 12, repeat: -1 },
+        { name: 'leaf_wisp_hurt', frames: 2, frameRate: 10, repeat: 0 },
+        { name: 'leaf_wisp_death', frames: 5, frameRate: 12, repeat: 0 },
+        { name: 'thorn_beetle_walk', frames: 6, frameRate: 8, repeat: -1 },
+        { name: 'thorn_beetle_flipped', frames: 4, frameRate: 8, repeat: -1 },
+        { name: 'thorn_beetle_hurt', frames: 2, frameRate: 10, repeat: 0 },
+        { name: 'thorn_beetle_death', frames: 5, frameRate: 12, repeat: 0 },
+      ],
+    },
+    WORLD_ART_DENSITY,
+  ),
+  densify(
+    {
+      ...sprite('bosses', 'boss_bramble_king'),
+      frameWidth: 192,
+      frameHeight: 192,
+      anims: [
+        { name: 'idle', frames: 6, frameRate: 6, repeat: -1 },
+        { name: 'vine_attack', frames: 8, frameRate: 12, repeat: 0 },
+        { name: 'roar', frames: 6, frameRate: 8, repeat: 0 },
+        { name: 'weak_exposed', frames: 4, frameRate: 8, repeat: -1 },
+        { name: 'hurt', frames: 2, frameRate: 10, repeat: 0 },
+        { name: 'death', frames: 10, frameRate: 10, repeat: 0 },
+        { name: 'vine_whip', frames: 6, frameRate: 12, repeat: -1, width: 64, height: 16 },
+        { name: 'vine_shield_idle', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 32 },
+        { name: 'vine_shield_burn', frames: 6, frameRate: 12, repeat: 0, width: 32, height: 32 },
+        { name: 'thorn_seed', frames: 2, frameRate: 8, repeat: -1, width: 16, height: 16 },
+      ],
+    },
+    WORLD_ART_DENSITY,
+  ),
+  densify(
+    {
+      ...sprite('items', 'items'),
+      frameWidth: 16,
+      frameHeight: 16,
+      anims: [
+        { name: 'coin_spin', frames: 6, frameRate: 10, repeat: -1, width: 12, height: 12 },
+        { name: 'heart_fruit_bob', frames: 4, frameRate: 6, repeat: -1 },
+        { name: 'spirit_shard_shine', frames: 6, frameRate: 10, repeat: -1 },
+        { name: 'spirit_orb_pulse', frames: 4, frameRate: 8, repeat: -1 },
+        { name: 'oneup_feather_float', frames: 4, frameRate: 8, repeat: -1 },
+        { name: 'checkpoint_shrine_unlit', frames: 1, frameRate: 1, repeat: 0, width: 32, height: 48 },
+        { name: 'checkpoint_shrine_lighting', frames: 6, frameRate: 12, repeat: 0, width: 32, height: 48 },
+        { name: 'checkpoint_shrine_lit', frames: 4, frameRate: 8, repeat: -1, width: 32, height: 48 },
+        { name: 'goal_flag_wave', frames: 6, frameRate: 8, repeat: -1, width: 32, height: 64 },
+      ],
+    },
+    WORLD_ART_DENSITY,
+  ),
+  densify(
+    {
+      ...sprite('fx', 'fx'),
+      frameWidth: 32,
+      frameHeight: 32,
+      anims: [
+        { name: 'slash_1', frames: 3, frameRate: 20, repeat: 0 },
+        { name: 'slash_2', frames: 3, frameRate: 20, repeat: 0 },
+        { name: 'slash_3', frames: 3, frameRate: 20, repeat: 0 },
+        { name: 'hit_spark', frames: 4, frameRate: 20, repeat: 0, width: 16, height: 16 },
+        { name: 'poof', frames: 6, frameRate: 16, repeat: 0 },
+        { name: 'fireball', frames: 4, frameRate: 12, repeat: -1, width: 16, height: 16 },
+        { name: 'fire_burst', frames: 6, frameRate: 16, repeat: 0 },
+        { name: 'burn_status', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
+        { name: 'water_bubble', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
+        { name: 'water_splash', frames: 5, frameRate: 16, repeat: 0 },
+        { name: 'freeze_overlay', frames: 1, frameRate: 1, repeat: 0 },
+        { name: 'freeze_shatter', frames: 5, frameRate: 16, repeat: 0 },
+        { name: 'wind_wave', frames: 5, frameRate: 16, repeat: 0 },
+        { name: 'dash_trail', frames: 3, frameRate: 16, repeat: 0, height: 48 },
+        { name: 'ground_slam_wave', frames: 6, frameRate: 16, repeat: 0, width: 64 },
+        { name: 'stone_shield_appear', frames: 4, frameRate: 16, repeat: 0, width: 16 },
+        { name: 'stone_shield_idle', frames: 1, frameRate: 1, repeat: 0, width: 16 },
+        { name: 'stone_shield_break', frames: 4, frameRate: 14, repeat: 0, width: 16 },
+        { name: 'earth_block_appear', frames: 4, frameRate: 16, repeat: 0 },
+        { name: 'earth_block_idle', frames: 1, frameRate: 1, repeat: 0 },
+        { name: 'earth_block_crumble', frames: 4, frameRate: 14, repeat: 0 },
+        { name: 'checkpoint_spark', frames: 5, frameRate: 12, repeat: 0, width: 16, height: 16 },
+        ...ELEMENT_KEYS.map((el) => ({
+          name: `element_switch_aura_${el}`,
+          frames: 5,
+          frameRate: 16,
+          repeat: 0,
+          height: 48,
+        })),
+      ],
+    },
+    WORLD_ART_DENSITY,
+  ),
+  densify(
+    {
+      key: 'ui',
+      png: 'assets/ui/ui.png',
+      json: 'assets/ui/ui.json',
+      frameWidth: 16,
+      frameHeight: 16,
+      anims: [],
+      stills: [
+        { name: 'heart_full' },
+        { name: 'heart_empty' },
+        { name: 'energy_bar_frame', width: 96, height: 12 },
+        { name: 'energy_bar_fill_normal', width: 92, height: 8 },
+        { name: 'energy_bar_fill_flash', width: 92, height: 8 },
+        { name: 'element_icon_fire_normal', width: 24, height: 24 },
+        { name: 'element_icon_fire_locked', width: 24, height: 24 },
+        { name: 'element_icon_water_normal', width: 24, height: 24 },
+        { name: 'element_icon_water_locked', width: 24, height: 24 },
+        { name: 'element_icon_wind_normal', width: 24, height: 24 },
+        { name: 'element_icon_wind_locked', width: 24, height: 24 },
+        { name: 'element_icon_earth_normal', width: 24, height: 24 },
+        { name: 'element_icon_earth_locked', width: 24, height: 24 },
+        { name: 'element_slot_select', width: 28, height: 28 },
+        { name: 'lives_icon' },
+        { name: 'coin_icon', width: 12, height: 12 },
+        { name: 'boss_bar_frame', width: 240, height: 12 },
+        { name: 'boss_bar_fill', width: 236, height: 8 },
+        { name: 'world_map_node_locked' },
+        { name: 'world_map_node_open' },
+        { name: 'world_map_node_cleared' },
+        // กล่องเมนูแบบ 9-slice ขอบ 16 px (ART_HANDOFF.md หัวข้อ 7)
+        { name: 'panel_9slice', width: 48, height: 48 },
+        { name: 'button_normal', width: 96, height: 24 },
+        { name: 'button_hover', width: 96, height: 24 },
+        { name: 'button_pressed', width: 96, height: 24 },
+        { name: 'cursor_arrow', width: 8, height: 8 },
+        // Stage Select (Phase E): หมุดเลือกด่าน, วงแหวนโฟกัส, Spirit Shard ต่อ slot
+        { name: 'stage_aclaire_pin', width: 33, height: 42 },
+        { name: 'stage_focus_ring', width: 40, height: 28 },
+        { name: 'stage_shard_empty', width: 8, height: 10 },
+        { name: 'stage_shard_collected', width: 8, height: 10 },
+        // HUD แบบรูปเอแคลร์ (Phase E): เปลวตามธาตุ, กรอบหน้า, เกจ HP / Spirit Energy
+        ...ELEMENT_KEYS.map((el) => ({ name: `hud_flame_${el}`, width: 164, height: 74 })),
+        { name: 'hud_portrait_frame', width: 164, height: 74 },
+        { name: 'hud_fill_hp', width: 76, height: 8 },
+        { name: 'hud_fill_spirit', width: 76, height: 8 },
+        { name: 'hud_fill_denied', width: 76, height: 8 },
+      ],
+    },
+    UI_ART_DENSITY,
+  ),
 ];
 
 /** ชื่อ frame ตาม ART_HANDOFF.md หัวข้อ 3.6: <anim>_<NNN> */
