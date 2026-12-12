@@ -1,3 +1,4 @@
+import { companionCue } from '../src/core/companionCue';
 import { describe, expect, it } from 'vitest';
 import { ATLASES, SPIRIT_KEYS, findAtlas, spiritAtlasKey, textureScale } from '../src/assets/manifest';
 
@@ -19,7 +20,7 @@ describe('spirit atlases', () => {
     expect(findAtlas('spirits_hd')).toMatchObject({ frameWidth: 64, frameHeight: 64, density: 2 });
   });
 
-  it('declares idle/cast/icon of each spirit exactly once with unchanged frame counts and timing', () => {
+  it('declares the idle, cast, four reactions and icon of each spirit exactly once', () => {
     const spiritAtlases = ATLASES.filter((a) => a.key === 'spirits' || a.key === 'spirits_hd');
     for (const k of SPIRIT_KEYS) {
       const owner = spiritAtlases.filter((a) => a.anims.some((d) => d.name.startsWith(`${k}_`)));
@@ -28,8 +29,39 @@ describe('spirit atlases', () => {
       expect(anims).toEqual([
         { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
         { name: `${k}_cast`, frames: 4, frameRate: 12, repeat: 0 },
+        ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
+          name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
+        })),
       ]);
       expect(owner[0].stills).toContainEqual({ name: `${k}_icon` });
     }
+  });
+});
+
+describe('companion cues', () => {
+  it('uses the four idle windows and returns to rest when interrupted', () => {
+    for (const start of [40, 80, 120]) {
+      const reaction = start === 120 ? 'cheer' : 'curious';
+      expect(companionCue(start - 1, false, false).action).toBe('idle');
+      expect(companionCue(start, false, false).action).toBe(reaction);
+      expect(companionCue(start + 9, false, false).action).toBe(reaction);
+      expect(companionCue(start + 10, false, false).action).toBe('idle');
+    }
+    expect(companionCue(245, false, false).nod).toBeGreaterThan(0.95);
+    expect(companionCue(-1, false, false)).toEqual({ action: 'idle', nod: 0 });
+  });
+
+  it('allows cast and surprise to finish before low HP takes precedence over idle', () => {
+    expect(companionCue(120, true, true).action).toBeNull();
+    expect(companionCue(120, true, false).action).toBe('worry');
+    expect(companionCue(245, true, false).nod).toBe(0);
+  });
+
+  it('registers every player cast for 250 ms and the full one-shot victory', () => {
+    const clips = findAtlas('player').anims;
+    for (const name of ['cast', 'cast_water', 'cast_wind', 'cast_earth']) {
+      expect(clips).toContainEqual({ name, frames: 8, frameRate: 32, repeat: 0 });
+    }
+    expect(clips).toContainEqual({ name: 'victory', frames: 16, frameRate: 12, repeat: 0 });
   });
 });

@@ -44,7 +44,7 @@ export abstract class ElementPower {
   }
 
   protected castFx(): void {
-    this.world.player.playCast();
+    this.world.player.playCast(this.element);
     this.world.spiritCast();
   }
 }

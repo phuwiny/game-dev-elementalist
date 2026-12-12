@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { ElementType } from '../core/Element';
 import { SPIRIT_KEYS, type SpiritKey } from '../assets/manifest';
-import { addSpiritSprite, playSpirit } from '../assets/spirits';
+import { addSpiritSprite, playSpirit, type SpiritAction } from '../assets/spirits';
+import { companionCue } from '../core/companionCue';
 import { ELEMENT_ORDER } from '../core/ElementSelector';
 import { PlayerLayout, type Player } from './Player';
 
@@ -25,6 +26,7 @@ export class SpiritCompanion {
   private readonly sprite: Phaser.GameObjects.Sprite;
   private element: ElementType | null = null;
   private elapsed = 0;
+  private action: SpiritAction = 'idle';
 
   constructor(
     scene: Phaser.Scene,
@@ -35,6 +37,8 @@ export class SpiritCompanion {
 
   setElement(element: ElementType | null): void {
     this.element = element;
+    this.sprite.setAngle(0);
+    this.action = 'idle';
     if (element === null) {
       this.sprite.setVisible(false);
       return;
@@ -44,12 +48,26 @@ export class SpiritCompanion {
     playSpirit(this.sprite, spiritKey(element), 'idle');
   }
 
-  playCast(): void {
+  private play(action: SpiritAction): void {
     if (this.element === null) return;
-    playSpirit(this.sprite, spiritKey(this.element), 'cast');
-    this.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-      if (this.element !== null) playSpirit(this.sprite, spiritKey(this.element), 'idle');
-    });
+    this.action = action;
+    this.sprite.setAngle(0);
+    playSpirit(this.sprite, spiritKey(this.element), action);
+  }
+
+  playCast(): void {
+    this.play('cast');
+  }
+
+  reactToHit(): void {
+    this.play('surprise');
+  }
+
+  celebrate(): void {
+    // GameScene stops following after the flag overlap, including airborne finishes.
+    this.snap();
+    this.sprite.setFlipX(this.player.facing < 0);
+    this.play('cheer');
   }
 
   /** วางภูตทันทีข้างผู้เล่น (ใช้ตอนเกิดใหม่) */
@@ -58,18 +76,25 @@ export class SpiritCompanion {
     this.sprite.setPosition(t.x, t.y);
   }
 
-  update(delta: number): void {
+  update(delta: number, lowHp: boolean): void {
     if (this.element === null) return;
     this.elapsed += delta;
+    // The idle timeline uses zero-based frame numbers, Phaser indices start at 1.
+    const idle = this.player.anims.currentAnim?.key === 'player_idle'
+      ? (this.player.anims.currentFrame?.index ?? 0) - 1 : -1;
+    const busy = (this.action === 'cast' || this.action === 'surprise') && this.sprite.anims.isPlaying;
+    const cue = companionCue(idle, lowHp || this.player.isDead, busy && !this.player.isDead);
+    if (cue.action && cue.action !== this.action) this.play(cue.action);
+    this.sprite.setAngle(this.player.facing * cue.nod * 14);
     const t = this.target();
     const k = 1 - Math.pow(0.001, delta / 1000);
     this.sprite.x += (t.x - this.sprite.x) * k;
-    this.sprite.y += (t.y + Math.sin(this.elapsed / 280) * 2 - this.sprite.y) * k;
+    this.sprite.y += (t.y + cue.nod * 5 + Math.sin(this.elapsed / 280) * 2 - this.sprite.y) * k;
     this.sprite.setFlipX(this.player.facing < 0);
     this.sprite.setAlpha(this.player.isDead ? 0.4 : 1);
   }
 
   private target(): { x: number; y: number } {
-    return { x: this.player.x - this.player.facing * 18, y: this.player.y - PlayerLayout.overheadY };
+    return { x: this.player.x - this.player.facing * 24, y: this.player.y - PlayerLayout.overheadY };
   }
 }
