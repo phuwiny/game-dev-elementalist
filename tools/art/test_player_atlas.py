@@ -9,36 +9,26 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class MovementPacketTests(unittest.TestCase):
-    def test_idle_run_face_scale_and_idle_horizontal_stability(self):
-        def eyes(name):
-            frame = Image.open(ROOT/f'art/frames/player/{name}.png').convert('RGBA')
-            points = [(x,y) for y in range(65) for x in range(frame.width)
-                      if (lambda p: p[3] and p[2] > p[0]+25 and p[2] > p[1]+8)(frame.getpixel((x,y)))]
-            return (min(x for x,y in points), min(y for x,y in points),
-                    max(x for x,y in points), max(y for x,y in points))
-        base = eyes('idle_000')
-        for i in (1,2,4,5):
-            box = eyes(f'idle_{i:03}')
-            self.assertEqual((base[0],base[2]), (box[0],box[2]))
-            self.assertLessEqual(abs(box[1]-base[1]), 1)
-            self.assertEqual(base[3]-base[1], box[3]-box[1])
-        original_run = (
-            '49726eb48b88aba57e4348cb473a1f07e5cc7a26cbb9389e2345ff031e5b3858',
-            '9216aa0fa8ec3f47a05e2a248761ec0470aaa84667170cd82cb0c5bd9cd83669',
-            '887b0a02210085b609860a59b605dd55c448e188cdbd61a201ff6bffebe2d80c',
-            'b7686c143a4b2593e0e43a7bde1db1b03e1be86981f5d29cdd2db56e6fdcd069',
-        )
-        for i, digest in enumerate(original_run):
-            frame = (ROOT/f'art/frames/player/run_{i:03}.png').read_bytes()
-            self.assertEqual(digest, hashlib.sha256(frame).hexdigest())
+    def test_approved_movement_pixels(self):
+        # Hash decoded RGBA so PNG encoder changes do not invalidate approved art.
+        for name, count, digest in (
+            ('idle', 6, '0e5546e4c2281917cf80be570424f1a7854b291f8d88c867de77dca62eff680c'),  # approved main dd8e335
+            ('run', 16, 'e8290f6ada10b5dc9367f0a954788a056add6c1474dcbe370ff7817cfdcf7f53'),  # Agile Sprint V3 A
+        ):
+            pixels = hashlib.sha256()
+            for i in range(count):
+                with Image.open(ROOT / f'art/frames/player/{name}_{i:03}.png') as frame:
+                    pixels.update(frame.convert('RGBA').tobytes())
+            self.assertEqual(digest, pixels.hexdigest(), name)
 
     def test_roundtrip_coverage_and_baseline(self):
         data=json.loads((ROOT/'public/assets/sprites/player/player.json').read_text())
         atlas=Image.open(ROOT/'public/assets/sprites/player/player.png').convert('RGBA')
-        counts={'idle':6,'run':4,'jump_up':2,'jump_peak':2,'fall':2,'land':2}
+        counts={'idle':6,'run':16,'jump_up':2,'jump_peak':2,'fall':2,'land':2}
         expected={f'{anim}_{i:03}' for anim,count in counts.items() for i in range(count)}
-        self.assertEqual(expected,set(data['frames']))
-        for name,info in data['frames'].items():
+        self.assertTrue(expected.issubset(data['frames']))
+        for name in sorted(expected):
+            info = data['frames'][name]
             with self.subTest(frame=name):
                 r=info['frame']; w,h=r['w'],r['h']
                 self.assertFalse(info['trimmed'])
@@ -49,20 +39,16 @@ class MovementPacketTests(unittest.TestCase):
                 frame=atlas.crop((r['x'],r['y'],r['x']+w,r['y']+h))
                 source=Image.open(ROOT/f'art/frames/player/{name}.png').convert('RGBA')
                 self.assertEqual(source.tobytes(),frame.tobytes())
-                self.assertEqual(h,frame.getbbox()[3])
+                bottom = h
+                if name.startswith('run_'):
+                    # Two steps with four grounded and four airborne frames each.
+                    bottom = (128, 128, 128, 128, 126, 121, 116, 122)[int(name[-3:]) % 8]
+                self.assertEqual(bottom, frame.getbbox()[3])
                 self.assertEqual((128 if name.startswith('run_') else 96,128),frame.size)
-
-    def test_idle_seed_opaque_pixels_are_unchanged(self):
-        seed=Image.open(ROOT/'art/previews/phase_a/2026-10-23_aclaire_seed_v4_256color_density2.png').convert('RGBA')
-        frame=Image.open(ROOT/'art/frames/player/idle_000.png').convert('RGBA')
-        self.assertEqual(seed.getchannel('A').tobytes(),frame.getchannel('A').tobytes())
-        for original,current in zip(seed.get_flattened_data(),frame.get_flattened_data()):
-            if original[3]:
-                self.assertEqual(original,current)
 
     def test_manifest_uses_approved_counts_and_timing(self):
         data=json.loads((ROOT/'public/assets/animations.json').read_text())
-        expected={'idle':(6,8,-1),'run':(4,8,-1),'jump_up':(2,10,0),
+        expected={'idle':(6,8,-1),'run':(16,32,-1),'jump_up':(2,10,0),
                   'jump_peak':(2,10,0),'fall':(2,10,-1),'land':(2,14,0)}
         for anim,(count,fps,repeat) in expected.items():
             self.assertEqual({'atlas':'player','prefix':anim+'_','frames':count,'frameRate':fps,'repeat':repeat},data['player_'+anim])

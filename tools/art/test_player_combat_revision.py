@@ -10,7 +10,7 @@ class CombatTests(unittest.TestCase):
   data=json.loads((ROOT/'public/assets/sprites/player/player.json').read_text())
   anims=json.loads((ROOT/'public/assets/animations.json').read_text())
   expected={f"{a['prefix']}{i:03}" for a in anims.values() if a.get('atlas')=='player' for i in range(a['frames'])}
-  self.assertEqual(59,len(expected));self.assertEqual(expected,set(data['frames']))
+  self.assertEqual(71,len(expected));self.assertEqual(expected,set(data['frames']))
   atlas=Image.open(ROOT/'public/assets/sprites/player/player.png').convert('RGBA')
   for name,info in data['frames'].items():
    with self.subTest(frame=name):
@@ -19,7 +19,9 @@ class CombatTests(unittest.TestCase):
     self.assertEqual({'x':.5,'y':1.0},info['pivot'])
     frame=atlas.crop((r['x'],r['y'],r['x']+w,r['y']+h))
     source=Image.open(ROOT/f'art/frames/player/{name}.png').convert('RGBA')
-    self.assertEqual(source.tobytes(),frame.tobytes());self.assertEqual(128,frame.getbbox()[3])
+    self.assertEqual(source.tobytes(),frame.tobytes())
+    if not name.startswith("run_"):  # Run contact heights are checked in test_player_atlas.
+     self.assertEqual(128,frame.getbbox()[3])
     self.assertEqual((192 if name.startswith('attack_') else 128 if name.startswith('run_') else 96,128),frame.size)
     self.assertLessEqual(set(frame.getchannel('A').get_flattened_data()),{0,255})
     self.assertLessEqual({p[:3] for p in frame.get_flattened_data() if p[3]},set(COLORS))

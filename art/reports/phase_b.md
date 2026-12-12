@@ -282,3 +282,14 @@ Pinz rejected the pixel-cleanup experiment and chose the original approved comba
 ## Core asset completion — 4 November 2026
 
 The remaining core sprite set is delivered: 281 frames across spirits, objects, items, FX and UI plus the HUD bitmap font. See [completion report](2026-11-04_core_assets_complete.md) for coverage, validation, integration notes and review links. Earlier pending-core statements are superseded by this report. World 2–5 and title art are separate phases.
+
+## 2026-12-12 — Aclaire Run V3 · Agile Sprint
+
+Pinz approved option A for Run. [Animation comparison](../previews/phase_b/2026-12-12_agile_sprint.gif) shows main at left and Agile Sprint at right. [Right](../previews/phase_b/2026-12-12_run_v3_d.png) and [left](../previews/phase_b/2026-12-12_run_v3_a.png) captures are from the branch in Chrome.
+
+- Replaced the four run frames and added twelve in art/frames/player. Repacked public/assets/sprites/player/player.png and player.json with 71 frames and changed only player_run in public/assets/animations.json.
+- Run uses 16 frames at 32 fps with a 500 ms loop, 128×128 frames and the original bottom-center pivot. The two steps alternate every eight frames. All 16 frames match the approved sprint prototype pixel for pixel. The other 55 match main dd8e335, including Idle and Dash.
+- Updated the two tools/art player tests to check approved pixel hashes, the full atlas count and both ground contact and airborne phases. The earlier movement-only checks used a superseded Idle seed and assumed the player atlas contained movement frames alone.
+- All 13 tools/art tests passed. Asset validation passed with 0 errors. Chrome on the dev server loaded the production files for 1-1 and switched between Idle, Run right, Idle, Run left and Idle.
+- Scope assumption: approval covers only Run. The former four-frame run remains in Git at dd8e335. No changes to physics, hitboxes or game code.
+- Integration note: src/assets/manifest.ts still has the four-frame fallback at 8 fps. The game uses the validated JSON override. Claude can align that fallback if desired. No open art decisions for this change.
