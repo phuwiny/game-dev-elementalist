@@ -318,3 +318,11 @@ Existing keys use the animation overrides. New keys require registration in src/
 - All 15 tools/art tests passed including source comparisons for spirit frames. tools/validate_assets.py passed with 0 errors.
 - Chrome on npm run dev loaded 1-1 and Elements Lab. Checked movement, landing, all three attack effects, element switching and casting. Used the damage hook for hurt and defeat. Confirmed all four companions in the lab. No JavaScript errors observed.
 - The standalone preview passed 101 timeline positions per scenario across ten scenarios. Special idle, victory, per-element player casting and companion reactions were verified in preview only.
+
+### 2026-12-13 Standing proportions
+
+Aligned idle_tilt, idle_look, idle_stretch and idle_yawn with the existing Idle. The four 10-frame sequences now use idle_000 at both ends and an intermediate stance while bringing the feet together. The ground line stays at y=127. All 150 other atlas frames retain their original RGBA values. Timing and triggers are unchanged.
+
+[Comparison, original above and adjusted below](../previews/phase_b/2026-12-13_motion/2026-12-13_standing_comparison.png)
+
+Chrome preview sampled 101 positions in each of the four poses and base Idle without script errors. The special poses still require gameplay triggers.
