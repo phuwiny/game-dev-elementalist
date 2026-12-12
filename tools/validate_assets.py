@@ -134,7 +134,9 @@ def validate(root: Path, master: set, v4: set) -> list[str]:
             fail(path, f"invalid Phaser JSON Hash: {exc}")
             continue
         image = pngs[png_path]
-        atlas_frames[path.stem] = set(frames)
+        # Both spirit atlases use spirits.json but Phaser registers separate keys.
+        key = "spirits_hd" if path.relative_to(root).as_posix() == "sprites/spirits/hd/spirits.json" else path.stem
+        atlas_frames[key] = set(frames)
         rectangles: list[tuple[str, int, int, int, int]] = []
         for name, info in frames.items():
             is_spirit_icon = path.stem == "spirits" and name in {"burnil_icon", "wata_icon", "valvaliz_icon", "eathy_icon"}

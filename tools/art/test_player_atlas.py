@@ -12,7 +12,7 @@ class MovementPacketTests(unittest.TestCase):
     def test_approved_movement_pixels(self):
         # Hash decoded RGBA so PNG encoder changes do not invalidate approved art.
         for name, count, digest in (
-            ('idle', 6, '0e5546e4c2281917cf80be570424f1a7854b291f8d88c867de77dca62eff680c'),  # approved main dd8e335
+            ('idle', 12, '6c0a638026070af58b39c7169549695d12b1e211c4ff9ce5438c39c86e693c8e'),  # approved motion study
             ('run', 16, 'e8290f6ada10b5dc9367f0a954788a056add6c1474dcbe370ff7817cfdcf7f53'),  # Agile Sprint V3 A
         ):
             pixels = hashlib.sha256()
@@ -24,7 +24,7 @@ class MovementPacketTests(unittest.TestCase):
     def test_roundtrip_coverage_and_baseline(self):
         data=json.loads((ROOT/'public/assets/sprites/player/player.json').read_text())
         atlas=Image.open(ROOT/'public/assets/sprites/player/player.png').convert('RGBA')
-        counts={'idle':6,'run':16,'jump_up':2,'jump_peak':2,'fall':2,'land':2}
+        counts={'idle':12,'run':16,'jump_up':4,'jump_peak':4,'fall':6,'land':4}
         expected={f'{anim}_{i:03}' for anim,count in counts.items() for i in range(count)}
         self.assertTrue(expected.issubset(data['frames']))
         for name in sorted(expected):
@@ -48,8 +48,8 @@ class MovementPacketTests(unittest.TestCase):
 
     def test_manifest_uses_approved_counts_and_timing(self):
         data=json.loads((ROOT/'public/assets/animations.json').read_text())
-        expected={'idle':(6,8,-1),'run':(16,32,-1),'jump_up':(2,10,0),
-                  'jump_peak':(2,10,0),'fall':(2,10,-1),'land':(2,14,0)}
+        expected={'idle':(12,6,-1),'run':(16,32,-1),'jump_up':(4,20,0),
+                  'jump_peak':(4,20,0),'fall':(6,12,-1),'land':(4,24,0)}
         for anim,(count,fps,repeat) in expected.items():
             self.assertEqual({'atlas':'player','prefix':anim+'_','frames':count,'frameRate':fps,'repeat':repeat},data['player_'+anim])
 

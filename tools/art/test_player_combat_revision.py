@@ -10,7 +10,7 @@ class CombatTests(unittest.TestCase):
   data=json.loads((ROOT/'public/assets/sprites/player/player.json').read_text())
   anims=json.loads((ROOT/'public/assets/animations.json').read_text())
   expected={f"{a['prefix']}{i:03}" for a in anims.values() if a.get('atlas')=='player' for i in range(a['frames'])}
-  self.assertEqual(71,len(expected));self.assertEqual(expected,set(data['frames']))
+  self.assertEqual(190,len(expected));self.assertEqual(expected,set(data['frames']))
   atlas=Image.open(ROOT/'public/assets/sprites/player/player.png').convert('RGBA')
   for name,info in data['frames'].items():
    with self.subTest(frame=name):
@@ -20,7 +20,10 @@ class CombatTests(unittest.TestCase):
     frame=atlas.crop((r['x'],r['y'],r['x']+w,r['y']+h))
     source=Image.open(ROOT/f'art/frames/player/{name}.png').convert('RGBA')
     self.assertEqual(source.tobytes(),frame.tobytes())
-    if not name.startswith("run_"):  # Run contact heights are checked in test_player_atlas.
+    if name.startswith("victory_"):
+     lift = (0,0,5,14,21,24,20,12,2,0,0,0,0,0,0,0)
+     self.assertEqual(128-lift[int(name[-3:])],frame.getbbox()[3])
+    elif not name.startswith("run_"):  # Run contact heights are checked in test_player_atlas.
      self.assertEqual(128,frame.getbbox()[3])
     self.assertEqual((192 if name.startswith('attack_') else 128 if name.startswith('run_') else 96,128),frame.size)
     self.assertLessEqual(set(frame.getchannel('A').get_flattened_data()),{0,255})
@@ -30,5 +33,5 @@ class CombatTests(unittest.TestCase):
   eyes=[eye_center(Image.open(ROOT/f'art/frames/player/idle_{i:03}.png').convert('RGBA')) for i in (0,1,2,4,5)]
   for axis in (0,1):
    values=[p[axis] for p in eyes];self.assertLessEqual(max(values)-min(values),1.5)
-  self.assertEqual(Image.open(ROOT/'art/frames/player/hurt_000.png').tobytes(),Image.open(ROOT/'art/frames/player/hurt_001.png').tobytes())
+  self.assertNotEqual(Image.open(ROOT/'art/frames/player/hurt_000.png').tobytes(),Image.open(ROOT/'art/frames/player/hurt_001.png').tobytes())
 if __name__=='__main__':unittest.main()

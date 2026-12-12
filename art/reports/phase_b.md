@@ -293,3 +293,28 @@ Pinz approved option A for Run. [Animation comparison](../previews/phase_b/2026-
 - All 13 tools/art tests passed. Asset validation passed with 0 errors. Chrome on the dev server loaded the production files for 1-1 and switched between Idle, Run right, Idle, Run left and Idle.
 - Scope assumption: approval covers only Run. The former four-frame run remains in Git at dd8e335. No changes to physics, hitboxes or game code.
 - Integration note: src/assets/manifest.ts still has the four-frame fallback at 8 fps. The game uses the validated JSON override. Claude can align that fallback if desired. No open art decisions for this change.
+
+## 2026-12-13 Aclaire motion and spirit reactions
+
+This delivery expands the earlier Run V3 scope after preview approval. The 71-frame count and Run-only comparison above describe the previous commit.
+
+### Delivered assets
+
+- Repacked public/assets/sprites/player/player.png and its JSON with 190 frames, including the approved 16-frame Agile Sprint. Updated the existing movement, combat, hurt and defeat clips. The atlas includes 80 frames reserved for new triggers.
+- Added four expressions for each of Burnil, Wata, Valvaliz and Eathy. The spirits and spirits/hd atlases retain their respective 32 and 64 px frame sizes. Both render at 32 px in the game. Idle loops at 6 frames at 8 fps. Cast plays 4 frames at 12 fps.
+- Updated the fx atlas for three slash clips (6 frames each at 32, 32 and 24 fps) and four switch auras (5 frames at 20 fps). Updated public/assets/animations.json and PNG sources in art/frames. The validator now checks both spirit atlases independently.
+- Serve the repository root over HTTP and open art/previews/phase_b/2026-12-13_motion/index.html for ten simulated interactions. The folder includes a reaction sheet, a victory preview and gameplay captures.
+
+### Runtime handoff for Claude
+
+Existing keys use the animation overrides. New keys require registration in src/assets/manifest.ts and new triggers in the player and companion logic. Extend SpiritAction in src/assets/spirits.ts. No source code, collision or damage changes in this delivery.
+
+- Suggested idle thresholds in seconds are 5 for player_idle_look, 10 for player_idle_tilt, 15 for player_idle_stretch and 30 for player_idle_yawn. Each plays 10 frames at 8 fps. Interrupt on player input.
+- Play player_victory (16 frames at 12 fps) on stage clear. Select player_cast_water, player_cast_wind or player_cast_earth by active element. The current player_cast is the fire animation for all elements. Each cast takes 250 ms.
+- Use spirits_{burnil,wata}_ or spirits_hd_{valvaliz,eathy}_ with curious during idle, cheer on victory, surprise on impact and worry on low health or defeat. These are proposed event mappings. Each reaction plays once for 6 frames at 12 fps. Return to idle afterwards.
+
+### Verification
+
+- All 15 tools/art tests passed including source comparisons for spirit frames. tools/validate_assets.py passed with 0 errors.
+- Chrome on npm run dev loaded 1-1 and Elements Lab. Checked movement, landing, all three attack effects, element switching and casting. Used the damage hook for hurt and defeat. Confirmed all four companions in the lab. No JavaScript errors observed.
+- The standalone preview passed 101 timeline positions per scenario across ten scenarios. Special idle, victory, per-element player casting and companion reactions were verified in preview only.
