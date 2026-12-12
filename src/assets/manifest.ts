@@ -187,6 +187,9 @@ function spiritFrames(keys: readonly SpiritKey[]): Pick<AtlasDef, 'anims' | 'sti
     anims: keys.flatMap((k) => [
       { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
       { name: `${k}_cast`, frames: 4, frameRate: 12, repeat: 0 },
+      ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
+        name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
+      })),
     ]),
     stills: keys.map((k) => ({ name: `${k}_icon` })),
   };
@@ -214,7 +217,10 @@ export const ATLASES: AtlasDef[] = [
       { name: 'fall', frames: 2, frameRate: 10, repeat: -1 },
       { name: 'land', frames: 2, frameRate: 14, repeat: 0 },
       { name: 'double_jump', frames: 4, frameRate: 14, repeat: 0 },
-      { name: 'cast', frames: 4, frameRate: 12, repeat: 0 },
+      ...['cast', 'cast_water', 'cast_wind', 'cast_earth'].map((name) => ({
+        name, frames: 8, frameRate: 32, repeat: 0,
+      })),
+      { name: 'victory', frames: 16, frameRate: 12, repeat: 0 },
       { name: 'dash', frames: 3, frameRate: 16, repeat: 0 },
       { name: 'glide', frames: 4, frameRate: 10, repeat: -1 },
       { name: 'ground_slam', frames: 5, frameRate: 14, repeat: 0 },

@@ -335,3 +335,14 @@ The four special idle triggers described above are now implemented through playe
 - The 32-second loop plays look, tilt, stretch and yawn at seconds 5, 10, 15 and 30. Leaving Idle interrupts the sequence. Returning starts at the beginning.
 - Verified in Chrome on 1-1 Ember Trail. Captured idle_cycle_043, 083, 123 and 243. Pressing Right during yawn switched to player_run and releasing it restarted player_idle. No script errors.
 - [Gameplay captures in timeline order](../previews/phase_b/2026-12-13_motion/2026-12-13_idle_ingame.png)
+
+### 2026-12-13 Runtime integration of reactions, casting and victory
+
+Pinz approved a scoped exception for these three features in src/ and tests/. This supersedes the earlier handoff for these features.
+
+- Companion reactions follow the Idle cycle. Looking and tilting trigger curiosity. Stretching triggers cheering. Yawning triggers a sleepy nod with the existing Idle face. Damage triggers surprise, followed by worry at 40% HP or lower. Casting and surprise take priority over idle reactions.
+- The power initiating a cast selects the player's animation for 250 ms. Wind dash, earth slam and shield keep their original movement logic.
+- At the goal the companion moves beside the player and cheers. StageClearScene waits for player_victory to finish. Clearing without a companion also works.
+- Chrome, 1-1 Ember Trail, local test profile. Used ?unlock and keys 1–4 and K for all four casts. Observed all four timed idle interactions. Used the damage hook and moved the player to the goal for repeatable checks. Repeated without unlock by walking into the flag from nearby. No JavaScript errors. This was a targeted integration run, not a full campaign playthrough.
+- npm run check passed with 174 tests and a successful production build. All 15 art tests passed. Asset validation reported 0 errors.
+- [Gameplay captures](../previews/phase_b/2026-12-13_motion/2026-12-13_interactions.png)

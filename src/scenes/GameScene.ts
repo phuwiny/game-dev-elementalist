@@ -229,7 +229,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     if (this.finished) return;
     this.player.update(time, delta);
     this.elements.update(delta, this.player.canAct);
-    this.companion.update(delta);
+    this.companion.update(delta, this.vitals.hp <= VitalsBalance.maxHp * 0.4);
 
     const worldBottom = this.level.height * TILE_SIZE;
     for (const e of this.enemies.getChildren() as Enemy[]) {
@@ -983,6 +983,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     } else if (result === 'hurt') {
       sfx.play('hurt');
       this.player.takeHit(fromX);
+      this.companion.reactToHit();
     }
   }
 
@@ -1042,8 +1043,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   private reachGoal(): void {
     if (this.finished || this.player.isDead) return;
     this.finished = true;
-    this.player.body.setVelocity(0, 0);
-    this.player.body.setAcceleration(0, 0);
+    this.companion.celebrate();
     sfx.play('clear');
     const adventure = isAdventure(this.def.key);
     let newShards = 0;
@@ -1054,7 +1054,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const shards = { have: adventure ? this.progress.collectedShards(this.def.key).length : this.stageShards.size, total: this.level.shards.length, added: newShards };
     const galleryUnlocked = adventure && newlyUnlocked(this.progress, GALLERY_IMAGES, this.def.key, shards.have - newShards).length > 0;
     const next = adventure ? nextAdventureLevel(this.def.key) : null;
-    this.time.delayedCall(600, () => {
+    this.player.playVictory(() => {
       this.scene.stop(SceneKey.UI);
       this.scene.start(SceneKey.StageClear, { coins: this.stageCoins, level: this.def.key, next, shards, galleryUnlocked });
     });

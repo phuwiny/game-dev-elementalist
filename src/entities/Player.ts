@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { AttackBalance, ElementBalance, PlayerBalance as B } from '../config/balance';
 import { Action } from '../core/Bindings';
+import { ElementType } from '../core/Element';
 import { Combo } from '../core/Combo';
 import { JumpAssist } from '../core/JumpAssist';
 import { animKey, textureDensity } from '../assets/manifest';
@@ -19,6 +20,7 @@ export type PlayerState =
   | 'glide'
   | 'slam'
   | 'hurt'
+  | 'victory'
   | 'dead';
 
 export const PlayerEvent = {
@@ -67,6 +69,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private stunUntil = 0;
   private landUntil = 0;
   private castUntil = 0;
+  private castKey = 'cast';
   private doubleJumpAnimUntil = 0;
   private wasGrounded = true;
   private airJumpsLeft = 0;
@@ -233,7 +236,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   // ---------------------------------------------------------------------------
 
   /** ท่าปล่อยพลัง */
-  playCast(): void {
+  playCast(element: ElementType): void {
+    this.castKey = element === ElementType.Fire ? 'cast' : `cast_${element}`;
     this.castUntil = this.scene.time.now + 250;
   }
 
@@ -322,6 +326,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.body.setAccelerationX(0);
     this.body.setVelocity(away * B.hurtKnockbackX, -B.hurtKnockbackY);
     this.play(anim('hurt'), true);
+  }
+
+  playVictory(onComplete: () => void): void {
+    this.cancelMobility();
+    this.mode = 'victory';
+    this.setAlpha(1);
+    this.body.setVelocity(0, 0);
+    this.body.setAcceleration(0, 0);
+    const key = anim('victory');
+    this.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + key, onComplete);
+    this.play(key);
+    this.syncBodyToFrame();
   }
 
   die(): void {
@@ -421,7 +437,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     let key: string;
     if (now < this.castUntil) {
       next = 'cast';
-      key = 'cast';
+      key = this.castKey;
     } else if (!grounded) {
       if (this.gliding) {
         next = 'glide';
