@@ -190,7 +190,13 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       this.spawnFx('dash_trail', this.player.x - this.player.facing * 10, this.player.y - PlayerLayout.chestY);
     });
     this.player.on(PlayerEvent.Jump, () => sfx.play('jump'));
-    this.player.on(PlayerEvent.DoubleJump, () => sfx.play('double_jump'));
+    this.player.on(PlayerEvent.DoubleJump, () => {
+      sfx.play('double_jump');
+      // The 144 × 80 ring uses player density inside the lower-density FX atlas.
+      this.spawnFx('double_jump_wind', this.player.x, this.player.y)
+        .setDisplaySize(48, 80 / 3)
+        .setDepth(this.player.depth - 1);
+    });
 
     this.companion = new SpiritCompanion(this, this.player);
     this.elements = new ElementSystem(this.controls, {

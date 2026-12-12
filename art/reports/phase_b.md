@@ -346,3 +346,14 @@ Pinz approved a scoped exception for these three features in src/ and tests/. Th
 - Chrome, 1-1 Ember Trail, local test profile. Used ?unlock and keys 1–4 and K for all four casts. Observed all four timed idle interactions. Used the damage hook and moved the player to the goal for repeatable checks. Repeated without unlock by walking into the flag from nearby. No JavaScript errors. This was a targeted integration run, not a full campaign playthrough.
 - npm run check passed with 174 tests and a successful production build. All 15 art tests passed. Asset validation reported 0 errors.
 - [Gameplay captures](../previews/phase_b/2026-12-13_motion/2026-12-13_interactions.png)
+
+## 2026-12-13 Air Attack, Double Jump and ground combo
+
+Pinz approved the scoped game and test changes for these actions on top of main d1bacc2. The previous idle, casting, victory and companion work stays intact.
+
+- Replaced the 26 ground attack frames (8, 8, 10) at 32 fps and added the approved 8-frame airborne opener with the quieter breathing expression. Player selects the opener at the start of step 1. Steps 2 and 3 continue to use the shared combo poses. Damage, input windows, movement, physics and collision sizes are unchanged.
+- The 16-frame Double Jump uses the existing 260 ms window. The separate 8-frame green wind ring stays at the launch point for 360 ms. The game renders its 144 × 80 source at player density in the FX atlas.
+- Source PNGs are in art/frames/player and art/frames/fx. The player atlas has 210 physical frames plus 256 idle aliases. Regenerate the aliases with tools/art/build_idle_cycle.py after packing the player atlas. Updated public/assets/animations.json and both atlas pairs. Preserve the center origin of the FX frames.
+- npm run check passed (174 tests, TypeScript and production build). The 16 art tests include decoded pixel comparisons against the six preview strips. Asset validation passed with 0 errors.
+- Playwright for Node with Chrome on 1-1, normal and low resolution, using ?unlock in a test profile. Verified Space then J, Double Jump then J, landing, ground combo steps 1–3, 11 × 31 body size and wind cleanup. Python Playwright was unavailable, so the modified Python E2E suite was not run directly. The new keyboard sequences were exercised through Node.
+- [Gameplay captures from 1-1](../previews/phase_b/2026-12-13_air_attack/2026-12-13_actions.png)

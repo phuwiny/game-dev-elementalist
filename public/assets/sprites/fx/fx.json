@@ -2279,6 +2279,166 @@
         "w": 32,
         "h": 32
       }
+    },
+    "double_jump_wind_000": {
+      "frame": {
+        "x": 2,
+        "y": 170,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
+    },
+    "double_jump_wind_001": {
+      "frame": {
+        "x": 148,
+        "y": 170,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
+    },
+    "double_jump_wind_002": {
+      "frame": {
+        "x": 294,
+        "y": 170,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
+    },
+    "double_jump_wind_003": {
+      "frame": {
+        "x": 440,
+        "y": 170,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
+    },
+    "double_jump_wind_004": {
+      "frame": {
+        "x": 586,
+        "y": 170,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
+    },
+    "double_jump_wind_005": {
+      "frame": {
+        "x": 732,
+        "y": 170,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
+    },
+    "double_jump_wind_006": {
+      "frame": {
+        "x": 2,
+        "y": 252,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
+    },
+    "double_jump_wind_007": {
+      "frame": {
+        "x": 148,
+        "y": 252,
+        "w": 144,
+        "h": 80
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 144,
+        "h": 80
+      },
+      "sourceSize": {
+        "w": 144,
+        "h": 80
+      }
     }
   },
   "meta": {
@@ -2288,7 +2448,7 @@
     "format": "RGBA8888",
     "size": {
       "w": 1024,
-      "h": 170
+      "h": 334
     },
     "scale": "1"
   }
