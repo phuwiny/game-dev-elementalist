@@ -326,3 +326,12 @@ Aligned idle_tilt, idle_look, idle_stretch and idle_yawn with the existing Idle.
 [Comparison, original above and adjusted below](../previews/phase_b/2026-12-13_motion/2026-12-13_standing_comparison.png)
 
 Chrome preview sampled 101 positions in each of the four poses and base Idle without script errors. The special poses still require gameplay triggers.
+
+### 2026-12-13 Gameplay integration of standing poses
+
+The four special idle triggers described above are now implemented through player_idle. No separate gameplay triggers are needed for these four poses. Victory, per-element casts and spirit reactions remain separate handoff items.
+
+- After repacking the player atlas, run `python tools/art/build_idle_cycle.py` before validation. The script adds 256 timeline references to existing atlas rectangles without duplicating pixels. The validator requires identical original Idle metadata for every reference.
+- The 32-second loop plays look, tilt, stretch and yawn at seconds 5, 10, 15 and 30. Leaving Idle interrupts the sequence. Returning starts at the beginning.
+- Verified in Chrome on 1-1 Ember Trail. Captured idle_cycle_043, 083, 123 and 243. Pressing Right during yawn switched to player_run and releasing it restarted player_idle. No script errors.
+- [Gameplay captures in timeline order](../previews/phase_b/2026-12-13_motion/2026-12-13_idle_ingame.png)

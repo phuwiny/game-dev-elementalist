@@ -159,6 +159,13 @@ def validate(root: Path, master: set, v4: set) -> list[str]:
                     frame_colors = {(r, g, b) for r, g, b, alpha in image.crop((x, y, x + w, y + h)).get_flattened_data() if alpha == 255}
                     if len(frame_colors) > 16:
                         fail(path, f"{name} uses {len(frame_colors)} colors; character/enemy limit 16")
+                # Idle timeline entries reference existing pixels. Only physical
+                # rectangles require padding. Reject any non-identical reference.
+                if key == "player" and name.startswith("idle_cycle_"):
+                    if not any(source == info for label, source in frames.items()
+                               if re.fullmatch(r"idle_(?:(?:look|tilt|stretch|yawn)_)?[0-9]{3}", label)):
+                        fail(path, f"{name} does not match an original idle frame")
+                    continue
                 rectangles.append((name, x, y, w, h))
             except (KeyError, TypeError, ValueError) as exc:
                 fail(path, f"invalid {name} frame: {exc}")

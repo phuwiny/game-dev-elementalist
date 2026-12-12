@@ -10,9 +10,18 @@ class CombatTests(unittest.TestCase):
   data=json.loads((ROOT/'public/assets/sprites/player/player.json').read_text())
   anims=json.loads((ROOT/'public/assets/animations.json').read_text())
   expected={f"{a['prefix']}{i:03}" for a in anims.values() if a.get('atlas')=='player' for i in range(a['frames'])}
-  self.assertEqual(190,len(expected));self.assertEqual(expected,set(data['frames']))
+  self.assertEqual(expected,set(data['frames']))
+  self.assertEqual(190,sum(not n.startswith('idle_cycle_') for n in expected))
+  self.assertEqual(anims['player_idle'],dict(atlas='player',prefix='idle_cycle_',frames=256,frameRate=8,repeat=-1))
+  from build_idle_cycle import timeline
+  sequence=timeline()
+  for sec,pose in [(5,'look'),(10,'tilt'),(15,'stretch'),(30,'yawn')]:
+   self.assertEqual(sequence[sec*8:sec*8+10],[f'idle_{pose}_{i:03}' for i in range(10)])
   atlas=Image.open(ROOT/'public/assets/sprites/player/player.png').convert('RGBA')
   for name,info in data['frames'].items():
+   if name.startswith('idle_cycle_'):
+    self.assertEqual(info,data['frames'][sequence[int(name[-3:])]])
+    continue
    with self.subTest(frame=name):
     r=info['frame'];w,h=r['w'],r['h']
     self.assertFalse(info['trimmed']);self.assertFalse(info['rotated'])

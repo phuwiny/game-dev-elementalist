@@ -51,7 +51,7 @@ class MovementPacketTests(unittest.TestCase):
         expected={'idle':(12,6,-1),'run':(16,32,-1),'jump_up':(4,20,0),
                   'jump_peak':(4,20,0),'fall':(6,12,-1),'land':(4,24,0)}
         for anim,(count,fps,repeat) in expected.items():
-            self.assertEqual({'atlas':'player','prefix':anim+'_','frames':count,'frameRate':fps,'repeat':repeat},data['player_'+anim])
+            self.assertEqual({'atlas':'player','prefix':anim+'_','frames':count,'frameRate':fps,'repeat':repeat},data['player_idle_base' if anim == 'idle' else 'player_'+anim])
 
 
 if __name__ == '__main__':

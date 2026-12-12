@@ -1,9 +1,9 @@
 {
   "player_idle": {
     "atlas": "player",
-    "prefix": "idle_",
-    "frames": 12,
-    "frameRate": 6,
+    "prefix": "idle_cycle_",
+    "frames": 256,
+    "frameRate": 8,
     "repeat": -1
   },
   "player_run": {
@@ -810,5 +810,12 @@
     "frames": 4,
     "frameRate": 12,
     "repeat": 0
+  },
+  "player_idle_base": {
+    "atlas": "player",
+    "prefix": "idle_",
+    "frames": 12,
+    "frameRate": 6,
+    "repeat": -1
   }
 }
