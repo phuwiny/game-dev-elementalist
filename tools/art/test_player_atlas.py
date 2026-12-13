@@ -24,7 +24,7 @@ class MovementPacketTests(unittest.TestCase):
     def test_roundtrip_coverage_and_baseline(self):
         data=json.loads((ROOT/'public/assets/sprites/player/player.json').read_text())
         atlas=Image.open(ROOT/'public/assets/sprites/player/player.png').convert('RGBA')
-        counts={'idle':12,'run':16,'jump_up':4,'jump_peak':4,'fall':6,'land':4}
+        counts={'idle':12,'run':16,'jump_up':4,'jump_peak':4,'fall':6,'land':8,'dash':8,'glide':8,'ground_slam':8}
         expected={f'{anim}_{i:03}' for anim,count in counts.items() for i in range(count)}
         self.assertTrue(expected.issubset(data['frames']))
         for name in sorted(expected):
@@ -43,13 +43,23 @@ class MovementPacketTests(unittest.TestCase):
                 if name.startswith('run_'):
                     # Two steps with four grounded and four airborne frames each.
                     bottom = (128, 128, 128, 128, 126, 121, 116, 122)[int(name[-3:]) % 8]
+                lifts = {
+                    'land': (10, 3, 0, 0, 0, 0, 0, 0),
+                    'dash': (12, 11, 11, 14, 23, 18, 10, 11),
+                    'glide': (5, 10, 14, 19, 18, 13, 6, 2),
+                    'ground_slam': (11, 17, 7, 0, 0, 0, 0, 0),
+                }
+                action = name[:-4]
+                if action in lifts:
+                    bottom = h - lifts[action][int(name[-3:])]
                 self.assertEqual(bottom, frame.getbbox()[3])
-                self.assertEqual((128 if name.startswith('run_') else 96,128),frame.size)
+                self.assertEqual((128 if name.startswith(('run_', 'dash_')) else 96,128),frame.size)
 
     def test_manifest_uses_approved_counts_and_timing(self):
         data=json.loads((ROOT/'public/assets/animations.json').read_text())
         expected={'idle':(12,6,-1),'run':(16,32,-1),'jump_up':(4,20,0),
-                  'jump_peak':(4,20,0),'fall':(6,12,-1),'land':(4,24,0)}
+                  'jump_peak':(4,20,0),'fall':(6,12,-1),'land':(8,6/.09,0),
+                  'dash':(8,8/.17,0),'glide':(8,8/1.2,-1),'ground_slam':(8,4/.18,0)}
         for anim,(count,fps,repeat) in expected.items():
             self.assertEqual({'atlas':'player','prefix':anim+'_','frames':count,'frameRate':fps,'repeat':repeat},data['player_idle_base' if anim == 'idle' else 'player_'+anim])
 

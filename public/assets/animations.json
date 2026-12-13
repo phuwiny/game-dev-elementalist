@@ -37,8 +37,8 @@
   "player_land": {
     "atlas": "player",
     "prefix": "land_",
-    "frames": 4,
-    "frameRate": 24,
+    "frames": 8,
+    "frameRate": 66.66666666666667,
     "repeat": 0
   },
   "enemies_w1_moss_slime_idle": {
@@ -233,22 +233,22 @@
   "player_dash": {
     "atlas": "player",
     "prefix": "dash_",
-    "frames": 3,
-    "frameRate": 16,
+    "frames": 8,
+    "frameRate": 47.05882352941176,
     "repeat": 0
   },
   "player_glide": {
     "atlas": "player",
     "prefix": "glide_",
-    "frames": 4,
-    "frameRate": 10,
+    "frames": 8,
+    "frameRate": 6.666666666666667,
     "repeat": -1
   },
   "player_ground_slam": {
     "atlas": "player",
     "prefix": "ground_slam_",
-    "frames": 5,
-    "frameRate": 14,
+    "frames": 8,
+    "frameRate": 22.22222222222222,
     "repeat": 0
   },
   "player_hurt": {
@@ -499,15 +499,15 @@
   "fx_dash_trail": {
     "atlas": "fx",
     "prefix": "dash_trail_",
-    "frames": 3,
-    "frameRate": 16,
+    "frames": 12,
+    "frameRate": 44.44444444444444,
     "repeat": 0
   },
   "fx_ground_slam_wave": {
     "atlas": "fx",
     "prefix": "ground_slam_wave_",
     "frames": 6,
-    "frameRate": 16,
+    "frameRate": 18.181818181818183,
     "repeat": 0
   },
   "fx_stone_shield_appear": {
@@ -830,6 +830,27 @@
     "prefix": "double_jump_wind_",
     "frames": 8,
     "frameRate": 22.22222222222222,
+    "repeat": 0
+  },
+  "fx_glide_wind": {
+    "atlas": "fx",
+    "prefix": "glide_wind_",
+    "frames": 24,
+    "frameRate": 20,
+    "repeat": -1
+  },
+  "fx_glide_leaves": {
+    "atlas": "fx",
+    "prefix": "glide_leaves_",
+    "frames": 24,
+    "frameRate": 20,
+    "repeat": -1
+  },
+  "fx_landing_dust": {
+    "atlas": "fx",
+    "prefix": "landing_dust_",
+    "frames": 6,
+    "frameRate": 25,
     "repeat": 0
   }
 }
