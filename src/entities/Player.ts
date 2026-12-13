@@ -30,6 +30,7 @@ export const PlayerEvent = {
   Jump: 'player-jump',
   DoubleJump: 'player-double-jump',
   Dash: 'player-dash',
+  Land: 'player-land',
 } as const;
 
 const ATLAS = 'player';
@@ -68,6 +69,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private invulnerableUntil = 0;
   private stunUntil = 0;
   private landUntil = 0;
+  private slamLanding = false;
   private castUntil = 0;
   private castKey = 'cast';
   private doubleJumpAnimUntil = 0;
@@ -223,7 +225,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     if (dir !== 0 && !this.combo.isAttacking) this.setFlipX(dir < 0);
 
-    if (grounded && !this.wasGrounded && this.body.velocity.y >= 0) this.landUntil = now + 90;
+    if (grounded && !this.wasGrounded && this.body.velocity.y >= 0) {
+      this.slamLanding = false;
+      this.landUntil = now + 90;
+      this.emit(PlayerEvent.Land, this.x, this.y);
+    }
     this.wasGrounded = grounded;
 
     this.updateState(grounded, dir, now);
@@ -250,6 +256,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.dashUsed = true;
     this.gliding = false;
     this.combo.cancel();
+    this.playAnim('dash');
+    this.syncBodyToFrame();
     this.dashUntil = this.scene.time.now + W.dashMs;
     this.body.setAllowGravity(false);
     this.body.setVelocity(this.facing * W.dashSpeed, 0);
@@ -258,6 +266,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   setGliding(on: boolean): void {
     this.gliding = on && !this.isGrounded && !this.slamming && !this.isDashing;
+    // Element input runs after movement. Replace the transient fall pose on dash exit.
+    if (this.gliding && this.mode === 'fall') {
+      this.mode = 'glide';
+      this.playAnim('glide');
+    }
   }
 
   /** โล่หินของ Eathy: เดินช้าลงขณะยกโล่ */
@@ -282,6 +295,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   startSlam(): void {
     this.slamming = true;
+    // Hold the extended fist until physics reports contact, even on a long drop.
+    this.play({ key: anim('ground_slam'), frameRate: 4 / 0.12 });
+    this.anims.stopOnFrame(this.anims.currentAnim!.frames[3]);
+    this.mode = 'slam';
     this.gliding = false;
     this.combo.cancel();
     this.body.setMaxVelocityY(E.slamSpeed);
@@ -384,7 +401,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.slamming = false;
     this.body.setMaxVelocityY(B.maxFallSpeed);
     this.body.setVelocity(0, 0);
+    this.wasGrounded = true;
+    this.slamLanding = true;
     this.landUntil = now + 180;
+    this.mode = 'land';
+    this.play({ key: anim('ground_slam'), startFrame: 4 });
     this.emit(PlayerEvent.SlamImpact, this.x, this.y);
   }
 
@@ -456,7 +477,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       }
     } else if (now < this.landUntil) {
       next = 'land';
-      key = 'land';
+      key = this.slamLanding ? 'ground_slam' : 'land';
     } else {
       next = dir !== 0 || Math.abs(this.body.velocity.x) > 20 ? 'run' : 'idle';
       key = next;
@@ -467,8 +488,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   private playAnim(name: string): void {
     if (name === 'dash') this.mode = 'dash';
-    if (name === 'ground_slam') this.mode = 'slam';
-    if (this.anims.currentAnim?.key !== anim(name)) this.play(anim(name), true);
+    if (this.anims.currentAnim?.key === anim(name)) return;
+    if (name === 'land') this.play({ key: anim(name), startFrame: 2 });
+    else this.play(anim(name));
   }
 
   private updateBlink(now: number): void {

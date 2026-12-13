@@ -357,3 +357,13 @@ Pinz approved the scoped game and test changes for these actions on top of main 
 - npm run check passed (174 tests, TypeScript and production build). The 16 art tests include decoded pixel comparisons against the six preview strips. Asset validation passed with 0 errors.
 - Playwright for Node with Chrome on 1-1, normal and low resolution, using ?unlock in a test profile. Verified Space then J, Double Jump then J, landing, ground combo steps 1–3, 11 × 31 body size and wind cleanup. Python Playwright was unavailable, so the modified Python E2E suite was not run directly. The new keyboard sequences were exercised through Node.
 - [Gameplay captures from 1-1](../previews/phase_b/2026-12-13_air_attack/2026-12-13_actions.png)
+
+## 2026-12-13 Dash, Glide, Ground Slam and Landing
+
+Built on the Air Attack branch at f2b1356 (PR #38). Pinz approved the four actions and scoped runtime and test changes.
+
+- Integrated eight approved poses per action. Dash runs for 170 ms with a fading ribbon and afterimages. Glide loops over 1.2 seconds between wind and leaf layers.
+- Ground Slam holds pose 4 until contact and plays poses 5-8 during the 180 ms recovery. The two Landing anticipation poses depend on the distance to the surface. Contact triggers dust and the remaining six poses over 90 ms. Short drops can skip anticipation poses. No changes to energy costs, movement speed or damage.
+- Player atlas contains 226 frames plus 256 idle aliases. FX contains 185 frames. Pack both at width 2048, omit the pivot on FX, then run tools/art/build_idle_cycle.py.
+- Asset validation passed with zero errors. TypeScript, 174 Vitest tests, production build and 16 art tests passed. Chrome via Node Playwright exercised keyboard input on 1-1 with unlock at normal and low resolution. Verified the 11 x 31 body, Glide looping, dash transition, slam contact on a longer drop and FX cleanup. Python E2E was updated but was not run directly.
+- [In-game captures of the four actions](../previews/phase_b/2026-12-13_mobility/2026-12-13_game.png)
