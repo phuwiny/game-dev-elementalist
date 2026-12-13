@@ -17,7 +17,7 @@ MASTER = ROOT / "art/palette/master_palette.hex"
 V4 = ROOT / "art/palette/2026-10-24_aclaire_v4_palette.hex"
 FRAME_NAME = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*_\d{3}$")
 SNAKE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
-PLAYER_SIZES = {"run": (128, 128), "attack_1": (192, 128),
+PLAYER_SIZES = {"air_attack": (192, 128), "run": (128, 128), "attack_1": (192, 128),
                 "attack_2": (192, 128), "attack_3": (192, 128)}
 PLAYER_DEFAULT = (96, 128)
 

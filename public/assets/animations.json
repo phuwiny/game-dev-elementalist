@@ -219,8 +219,8 @@
   "player_double_jump": {
     "atlas": "player",
     "prefix": "double_jump_",
-    "frames": 4,
-    "frameRate": 14,
+    "frames": 16,
+    "frameRate": 61.53846153846153,
     "repeat": 0
   },
   "player_cast": {
@@ -817,5 +817,19 @@
     "frames": 12,
     "frameRate": 6,
     "repeat": -1
+  },
+  "player_air_attack": {
+    "atlas": "player",
+    "prefix": "air_attack_",
+    "frames": 8,
+    "frameRate": 32,
+    "repeat": 0
+  },
+  "fx_double_jump_wind": {
+    "atlas": "fx",
+    "prefix": "double_jump_wind_",
+    "frames": 8,
+    "frameRate": 22.22222222222222,
+    "repeat": 0
   }
 }

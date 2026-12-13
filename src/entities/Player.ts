@@ -424,7 +424,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   private startAttackStep(step: number): void {
     this.mode = 'attack';
-    this.play(anim(`attack_${step + 1}`), true);
+    // Only the opener has a separate airborne pose. Keep the combo clock and hit events shared.
+    const clip = step === 0 && !this.isGrounded ? 'air_attack' : `attack_${step + 1}`;
+    this.play(anim(clip), true);
     this.emit(PlayerEvent.AttackStep, step);
   }
 
