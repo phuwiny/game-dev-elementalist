@@ -245,6 +245,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   playCast(element: ElementType): void {
     this.castKey = element === ElementType.Fire ? 'cast' : `cast_${element}`;
     this.castUntil = this.scene.time.now + 250;
+    if ((element === ElementType.Fire || element === ElementType.Water) && !this.combo.isAttacking) {
+      this.mode = 'cast';
+      this.play(anim(this.castKey));
+      this.syncBodyToFrame();
+    }
   }
 
   /** dash ได้ครั้งเดียวต่อการลอยกลางอากาศหนึ่งครั้ง */

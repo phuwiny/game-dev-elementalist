@@ -367,3 +367,14 @@ Built on the Air Attack branch at f2b1356 (PR #38). Pinz approved the four actio
 - Player atlas contains 226 frames plus 256 idle aliases. FX contains 185 frames. Pack both at width 2048, omit the pivot on FX, then run tools/art/build_idle_cycle.py.
 - Asset validation passed with zero errors. TypeScript, 174 Vitest tests, production build and 16 art tests passed. Chrome via Node Playwright exercised keyboard input on 1-1 with unlock at normal and low resolution. Verified the 11 x 31 body, Glide looping, dash transition, slam contact on a longer drop and FX cleanup. Python E2E was updated but was not run directly.
 - [In-game captures of the four actions](../previews/phase_b/2026-12-13_mobility/2026-12-13_game.png)
+
+## 2026-12-13 Fire and Water
+
+Pinz approved the two elemental casts, their companion and projectile effects, and the corresponding runtime and test changes on main 1304377.
+
+- Aclaire uses 12 frames at 48 fps for each 250 ms cast. Burnil and Wata use 8 frames at 24 fps. Wind and earth retain their original timing.
+- Added a fire tail, launch sparks, glow, small trailing bubbles and bounce droplets. Each projectile loops over 8 frames. Fire burst, splash, bounce and shatter use 10 frames each. Burning loops through 8 frames and the 6-frame ice overlay holds until thaw.
+- The new projectile frames are 48 pixels wide in a mixed-density atlas. Both shots display at 16 by 16 world pixels and keep a 10 by 10 collision body. Damage, costs, cooldowns and trajectories were unchanged.
+- Source PNGs are in art/frames. Repack player and fx at width 2048 and spirits at width 512. Preserve the player foot pivot, center the spirits and omit FX pivots. Rebuild the idle aliases after packing. Unrelated frame pixels were compared against main.
+- TypeScript, all 175 Vitest tests, production build, 16 art tests and asset validation passed. Node Playwright in Chrome on level 1-1 tested right-facing casts at normal resolution and left-facing casts at low resolution. A stationary slime with extra HP in the test session allowed inspection of burn, freezing and thaw. No projectile or FX sprites remained after the tests.
+- [In-game captures](../previews/phase_b/2026-12-13_fire_water/2026-12-13_game.png)
