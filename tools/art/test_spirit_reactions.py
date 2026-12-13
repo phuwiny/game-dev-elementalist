@@ -26,7 +26,7 @@ class SpiritReactions(unittest.TestCase):
                         clip = clips[key]
                         prefix = f'{name}_{action}_'
                         self.assertEqual((clip['atlas'], clip['prefix']), (atlas, prefix))
-                        timing = {'idle': (6, 8, -1), 'cast': (4, 12, 0)}.get(action, (6, 12, 0))
+                        timing = {'idle': (6, 8, -1), 'cast': (8, 24, 0) if atlas == 'spirits' else (4, 12, 0)}.get(action, (6, 12, 0))
                         self.assertEqual((clip['frames'], clip['frameRate'], clip['repeat']), timing)
                         for i in range(clip['frames']):
                             frame = f'{prefix}{i:03d}'

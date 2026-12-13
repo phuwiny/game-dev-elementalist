@@ -183,10 +183,14 @@ export const ELEMENT_KEYS = ['fire', 'water', 'wind', 'earth'] as const;
 
 /** animation และ icon ของภูตตามสเปกเดียวกันทุกตน (ART_HANDOFF.md หัวข้อ 5.2) */
 function spiritFrames(keys: readonly SpiritKey[]): Pick<AtlasDef, 'anims' | 'stills'> {
+  const casts = (key: SpiritKey) => {
+    const frames = key === 'burnil' || key === 'wata' ? 8 : 4;
+    return { name: key + '_cast', frames, frameRate: frames * 3, repeat: 0 };
+  };
   return {
     anims: keys.flatMap((k) => [
       { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
-      { name: `${k}_cast`, frames: 4, frameRate: 12, repeat: 0 },
+      casts(k),
       ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
         name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
       })),
@@ -217,7 +221,9 @@ export const ATLASES: AtlasDef[] = [
       { name: 'fall', frames: 2, frameRate: 10, repeat: -1 },
       { name: 'land', frames: 8, frameRate: 6 / 0.09, repeat: 0 },
       { name: 'double_jump', frames: 16, frameRate: 16 / 0.26, repeat: 0 },
-      ...['cast', 'cast_water', 'cast_wind', 'cast_earth'].map((name) => ({
+      { name: 'cast', frames: 12, frameRate: 48, repeat: 0 },
+      { name: 'cast_water', frames: 12, frameRate: 48, repeat: 0 },
+      ...['cast_wind', 'cast_earth'].map((name) => ({
         name, frames: 8, frameRate: 32, repeat: 0,
       })),
       { name: 'victory', frames: 16, frameRate: 12, repeat: 0 },
@@ -354,13 +360,15 @@ export const ATLASES: AtlasDef[] = [
         { name: 'slash_3', frames: 3, frameRate: 20, repeat: 0 },
         { name: 'hit_spark', frames: 4, frameRate: 20, repeat: 0, width: 16, height: 16 },
         { name: 'poof', frames: 6, frameRate: 16, repeat: 0 },
-        { name: 'fireball', frames: 4, frameRate: 12, repeat: -1, width: 16, height: 16 },
-        { name: 'fire_burst', frames: 6, frameRate: 16, repeat: 0 },
-        { name: 'burn_status', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
-        { name: 'water_bubble', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
-        { name: 'water_splash', frames: 5, frameRate: 16, repeat: 0 },
-        { name: 'freeze_overlay', frames: 1, frameRate: 1, repeat: 0 },
-        { name: 'freeze_shatter', frames: 5, frameRate: 16, repeat: 0 },
+        { name: 'fireball', frames: 8, frameRate: 24, repeat: -1, width: 16, height: 16 },
+        { name: 'fire_tail', frames: 8, frameRate: 24, repeat: -1, height: 16 },
+        { name: 'fire_burst', frames: 10, frameRate: 10 / 0.375, repeat: 0, width: 112 / 3, height: 112 / 3 },
+        { name: 'burn_status', frames: 8, frameRate: 16, repeat: -1, width: 64 / 3, height: 64 / 3 },
+        { name: 'water_bubble', frames: 8, frameRate: 20, repeat: -1, width: 16, height: 16 },
+        { name: 'water_bounce', frames: 10, frameRate: 10 / 0.26, repeat: 0, width: 24, height: 24 },
+        { name: 'water_splash', frames: 10, frameRate: 32, repeat: 0, width: 112 / 3, height: 112 / 3 },
+        { name: 'freeze_overlay', frames: 6, frameRate: 31, repeat: 0 },
+        { name: 'freeze_shatter', frames: 10, frameRate: 10 / 0.36, repeat: 0, width: 112 / 3, height: 112 / 3 },
         { name: 'double_jump_wind', frames: 8, frameRate: 8 / 0.36, repeat: 0, width: 48, height: 80 / 3 },
         { name: 'wind_wave', frames: 5, frameRate: 16, repeat: 0 },
         { name: 'dash_trail', frames: 12, frameRate: 12 / 0.27, repeat: 0, width: 224 / 3, height: 128 / 3 },

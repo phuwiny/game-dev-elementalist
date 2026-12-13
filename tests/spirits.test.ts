@@ -26,15 +26,29 @@ describe('spirit atlases', () => {
       const owner = spiritAtlases.filter((a) => a.anims.some((d) => d.name.startsWith(`${k}_`)));
       expect(owner.map((a) => a.key)).toEqual([spiritAtlasKey(k)]);
       const anims = owner[0].anims.filter((d) => d.name.startsWith(`${k}_`));
+      const castFrames = k === 'burnil' || k === 'wata' ? 8 : 4;
       expect(anims).toEqual([
         { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
-        { name: `${k}_cast`, frames: 4, frameRate: 12, repeat: 0 },
+        { name: `${k}_cast`, frames: castFrames, frameRate: castFrames * 3, repeat: 0 },
         ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
           name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
         })),
       ]);
       expect(owner[0].stills).toContainEqual({ name: `${k}_icon` });
     }
+  });
+});
+
+describe('fire and water effects', () => {
+  it('keeps flight loops separate from impact and status animations', () => {
+    const clips = findAtlas('fx').anims;
+    for (const name of ['fireball', 'fire_tail', 'water_bubble', 'burn_status']) {
+      expect(clips).toContainEqual(expect.objectContaining({ name, frames: 8, repeat: -1 }));
+    }
+    for (const name of ['fire_burst', 'water_bounce', 'water_splash', 'freeze_shatter']) {
+      expect(clips).toContainEqual(expect.objectContaining({ name, frames: 10, repeat: 0 }));
+    }
+    expect(clips).toContainEqual(expect.objectContaining({ name: 'freeze_overlay', frames: 6, repeat: 0 }));
   });
 });
 
@@ -60,7 +74,8 @@ describe('companion cues', () => {
   it('registers every player cast for 250 ms and the full one-shot victory', () => {
     const clips = findAtlas('player').anims;
     for (const name of ['cast', 'cast_water', 'cast_wind', 'cast_earth']) {
-      expect(clips).toContainEqual({ name, frames: 8, frameRate: 32, repeat: 0 });
+      const frames = name === 'cast' || name === 'cast_water' ? 12 : 8;
+      expect(clips).toContainEqual({ name, frames, frameRate: frames / 0.25, repeat: 0 });
     }
     expect(clips).toContainEqual({ name: 'victory', frames: 16, frameRate: 12, repeat: 0 });
   });
