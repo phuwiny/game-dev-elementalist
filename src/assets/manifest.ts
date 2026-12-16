@@ -183,14 +183,10 @@ export const ELEMENT_KEYS = ['fire', 'water', 'wind', 'earth'] as const;
 
 /** animation และ icon ของภูตตามสเปกเดียวกันทุกตน (ART_HANDOFF.md หัวข้อ 5.2) */
 function spiritFrames(keys: readonly SpiritKey[]): Pick<AtlasDef, 'anims' | 'stills'> {
-  const casts = (key: SpiritKey) => {
-    const frames = key === 'burnil' || key === 'wata' ? 8 : 4;
-    return { name: key + '_cast', frames, frameRate: frames * 3, repeat: 0 };
-  };
   return {
     anims: keys.flatMap((k) => [
       { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
-      casts(k),
+      { name: k + '_cast', frames: 8, frameRate: 24, repeat: 0 },
       ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
         name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
       })),
@@ -221,11 +217,11 @@ export const ATLASES: AtlasDef[] = [
       { name: 'fall', frames: 2, frameRate: 10, repeat: -1 },
       { name: 'land', frames: 8, frameRate: 6 / 0.09, repeat: 0 },
       { name: 'double_jump', frames: 16, frameRate: 16 / 0.26, repeat: 0 },
-      { name: 'cast', frames: 12, frameRate: 48, repeat: 0 },
-      { name: 'cast_water', frames: 12, frameRate: 48, repeat: 0 },
-      ...['cast_wind', 'cast_earth'].map((name) => ({
-        name, frames: 8, frameRate: 32, repeat: 0,
+      ...['cast', 'cast_water', 'cast_wind', 'cast_earth'].map((name) => ({
+        name, frames: 12, frameRate: 48, repeat: 0,
       })),
+      { name: 'guard_raise', frames: 4, frameRate: 20, repeat: 0 },
+      { name: 'guard_walk', frames: 8, frameRate: 1000 / 70, repeat: -1 },
       { name: 'victory', frames: 16, frameRate: 12, repeat: 0 },
       { name: 'dash', frames: 8, frameRate: 8 / 0.17, repeat: 0, width: 128 },
       { name: 'glide', frames: 8, frameRate: 8 / 1.2, repeat: -1 },
@@ -370,16 +366,17 @@ export const ATLASES: AtlasDef[] = [
         { name: 'freeze_overlay', frames: 6, frameRate: 31, repeat: 0 },
         { name: 'freeze_shatter', frames: 10, frameRate: 10 / 0.36, repeat: 0, width: 112 / 3, height: 112 / 3 },
         { name: 'double_jump_wind', frames: 8, frameRate: 8 / 0.36, repeat: 0, width: 48, height: 80 / 3 },
-        { name: 'wind_wave', frames: 5, frameRate: 16, repeat: 0 },
+        { name: 'wind_wave', frames: 12, frameRate: 32, repeat: 0, width: 72, height: 44 },
         { name: 'dash_trail', frames: 12, frameRate: 12 / 0.27, repeat: 0, width: 224 / 3, height: 128 / 3 },
         { name: 'glide_wind', frames: 24, frameRate: 20, repeat: -1, width: 176 / 3, height: 56 },
         { name: 'glide_leaves', frames: 24, frameRate: 20, repeat: -1, width: 176 / 3, height: 56 },
         { name: 'landing_dust', frames: 6, frameRate: 25, repeat: 0, width: 56, height: 40 / 3 },
         { name: 'ground_slam_wave', frames: 6, frameRate: 1 / 0.055, repeat: 0, width: 96, height: 88 / 3 },
-        { name: 'stone_shield_appear', frames: 4, frameRate: 16, repeat: 0, width: 16 },
-        { name: 'stone_shield_idle', frames: 1, frameRate: 1, repeat: 0, width: 16 },
-        { name: 'stone_shield_break', frames: 4, frameRate: 14, repeat: 0, width: 16 },
-        { name: 'earth_block_appear', frames: 4, frameRate: 16, repeat: 0 },
+        { name: 'stone_shield_appear', frames: 8, frameRate: 32, repeat: 0, width: 80 / 3, height: 124 / 3 },
+        { name: 'stone_shield_idle', frames: 8, frameRate: 1000 / 85, repeat: -1, width: 80 / 3, height: 124 / 3 },
+        { name: 'stone_shield_break', frames: 10, frameRate: 1000 / 35, repeat: 0, width: 148 / 3, height: 50 },
+        { name: 'earth_crack', frames: 10, frameRate: 1000 / 38, repeat: 0, width: 224 / 3, height: 80 / 3 },
+        { name: 'earth_block_appear', frames: 10, frameRate: 1000 / 32, repeat: 0 },
         { name: 'earth_block_idle', frames: 1, frameRate: 1, repeat: 0 },
         { name: 'earth_block_crumble', frames: 4, frameRate: 14, repeat: 0 },
         { name: 'checkpoint_spark', frames: 5, frameRate: 12, repeat: 0, width: 16, height: 16 },

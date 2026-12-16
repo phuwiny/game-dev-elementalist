@@ -26,10 +26,9 @@ describe('spirit atlases', () => {
       const owner = spiritAtlases.filter((a) => a.anims.some((d) => d.name.startsWith(`${k}_`)));
       expect(owner.map((a) => a.key)).toEqual([spiritAtlasKey(k)]);
       const anims = owner[0].anims.filter((d) => d.name.startsWith(`${k}_`));
-      const castFrames = k === 'burnil' || k === 'wata' ? 8 : 4;
       expect(anims).toEqual([
         { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
-        { name: `${k}_cast`, frames: castFrames, frameRate: castFrames * 3, repeat: 0 },
+        { name: `${k}_cast`, frames: 8, frameRate: 24, repeat: 0 },
         ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
           name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
         })),
@@ -49,6 +48,21 @@ describe('fire and water effects', () => {
       expect(clips).toContainEqual(expect.objectContaining({ name, frames: 10, repeat: 0 }));
     }
     expect(clips).toContainEqual(expect.objectContaining({ name: 'freeze_overlay', frames: 6, repeat: 0 }));
+  });
+});
+
+describe('wind and earth animation timing', () => {
+  it('loops shield runes and walking only while guarding', () => {
+    const player = findAtlas('player').anims;
+    expect(player).toContainEqual({ name: 'guard_raise', frames: 4, frameRate: 20, repeat: 0 });
+    expect(player).toContainEqual({ name: 'guard_walk', frames: 8, frameRate: 1000 / 70, repeat: -1 });
+    const effects = findAtlas('fx').anims;
+    for (const [name, frames, repeat] of [
+      ['wind_wave', 12, 0], ['earth_crack', 10, 0], ['earth_block_appear', 10, 0],
+      ['stone_shield_appear', 8, 0], ['stone_shield_idle', 8, -1], ['stone_shield_break', 10, 0],
+    ]) {
+      expect(effects).toContainEqual(expect.objectContaining({ name, frames, repeat }));
+    }
   });
 });
 
@@ -74,8 +88,7 @@ describe('companion cues', () => {
   it('registers every player cast for 250 ms and the full one-shot victory', () => {
     const clips = findAtlas('player').anims;
     for (const name of ['cast', 'cast_water', 'cast_wind', 'cast_earth']) {
-      const frames = name === 'cast' || name === 'cast_water' ? 12 : 8;
-      expect(clips).toContainEqual({ name, frames, frameRate: frames / 0.25, repeat: 0 });
+      expect(clips).toContainEqual({ name, frames: 12, frameRate: 48, repeat: 0 });
     }
     expect(clips).toContainEqual({ name: 'victory', frames: 16, frameRate: 12, repeat: 0 });
   });

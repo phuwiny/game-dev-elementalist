@@ -492,8 +492,8 @@
   "fx_wind_wave": {
     "atlas": "fx",
     "prefix": "wind_wave_",
-    "frames": 5,
-    "frameRate": 16,
+    "frames": 12,
+    "frameRate": 32,
     "repeat": 0
   },
   "fx_dash_trail": {
@@ -513,29 +513,29 @@
   "fx_stone_shield_appear": {
     "atlas": "fx",
     "prefix": "stone_shield_appear_",
-    "frames": 4,
-    "frameRate": 16,
+    "frames": 8,
+    "frameRate": 32,
     "repeat": 0
   },
   "fx_stone_shield_idle": {
     "atlas": "fx",
     "prefix": "stone_shield_idle_",
-    "frames": 1,
-    "frameRate": 1,
-    "repeat": 0
+    "frames": 8,
+    "frameRate": 11.764705882352942,
+    "repeat": -1
   },
   "fx_stone_shield_break": {
     "atlas": "fx",
     "prefix": "stone_shield_break_",
-    "frames": 4,
-    "frameRate": 14,
+    "frames": 10,
+    "frameRate": 28.571428571428573,
     "repeat": 0
   },
   "fx_earth_block_appear": {
     "atlas": "fx",
     "prefix": "earth_block_appear_",
-    "frames": 4,
-    "frameRate": 16,
+    "frames": 10,
+    "frameRate": 31.25,
     "repeat": 0
   },
   "fx_earth_block_idle": {
@@ -632,15 +632,15 @@
   "player_cast_wind": {
     "atlas": "player",
     "prefix": "cast_wind_",
-    "frames": 8,
-    "frameRate": 32,
+    "frames": 12,
+    "frameRate": 48,
     "repeat": 0
   },
   "player_cast_earth": {
     "atlas": "player",
     "prefix": "cast_earth_",
-    "frames": 8,
-    "frameRate": 32,
+    "frames": 12,
+    "frameRate": 48,
     "repeat": 0
   },
   "spirits_burnil_curious": {
@@ -765,8 +765,8 @@
   "spirits_hd_valvaliz_cast": {
     "atlas": "spirits_hd",
     "prefix": "valvaliz_cast_",
-    "frames": 4,
-    "frameRate": 12,
+    "frames": 8,
+    "frameRate": 24,
     "repeat": 0
   },
   "spirits_hd_eathy_curious": {
@@ -807,8 +807,8 @@
   "spirits_hd_eathy_cast": {
     "atlas": "spirits_hd",
     "prefix": "eathy_cast_",
-    "frames": 4,
-    "frameRate": 12,
+    "frames": 8,
+    "frameRate": 24,
     "repeat": 0
   },
   "player_idle_base": {
@@ -865,6 +865,27 @@
     "prefix": "water_bounce_",
     "frames": 10,
     "frameRate": 38.46153846153846,
+    "repeat": 0
+  },
+  "player_guard_raise": {
+    "atlas": "player",
+    "prefix": "guard_raise_",
+    "frames": 4,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "player_guard_walk": {
+    "atlas": "player",
+    "prefix": "guard_walk_",
+    "frames": 8,
+    "frameRate": 14.285714285714286,
+    "repeat": -1
+  },
+  "fx_earth_crack": {
+    "atlas": "fx",
+    "prefix": "earth_crack_",
+    "frames": 10,
+    "frameRate": 26.31578947368421,
     "repeat": 0
   }
 }
