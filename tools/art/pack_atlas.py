@@ -6,8 +6,13 @@ import json
 from PIL import Image
 
 
-def pack(frames_dir: Path, output: Path, width: int = 1024) -> dict:
+def pack(frames_dir: Path, output: Path, width: int = 1024, *, by_height: bool = False) -> dict:
     paths = sorted(frames_dir.glob('*.png'))
+    if by_height:
+        def height(path):
+            with Image.open(path) as source:
+                return source.height
+        paths.sort(key=height, reverse=True)
     if not paths:
         raise ValueError(f'No frames in {frames_dir}')
     if not 1 <= width <= 2048:
@@ -57,6 +62,7 @@ if __name__ == '__main__':
     parser.add_argument('frames_dir', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--width', type=int, default=1024)
+    parser.add_argument('--by-height', action='store_true', help='Group tall frames to reduce empty space')
     args = parser.parse_args()
-    result = pack(args.frames_dir, args.output, args.width)
+    result = pack(args.frames_dir, args.output, args.width, by_height=args.by_height)
     print(f"Packed {len(result['frames'])} frames: {result['meta']['size']}")

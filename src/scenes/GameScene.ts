@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { magicGlow } from '../assets/windEarthFx';
 import { ONE_WAY_DECK_OFFSET, SceneKey, TILE_SIZE } from '../config/constants';
 import { onRenderScaleChanged, worldZoom } from '../systems/Display';
 import { BossBalance, ElementBalance, ItemBalance, PlayerBalance, VitalsBalance } from '../config/balance';
@@ -387,8 +388,15 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       W.gustWidth,
       W.gustHeight,
     );
-    const fx = this.spawnFx('wind_wave', this.player.x + dir * 24, this.player.y - PlayerLayout.muzzleY);
-    fx.setFlipX(dir < 0);
+    const x = this.player.x;
+    const y = this.player.y - 21;
+    // Time the visual sweep to the open palms. The gust hit area stays instantaneous.
+    this.time.delayedCall(65, () => {
+      const fx = this.spawnFx('wind_wave', x + dir * 33, y).setFlipX(dir < 0).setScale(1 / 3);
+      magicGlow(this, fx.x, fx.y, 18, 0x48c9a0, fx);
+      this.tweens.add({ targets: fx, x: x + dir * 57, duration: 375 });
+      this.tweens.add({ targets: fx, alpha: 0, delay: 275, duration: 100 });
+    });
     sfx.play('wind');
 
     for (const e of this.enemies.getChildren() as Enemy[]) {
@@ -410,9 +418,30 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
     sfx.play('earth');
     const size = EB.blockSize;
-    const sprite = fitDensity(this.add.sprite(spot.x + size / 2, spot.y + size, 'fx', 'earth_block_appear_000')).setOrigin(0.5, 1).setDepth(3);
-    sprite.play(animKey('fx', 'earth_block_appear'));
-    sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => setAtlasFrame(sprite, 'fx', 'earth_block_idle_000'));
+    const dir = this.player.facing;
+    const x = this.player.x;
+    const y = this.player.y;
+    const center = spot.x + size / 2;
+    // Show the solid footprint immediately, then build up the stones on palm contact.
+    const sprite = this.add.sprite(center, spot.y + size, 'fx', 'earth_block_idle_000')
+      .setDisplaySize(size, size).setOrigin(0.5, 1).setDepth(3).setAlpha(0.2);
+    this.time.delayedCall(100, () => {
+      if (!sprite.active || sprite.anims.isPlaying) return;
+      magicGlow(this, x, y - 2, 15, 0xffd36b, 240);
+      const scale = Math.abs(center - x) / 170;
+      const crack = this.spawnFx('earth_crack', x + dir * 78 * scale, y - 29 / 3)
+        .setScale(scale, 1 / 3).setFlipX(dir < 0).setDepth(this.player.depth - 1);
+      this.tweens.add({ targets: crack, alpha: 0, delay: 260, duration: 120 });
+    });
+    this.time.delayedCall(178, () => {
+      if (!sprite.active || sprite.anims.isPlaying) return;
+      sprite.setAlpha(1).play(animKey('fx', 'earth_block_appear'));
+      sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + animKey('fx', 'earth_block_appear'),
+        () => {
+          setAtlasFrame(sprite, 'fx', 'earth_block_idle_000');
+          magicGlow(this, center, spot.y + size / 2, 14, 0xffd36b, 220);
+        });
+    });
     const zone = this.add.zone(spot.x + size / 2, spot.y + size / 2, size, size);
     this.solids.add(zone);
     this.earthBlocks.push({ sprite, zone });
@@ -1004,7 +1033,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.earthBlocks = this.earthBlocks.filter((b) => b !== block);
     (block.zone.body as Phaser.Physics.Arcade.StaticBody).enable = false;
     block.zone.destroy();
-    block.sprite.play(animKey('fx', 'earth_block_crumble'));
+    fitDensity(block.sprite).setAlpha(1).play(animKey('fx', 'earth_block_crumble'));
     block.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => block.sprite.destroy());
     this.puzzleDirty = true;
   }

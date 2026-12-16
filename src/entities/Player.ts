@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
+import { magicGlow } from '../assets/windEarthFx';
 import { AttackBalance, ElementBalance, PlayerBalance as B } from '../config/balance';
 import { Action } from '../core/Bindings';
 import { ElementType } from '../core/Element';
 import { Combo } from '../core/Combo';
 import { JumpAssist } from '../core/JumpAssist';
 import { animKey, textureDensity } from '../assets/manifest';
-import { fitDensity } from '../assets/frames';
 import type { InputManager } from '../systems/InputManager';
 
 export type PlayerState =
@@ -16,6 +16,7 @@ export type PlayerState =
   | 'land'
   | 'attack'
   | 'cast'
+  | 'guard'
   | 'dash'
   | 'glide'
   | 'slam'
@@ -80,6 +81,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private gliding = false;
   private slamming = false;
   private shielding = false;
+  private guardRaisedAt = 0;
+  private lowerGuardUntil = 0;
   private shieldSprite: Phaser.GameObjects.Sprite | null = null;
 
   constructor(
@@ -234,7 +237,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     this.updateState(grounded, dir, now);
     this.syncBodyToFrame();
-    this.shieldSprite?.setPosition(this.x + this.facing * 12, this.y - 6);
+    this.positionShield();
   }
 
   // ---------------------------------------------------------------------------
@@ -245,7 +248,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   playCast(element: ElementType): void {
     this.castKey = element === ElementType.Fire ? 'cast' : `cast_${element}`;
     this.castUntil = this.scene.time.now + 250;
-    if ((element === ElementType.Fire || element === ElementType.Water) && !this.combo.isAttacking) {
+    if (!this.combo.isAttacking) {
       this.mode = 'cast';
       this.play(anim(this.castKey));
       this.syncBodyToFrame();
@@ -283,15 +286,36 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.shielding === on) return;
     this.shielding = on;
     if (on) {
-      this.shieldSprite ??= fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', 'stone_shield_idle_000')).setOrigin(0.5, 1).setDepth(7);
-      this.shieldSprite.setVisible(true).play(animKey('fx', 'stone_shield_appear'));
+      this.guardRaisedAt = this.scene.time.now;
+      this.lowerGuardUntil = 0;
+      const shield = this.scene.add.sprite(this.x, this.y, 'fx', 'stone_shield_appear_000')
+        .setScale(1 / 3).setDepth(7);
+      this.shieldSprite = shield;
+      this.positionShield();
+      shield.play(animKey('fx', 'stone_shield_appear'));
+      shield.chain(animKey('fx', 'stone_shield_idle'));
+      shield.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + animKey('fx', 'stone_shield_appear'),
+        () => magicGlow(this.scene, shield.x, shield.y, 9, 0xffd36b, shield));
+      if (this.isGrounded && !this.combo.isAttacking) {
+        this.mode = 'guard';
+        this.play(anim('guard_raise'));
+        this.syncBodyToFrame();
+      }
     } else if (this.shieldSprite) {
-      const s = this.shieldSprite;
-      s.play(animKey('fx', 'stone_shield_break'));
-      s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-        if (!this.shielding) s.setVisible(false);
-      });
+      const shield = this.shieldSprite;
+      this.shieldSprite = null;
+      shield.chain();
+      shield.play(animKey('fx', 'stone_shield_break'));
+      shield.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => shield.destroy());
+      if (this.mode === 'guard' && this.isGrounded) {
+        this.lowerGuardUntil = this.scene.time.now + 200;
+        this.playReverse(anim('guard_raise'));
+      }
     }
+  }
+
+  private positionShield(): void {
+    this.shieldSprite?.setFlipX(this.flipX).setPosition(this.x + this.facing * 56 / 3, this.y - 20);
   }
 
   canSlam(): boolean {
@@ -418,6 +442,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.combo.cancel();
     this.gliding = false;
     this.setShielding(false);
+    this.lowerGuardUntil = 0;
     if (this.slamming) {
       this.slamming = false;
       this.body.setMaxVelocityY(B.maxFallSpeed);
@@ -480,6 +505,16 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         next = 'fall';
         key = 'fall';
       }
+    } else if (this.shielding) {
+      next = 'guard';
+      const walking = now - this.guardRaisedAt >= 200 && Math.abs(this.body.velocity.x) > 5;
+      key = walking ? 'guard_walk' : 'guard_raise';
+      // Resume the braced pose after walking without replaying the lift.
+      if (!walking && now - this.guardRaisedAt >= 200 && this.anims.currentAnim?.key !== anim(key)) {
+        this.play({ key: anim(key), startFrame: 3 });
+      }
+    } else if (now < this.lowerGuardUntil && this.mode === 'guard' && dir === 0) {
+      return;
     } else if (now < this.landUntil) {
       next = 'land';
       key = this.slamLanding ? 'ground_slam' : 'land';

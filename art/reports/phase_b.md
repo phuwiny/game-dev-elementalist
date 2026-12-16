@@ -378,3 +378,13 @@ Pinz approved the two elemental casts, their companion and projectile effects, a
 - Source PNGs are in art/frames. Repack player and fx at width 2048 and spirits at width 512. Preserve the player foot pivot, center the spirits and omit FX pivots. Rebuild the idle aliases after packing. Unrelated frame pixels were compared against main.
 - TypeScript, all 175 Vitest tests, production build, 16 art tests and asset validation passed. Node Playwright in Chrome on level 1-1 tested right-facing casts at normal resolution and left-facing casts at low resolution. A stationary slime with extra HP in the test session allowed inspection of burn, freezing and thaw. No projectile or FX sprites remained after the tests.
 - [In-game captures](../previews/phase_b/2026-12-13_fire_water/2026-12-13_game.png)
+
+## 2026-12-16 Wind and Earth
+
+Pinz approved the Wind and Earth previews and scoped runtime and test changes against main 855c13c.
+
+- Aclaire casts in 12 frames over 250 ms. Valvaliz and Eathy cast in 8 frames at 24 fps. A gust shows 12 frames with a 65 ms visual lead-in while its existing push still applies immediately.
+- On a tap, the earth block is solid immediately. A faint footprint shows the collision area before the 10-frame crack and block effects. The block is 32 by 32 world pixels. On a hold, the guard uses four raise poses, eight walk poses and a reversed lowering motion. The shield uses eight assembly frames, eight looping rune frames and ten break frames.
+- The 111 decoded preview frames match their packed rectangles. Unrelated frames are pixel-identical to main. Pack player at 2048 with idle aliases, spirits/hd at 512 with centered pivots and fx at 2048 with --by-height and no pivots. The FX sheet is 2048 by 2026, close to the 2048 limit.
+- Validation passed with no errors. TypeScript, 176 Vitest tests, production build and 16 art tests passed. Node Playwright with Chrome exercised level 1-1 in normal and low resolution, including movement in both directions, changing elements, short holds, depletion, repeated block placement and cleanup. Test setup repositioned the player and adjusted energy for edge cases. The player body remained 11 by 31.
+- [In-game captures](../previews/phase_b/2026-12-16_wind_earth/2026-12-16_game.png)
