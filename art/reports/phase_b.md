@@ -388,3 +388,11 @@ Pinz approved the Wind and Earth previews and scoped runtime and test changes ag
 - The 111 decoded preview frames match their packed rectangles. Unrelated frames are pixel-identical to main. Pack player at 2048 with idle aliases, spirits/hd at 512 with centered pivots and fx at 2048 with --by-height and no pivots. The FX sheet is 2048 by 2026, close to the 2048 limit.
 - Validation passed with no errors. TypeScript, 176 Vitest tests, production build and 16 art tests passed. Node Playwright with Chrome exercised level 1-1 in normal and low resolution, including movement in both directions, changing elements, short holds, depletion, repeated block placement and cleanup. Test setup repositioned the player and adjusted energy for edge cases. The player body remained 11 by 31.
 - [In-game captures](../previews/phase_b/2026-12-16_wind_earth/2026-12-16_game.png)
+
+## 2026-12-17 Sword combat and ground motion
+
+- Integrated the three approved v2 clips and Sword Combat from the December 16 previews. Run Stop lasts 240 ms, Turn Around 168 ms and Edge Balance 1,095 ms. The ledge reaction plays once and yields to input. The unfinished Idle Master experiment is excluded.
+- The original ground attacks and aerial opener retain their existing art. Airborne steps two and three add 18 frames. Slashes follow the facing direction, sparks use the target centre and contact holds the pose for 35, 45 or 75 ms. Damage, combo windows and physics are unchanged.
+- All 140 new frames match their source strips after accounting for Turn Around's horizontal reflection. It uses the destination direction for mirroring. Repack art/frames/motion into sprites/player/motion at width 1536 and art/frames/sword into sprites/fx/sword at 2048, both with --by-height. Omit pivots from sword.json so hit sparks stay centred while skid and slash origins are set in the scene.
+- Asset validation, 16 art tests, TypeScript, 184 Vitest tests and the production build passed. Chrome on 1-1 exercised stop, reversal after neutral input, ledge recovery, grounded and aerial combos. The test repositioned the player and held a target in range for all three hits. HP went from 12 to 8, all 24 spark frames played, the body remained 11 by 31 and no sword effects remained.
+- [In-game captures](../previews/phase_b/2026-12-17_sword_motion/2026-12-17_game.png)

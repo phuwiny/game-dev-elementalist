@@ -17,6 +17,7 @@ export interface AnimDef {
   frameRate: number;
   /** -1 = loop, 0 = เล่นครั้งเดียว */
   repeat: number;
+  frameDurations?: readonly number[];
   /** ขนาด frame ถ้าต่างจากค่าเริ่มต้นของ atlas */
   width?: number;
   height?: number;
@@ -232,6 +233,36 @@ export const ATLASES: AtlasDef[] = [
       { name: 'attack_3', frames: 10, frameRate: 32, repeat: 0, width: 192 },
       { name: 'hurt', frames: 2, frameRate: 10, repeat: 0 },
       { name: 'dead', frames: 6, frameRate: 10, repeat: 0 },
+    ],
+  },
+  {
+    ...sprite('player', 'motion'),
+    frameWidth: 128,
+    frameHeight: 128,
+    density: WORLD_ART_DENSITY,
+    anims: [
+      { name: 'run_stop', frames: 8, frameRate: 8 / 0.24, repeat: 0 },
+      { name: 'turn_around', frames: 8, frameRate: 8 / 0.168, repeat: 0 },
+      { name: 'edge_balance', frames: 8, frameRate: 8 / 1.095, repeat: 0,
+        frameDurations: [120, 93, 77, 110, 140, 190, 205, 160] },
+      { name: 'air_attack_2', frames: 8, frameRate: 32, repeat: 0, width: 192 },
+      { name: 'air_attack_3', frames: 10, frameRate: 32, repeat: 0, width: 192 },
+    ],
+  },
+  {
+    ...sprite('fx', 'sword'),
+    frameWidth: 146,
+    frameHeight: 168,
+    density: WORLD_ART_DENSITY,
+    anims: [
+      { name: 'skid', frames: 10, frameRate: 10 / 0.3, repeat: 0, width: 144, height: 48 },
+      ...[1, 2, 3].flatMap((step) => [
+        ...['slash_', 'air_slash_'].map((prefix) => ({
+          name: prefix + step, frames: step === 3 ? 12 : 10,
+          frameRate: step === 3 ? 12 / 0.335 : 10 / 0.185, repeat: 0,
+        })),
+        { name: 'spark_' + step, frames: 8, frameRate: 8 / 0.1952, repeat: 0, width: 130, height: 130 },
+      ]),
     ],
   },
   densify(

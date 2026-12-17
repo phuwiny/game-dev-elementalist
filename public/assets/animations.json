@@ -887,5 +887,110 @@
     "frames": 10,
     "frameRate": 26.31578947368421,
     "repeat": 0
+  },
+  "motion_run_stop": {
+    "atlas": "motion",
+    "prefix": "run_stop_",
+    "frames": 8,
+    "frameRate": 33.333333333333336,
+    "repeat": 0
+  },
+  "motion_turn_around": {
+    "atlas": "motion",
+    "prefix": "turn_around_",
+    "frames": 8,
+    "frameRate": 47.61904761904762,
+    "repeat": 0
+  },
+  "motion_edge_balance": {
+    "atlas": "motion",
+    "prefix": "edge_balance_",
+    "frames": 8,
+    "frameRate": 7.30593607305936,
+    "repeat": 0
+  },
+  "motion_air_attack_2": {
+    "atlas": "motion",
+    "prefix": "air_attack_2_",
+    "frames": 8,
+    "frameRate": 32,
+    "repeat": 0
+  },
+  "motion_air_attack_3": {
+    "atlas": "motion",
+    "prefix": "air_attack_3_",
+    "frames": 10,
+    "frameRate": 32,
+    "repeat": 0
+  },
+  "sword_skid": {
+    "atlas": "sword",
+    "prefix": "skid_",
+    "frames": 10,
+    "frameRate": 33.333333333333336,
+    "repeat": 0
+  },
+  "sword_slash_1": {
+    "atlas": "sword",
+    "prefix": "slash_1_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_air_slash_1": {
+    "atlas": "sword",
+    "prefix": "air_slash_1_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_spark_1": {
+    "atlas": "sword",
+    "prefix": "spark_1_",
+    "frames": 8,
+    "frameRate": 40.98360655737705,
+    "repeat": 0
+  },
+  "sword_slash_2": {
+    "atlas": "sword",
+    "prefix": "slash_2_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_air_slash_2": {
+    "atlas": "sword",
+    "prefix": "air_slash_2_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_spark_2": {
+    "atlas": "sword",
+    "prefix": "spark_2_",
+    "frames": 8,
+    "frameRate": 40.98360655737705,
+    "repeat": 0
+  },
+  "sword_slash_3": {
+    "atlas": "sword",
+    "prefix": "slash_3_",
+    "frames": 12,
+    "frameRate": 35.82089552238806,
+    "repeat": 0
+  },
+  "sword_air_slash_3": {
+    "atlas": "sword",
+    "prefix": "air_slash_3_",
+    "frames": 12,
+    "frameRate": 35.82089552238806,
+    "repeat": 0
+  },
+  "sword_spark_3": {
+    "atlas": "sword",
+    "prefix": "spark_3_",
+    "frames": 8,
+    "frameRate": 40.98360655737705,
+    "repeat": 0
   }
 }
