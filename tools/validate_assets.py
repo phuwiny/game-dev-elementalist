@@ -18,7 +18,9 @@ V4 = ROOT / "art/palette/2026-10-24_aclaire_v4_palette.hex"
 FRAME_NAME = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*_\d{3}$")
 SNAKE = re.compile(r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 PLAYER_SIZES = {"dash": (128, 128), "air_attack": (192, 128), "run": (128, 128), "attack_1": (192, 128),
-                "attack_2": (192, 128), "attack_3": (192, 128)}
+                "attack_2": (192, 128), "attack_3": (192, 128),
+                "run_stop": (128, 128), "turn_around": (128, 128), "edge_balance": (128, 128),
+                "air_attack_2": (192, 128), "air_attack_3": (192, 128)}
 PLAYER_DEFAULT = (96, 128)
 
 
@@ -151,7 +153,7 @@ def validate(root: Path, master: set, v4: set) -> list[str]:
                     fail(path, f"{name} exceeds atlas bounds")
                 if info.get("rotated", False) or info.get("trimmed", False):
                     fail(path, f"{name} is rotated/trimmed")
-                if path.stem == "player":
+                if path.relative_to(root).parts[:2] == ("sprites", "player"):
                     expected = player_size(name)
                     if expected and (w, h) != expected:
                         fail(path, f"{name} is {w}x{h}; expected {expected[0]}x{expected[1]}")

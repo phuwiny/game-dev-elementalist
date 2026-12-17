@@ -3,6 +3,7 @@ import { magicGlow } from '../assets/windEarthFx';
 import { AttackBalance, ElementBalance, PlayerBalance as B } from '../config/balance';
 import { Action } from '../core/Bindings';
 import { ElementType } from '../core/Element';
+import { GroundMotion, swordClip } from '../core/GroundMotion';
 import { Combo } from '../core/Combo';
 import { JumpAssist } from '../core/JumpAssist';
 import { animKey, textureDensity } from '../assets/manifest';
@@ -32,6 +33,7 @@ export const PlayerEvent = {
   DoubleJump: 'player-double-jump',
   Dash: 'player-dash',
   Land: 'player-land',
+  Skid: 'player-skid',
 } as const;
 
 const ATLAS = 'player';
@@ -66,6 +68,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   /** pixel ของ texture ต่อ 1 pixel ในด่าน */
   private readonly density: number;
   private readonly jump = new JumpAssist(B.coyoteTimeMs, B.jumpBufferMs);
+  private readonly groundMotion = new GroundMotion();
   private readonly combo = new Combo(AttackBalance);
   private invulnerableUntil = 0;
   private stunUntil = 0;
@@ -90,6 +93,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     x: number,
     y: number,
     private readonly controls: InputManager,
+    private readonly atLedge: (x: number, y: number, facing: number) => boolean,
   ) {
     super(scene, x, y, ATLAS, 'idle_000');
     scene.add.existing(this);
@@ -236,6 +240,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.wasGrounded = grounded;
 
     this.updateState(grounded, dir, now);
+    if (this.mode !== 'idle' && this.mode !== 'run') this.groundMotion.reset();
     this.syncBodyToFrame();
     this.positionShield();
   }
@@ -439,6 +444,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   }
 
   private cancelMobility(): void {
+    this.groundMotion.reset();
     this.combo.cancel();
     this.gliding = false;
     this.setShielding(false);
@@ -475,10 +481,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   private startAttackStep(step: number): void {
     this.mode = 'attack';
-    // Only the opener has a separate airborne pose. Keep the combo clock and hit events shared.
-    const clip = step === 0 && !this.isGrounded ? 'air_attack' : `attack_${step + 1}`;
-    this.play(anim(clip), true);
-    this.emit(PlayerEvent.AttackStep, step);
+    this.groundMotion.reset();
+    const airborne = !this.isGrounded;
+    const clip = swordClip(step, airborne);
+    this.play(airborne && step > 0 ? animKey('motion', clip) : anim(clip), true);
+    this.emit(PlayerEvent.AttackStep, step, airborne);
   }
 
   private updateState(grounded: boolean, dir: number, now: number): void {
@@ -521,6 +528,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     } else {
       next = dir !== 0 || Math.abs(this.body.velocity.x) > 20 ? 'run' : 'idle';
       key = next;
+      const edge = dir === 0 && this.atLedge(this.x, this.y, this.facing);
+      const pose = this.groundMotion.update(dir, edge, this.anims.isPlaying);
+      if (pose) {
+        this.mode = next;
+        const animation = animKey('motion', pose);
+        if (this.anims.currentAnim?.key !== animation) {
+          this.play(animation);
+          if (pose !== 'edge_balance') this.emit(PlayerEvent.Skid, pose === 'turn_around' ? -this.facing : this.facing);
+        }
+        return;
+      }
     }
     this.mode = next;
     this.playAnim(key);

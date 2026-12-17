@@ -94,6 +94,10 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   private level!: ParsedLevel;
   private glideFx: Phaser.GameObjects.Sprite[] = [];
   private ribbon?: Phaser.GameObjects.Sprite;
+  private slash?: Phaser.GameObjects.Sprite;
+  private swordStep = 0;
+  private heldStrike = false;
+  private edgeLines?: Phaser.GameObjects.Graphics;
   private nextGhost = 0;
   private layer!: Phaser.Tilemaps.TilemapLayer;
   player!: Player;
@@ -186,8 +190,13 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const start = this.footOf(this.level.player);
     this.respawnPoint = start;
     this.glideFx = [];
-    this.player = new Player(this, start.x, start.y, this.controls);
-    this.player.on(PlayerEvent.AttackStep, (step: number) => this.spawnSlash(step));
+    this.player = new Player(this, start.x, start.y, this.controls, (x, y, dir) => this.atLedge(x, y, dir));
+    this.player.on(PlayerEvent.AttackStep, (step: number, air: boolean) => this.spawnSlash(step, air));
+    this.player.on(PlayerEvent.Skid, (dir: number) => {
+      const dust = this.swordFx('skid', this.player.x - dir * 5, this.player.y + 4 / 3)
+        .setOrigin(0.5, 1).setFlipX(dir < 0).setDepth(this.player.depth - 1);
+      this.tweens.add({ targets: dust, alpha: 0, duration: 300 });
+    });
     this.player.on(PlayerEvent.DeathAnimationDone, () => this.onPlayerDeathFinished());
     this.player.on(PlayerEvent.SlamImpact, (x: number, y: number) => this.slamImpact(x, y));
     this.player.on(PlayerEvent.Dash, () => {
@@ -245,8 +254,32 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.player.removeAllListeners());
   }
 
+  private atLedge(x: number, y: number, dir: number): boolean {
+    const floor = (px: number) => this.isSolidAt(px, y + 1) || this.oneWays.getChildren().some((zone) => {
+      const b = zone.body as Phaser.Physics.Arcade.StaticBody;
+      return b.enable && px >= b.left && px < b.right && Math.abs(b.top - y) <= 2;
+    });
+    return floor(x - dir * 4) && !floor(x + dir * 7) && !this.isSolidAt(x + dir * 7, y - 4);
+  }
+
   private updateMobilityArt(): void {
     const p = this.player;
+    if (this.slash?.active) {
+      if (p.mode !== 'attack') this.slash.destroy();
+      else this.slash.setPosition(p.x + p.facing * 16, p.y + 10 / 3);
+    }
+    const frame = p.anims.currentFrame?.index ?? 0;
+    if (p.anims.currentAnim?.key === animKey('motion', 'edge_balance') && frame >= 3 && frame <= 6) {
+      if (!this.edgeLines?.active) this.edgeLines = this.add.graphics().setDepth(p.depth + 1);
+      const lines = this.edgeLines.clear().setPosition(p.x, p.y).setScale(p.facing / 3, 1 / 3);
+      lines.lineStyle(2, 0xffda84, frame === 6 ? 0.5 : 1);
+      for (const angle of [-1, -0.4, 0.25]) {
+        const r = 16 + frame * 2, dx = Math.cos(angle), dy = Math.sin(angle);
+        lines.lineBetween(24 + r * dx, -83 + r * dy, 24 + (r + 8) * dx, -83 + (r + 8) * dy);
+      }
+    } else if (this.edgeLines?.active) {
+      this.edgeLines.destroy();
+    }
     if (p.mode === 'dash' && this.ribbon?.active) {
       this.ribbon.setPosition(p.x, p.y);
       if (this.time.now >= this.nextGhost) {
@@ -1043,9 +1076,10 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     if (!box) return;
     for (const e of this.enemies.getChildren() as Enemy[]) {
       if (!e.isAlive) continue;
-      if (!Phaser.Geom.Intersects.RectangleToRectangle(box, e.hurtbox())) continue;
+      const hurtbox = e.hurtbox();
+      if (!Phaser.Geom.Intersects.RectangleToRectangle(box, hurtbox)) continue;
       if (!this.player.registerHit(e.enemyId)) continue;
-      this.spawnFx('hit_spark', e.x, e.y - 8);
+      this.swordContact(hurtbox.centerX, hurtbox.centerY);
       this.elements.energy.gainFromMelee();
       if (e.hit(this.player.attackDamage(), this.player.x, null)) {
         sfx.play('enemy_die');
@@ -1059,6 +1093,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const boss = this.boss;
     if (boss?.isExposed && Phaser.Geom.Intersects.RectangleToRectangle(box, boss.weakPoint) && this.player.registerHit(BOSS_HIT_ID)) {
       this.elements.energy.gainFromMelee();
+      this.swordContact(boss.weakPoint.centerX, boss.weakPoint.centerY);
       boss.hitWeakPoint(this.player.attackDamage());
       this.cameras.main.shake(80, 0.004);
     }
@@ -1172,11 +1207,39 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     return { x: p.col * TILE_SIZE + TILE_SIZE / 2, y: p.row * TILE_SIZE + TILE_SIZE / 2 };
   }
 
-  private spawnSlash(step: number): void {
+  private swordFx(name: string, x: number, y: number): Phaser.GameObjects.Sprite {
+    const fx = fitDensity(this.add.sprite(x, y, 'sword', name + '_000')).setDepth(10);
+    fx.play(animKey('sword', name));
+    fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
+    return fx;
+  }
+
+  private spawnSlash(step: number, air: boolean): void {
     sfx.play('slash');
-    const dir = this.player.facing;
-    const fx = this.spawnFx(`slash_${step + 1}`, this.player.x + dir * 24, this.player.y - PlayerLayout.chestY);
-    fx.setFlipX(dir < 0);
+    this.swordStep = step;
+    this.heldStrike = false;
+    this.slash?.destroy();
+    this.time.delayedCall(step === 2 ? 50 : 26, () => {
+      const p = this.player;
+      if (p.mode !== 'attack' || this.swordStep !== step) return;
+      const clip = (air ? 'air_slash_' : 'slash_') + (step + 1);
+      this.slash = this.swordFx(clip, p.x + p.facing * 16, p.y + 10 / 3).setOrigin(0.5, 1).setFlipX(p.flipX);
+    });
+  }
+
+  private swordContact(x: number, y: number): void {
+    this.swordFx('spark_' + (this.swordStep + 1), x, y);
+    // Hold the contact pose once per swing. Physics and the combo clock keep running.
+    if (this.heldStrike) return;
+    this.heldStrike = true;
+    const p = this.player, slash = this.slash;
+    const clip = p.anims.currentAnim;
+    p.anims.pause();
+    if (slash?.active) slash.anims.pause();
+    this.time.delayedCall([35, 45, 75][this.swordStep], () => {
+      if (p.active && p.anims.currentAnim === clip) p.anims.resume();
+      if (slash?.active) slash.anims.resume();
+    });
   }
 
   spawnFx(name: string, x: number, y: number): Phaser.GameObjects.Sprite {
