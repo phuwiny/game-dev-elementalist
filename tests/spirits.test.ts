@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { ElementType as El } from '../src/core/Element';
+import { brakePose, lookPose, SPIRIT_TIMING, SpiritMotion } from '../src/core/spiritMotion';
 import { companionCue } from '../src/core/companionCue';
 import { describe, expect, it } from 'vitest';
 import { ATLASES, SPIRIT_KEYS, findAtlas, spiritAtlasKey, textureScale } from '../src/assets/manifest';
 
 describe('spirit atlases', () => {
-  it('puts Valvaliz and Eathy in the density-2 atlas, Burnil and Wata in the 32px atlas', () => {
+  it('keeps the original texture keys for each pair', () => {
     expect(spiritAtlasKey('burnil')).toBe('spirits');
     expect(spiritAtlasKey('wata')).toBe('spirits');
     expect(spiritAtlasKey('valvaliz')).toBe('spirits_hd');
@@ -17,17 +20,27 @@ describe('spirit atlases', () => {
       expect(atlas.frameWidth * scale).toBe(32);
       expect(atlas.frameHeight * scale).toBe(32);
     }
-    expect(findAtlas('spirits_hd')).toMatchObject({ frameWidth: 64, frameHeight: 64, density: 2 });
+    expect(findAtlas('spirits_hd')).toMatchObject({ frameWidth: 96, frameHeight: 96, density: 3 });
   });
 
-  it('declares the idle, cast, four reactions and icon of each spirit exactly once', () => {
+  it('matches the shipped animation metadata and declares each clip once', () => {
+    const json = JSON.parse(readFileSync('public/assets/animations.json', 'utf8'));
     const spiritAtlases = ATLASES.filter((a) => a.key === 'spirits' || a.key === 'spirits_hd');
     for (const k of SPIRIT_KEYS) {
       const owner = spiritAtlases.filter((a) => a.anims.some((d) => d.name.startsWith(`${k}_`)));
       expect(owner.map((a) => a.key)).toEqual([spiritAtlasKey(k)]);
       const anims = owner[0].anims.filter((d) => d.name.startsWith(`${k}_`));
-      expect(anims).toEqual([
-        { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
+      expect(anims).toHaveLength(11);
+      for (const { name, frames, frameRate, repeat } of anims) {
+        const atlas = owner[0].key;
+        expect(json[atlas + '_' + name]).toEqual({ atlas, prefix: name + '_', frames, frameRate, repeat });
+      }
+      const fire = k === 'burnil';
+      expect(anims.slice(0, 6).map(a => [a.name.slice(k.length + 1), a.frames])).toEqual([
+        ['idle', fire ? 8 : 12], ['fly', 8], ['brake', fire ? 10 : 12],
+        ['turn', fire ? 5 : 7], ['reply', fire ? 12 : 16], ['blink', 1],
+      ]);
+      expect(anims.slice(6)).toEqual([
         { name: `${k}_cast`, frames: 8, frameRate: 24, repeat: 0 },
         ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
           name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
@@ -67,8 +80,9 @@ describe('wind and earth animation timing', () => {
 });
 
 describe('companion cues', () => {
-  it('uses the four idle windows and returns to rest when interrupted', () => {
-    for (const start of [40, 80, 120]) {
+  it('reserves Look for the arc and preserves Tilt, Stretch and Yawn', () => {
+    expect(companionCue(43, false, false).action).toBe('idle');
+    for (const start of [80, 120]) {
       const reaction = start === 120 ? 'cheer' : 'curious';
       expect(companionCue(start - 1, false, false).action).toBe('idle');
       expect(companionCue(start, false, false).action).toBe(reaction);
@@ -91,5 +105,63 @@ describe('companion cues', () => {
       expect(clips).toContainEqual({ name, frames: 12, frameRate: 48, repeat: 0 });
     }
     expect(clips).toContainEqual({ name: 'victory', frames: 16, frameRate: 12, repeat: 0 });
+  });
+});
+
+describe('Living Spirits', () => {
+  for (const el of Object.values(El)) {
+    const t = SPIRIT_TIMING[el];
+    it(el + ' faces Aclaire, samples the reply in bounds and returns home', () => {
+      expect(lookPose(el, t.launch)).toMatchObject({ x: 0, y: 0, reverse: false });
+      expect(lookPose(el, 450)).toMatchObject({ reverse: true, reply: true });
+      expect(lookPose(el, t.end - 1).frame).toBe(el === El.Fire ? 11 : 15);
+      expect(lookPose(el, 1250)).toMatchObject({ x: 0, y: 0, reverse: false });
+      const rest = brakePose(el, t.brake);
+      expect(rest.x).toBeCloseTo(72);
+      expect(rest.y).toBeCloseTo(0);
+      expect(rest.mix).toBe(1);
+    });
+    it(el + ' finishes braking in early idle, once per sustained run', () => {
+      const m = new SpiritMotion();
+      m.update(300, el, 'player_run', -1, false, true);
+      m.update(16, el, 'motion_run_stop', -1, false, true);
+      expect(m.brake).toBe(0);
+      m.update(t.brake - 1, el, 'player_idle', 100, false, true);
+      expect(m.brake).toBe(t.brake - 1);
+      m.update(1, el, 'player_idle', 101, false, true);
+      expect(m.brake).toBe(-1);
+      m.cancel();
+      m.update(310, El.Wind, 'player_run', -1, false, true);
+      m.update(10, El.Wind, 'motion_run_stop', -1, false, true);
+      expect(m.brake).toBe(-1);
+    });
+  }
+
+  it('does not brake on a tap, reversal, ledge or interrupted run', () => {
+    const m = new SpiritMotion();
+    for (const [run, clip, block] of [[299, 'motion_run_stop', false], [350, 'motion_turn_around', false],
+      [500, 'motion_edge_balance', false], [310, 'motion_run_stop', true]] as const) {
+      m.update(run, El.Fire, 'player_run', -1, false, true);
+      m.update(16, El.Fire, clip, -1, block, true);
+      expect(m.brake).toBe(-1);
+    }
+  });
+
+  it('cancels without replaying a partial Look, observes shared cooldown, and needs screen space', () => {
+    const m = new SpiritMotion();
+    const tick = (ms: number, delta = 16, block = false, space = true) =>
+      m.update(delta, El.Water, 'player_idle', ms, block, space);
+    tick(4484);
+    expect(tick(4500)).not.toBeNull();
+    expect(tick(5100, 600, true)).toBeNull();
+    expect(tick(5300, 200)).toBeNull();
+    tick(0);
+    expect(tick(4500, 4500)).toBeNull();
+    tick(0, 3000);
+    expect(tick(4500, 4500, false, false)).toBeNull();
+    expect(tick(4550)).toBeNull();
+    tick(0);
+    expect(tick(4500, 4500)).not.toBeNull();
+    expect(tick(6250, 1750)).toBeNull();
   });
 });

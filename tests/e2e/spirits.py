@@ -1,6 +1,6 @@
 """Spirit size check (needs `npm run build` + preview on :4173).
 
-Valvaliz and Eathy use the density-2 atlas `spirits_hd` (64x64 frames), Burnil and Wata stay in `spirits` (32x32).
+All four companions use 96x96 frames across two atlases.
 Every appearance must still be 32x32 in-game:
 
 1. animations: frame count, fps and real texture (not a placeholder) for all 4 spirits
@@ -40,7 +40,7 @@ def start(page, level, query):
 
 os.makedirs(SHOT_DIR, exist_ok=True)
 with sync_playwright() as pw:
-    br = pw.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
+    br = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_EXECUTABLE'), args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
     page = br.new_page(viewport={'width': 1280, 'height': 720})
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -59,13 +59,12 @@ with sync_playwright() as pw:
       }}
       return out;
     }}""")
-    # ?upscale ขยาย atlas `spirits` เป็น density 3 (96×96) ส่วน `spirits_hd` เป็น density 2 อยู่แล้วจึงคง 64×64
-    upscaled = page.evaluate("() => new URLSearchParams(location.search).has('upscale')")
     for el, (k, atlas) in SPIRITS.items():
-        px = '64x64' if atlas == 'spirits_hd' else ('96x96' if upscaled else '32x32')
+        px = '96x96'
+        count, fps = {'burnil': (8, 8), 'wata': (12, 10), 'valvaliz': (12, 12), 'eathy': (12, 11)}[k]
         i, c = anims.get(f'{k}_idle'), anims.get(f'{k}_cast')
-        check(i == {'n': 6, 'fps': 8, 'repeat': -1, 'tex': [atlas], 'size': [px]}, f'{k}_idle 6 frames 8 fps from {atlas} {px}: {i}')
-        check(c == {'n': 4, 'fps': 12, 'repeat': 0, 'tex': [atlas], 'size': [px]}, f'{k}_cast 4 frames 12 fps from {atlas} {px}: {c}')
+        check(i == {'n': count, 'fps': fps, 'repeat': -1, 'tex': [atlas], 'size': [px]}, f'{k}_idle {count} frames {fps} fps from {atlas} {px}: {i}')
+        check(c == {'n': 8, 'fps': 24, 'repeat': 0, 'tex': [atlas], 'size': [px]}, f'{k}_cast 8 frames 24 fps from {atlas} {px}: {c}')
 
     pickups = page.evaluate(f"""() => {{
       const g = {GS};
@@ -98,7 +97,7 @@ with sync_playwright() as pw:
         }}""")
         atlas = 'spirits_hd' if k == 'valvaliz' else 'spirits'
         check(icon == {'tex': atlas, 'frame': f'{k}_icon', 'w': 32, 'h': 32}, f'{k} joined icon 32x32 from {atlas}: {icon}')
-        page.screenshot(path=f'{SHOT_DIR}/joined_{k}.png')
+        page.screenshot(path=f'{SHOT_DIR}/2026-12-19_joined_{k}.png')
         page.wait_for_timeout(1400)
 
     # ---- 3. companion: switch with real keys, cast, record every frame ----
@@ -106,14 +105,14 @@ with sync_playwright() as pw:
     page.evaluate(f"() => {{ const g = {GS}; g.enemies.getChildren().forEach(e => e.vanish()); g.player.setPosition(232, 319); }}")
     # companion lerps toward the player after the teleport; start recording only once it has arrived,
     # otherwise the catch-up movement (not a switch) shows up as a jump. software GL runs the game slower than real time
-    page.wait_for_function(f"() => {{ const g = {GS}, s = g.companion.sprite; return Math.abs(s.x - (g.player.x - g.player.facing * 18)) < 0.1; }}", timeout=20000)
+    page.wait_for_function(f"() => {{ const g = {GS}, s = g.companion.sprite; return Math.abs(s.x - (g.player.x - g.player.facing * 24)) < 0.1; }}", timeout=20000)
     page.evaluate(f"""() => {{
       const g = {GS}, s = g.companion.sprite; window.__rec = [];
-      g.events.on('postupdate', () => {{
+      g.events.on('postupdate', (_, delta) => {{
         const a = s.anims.currentAnim;
         window.__rec.push({{ el: g.elements.selector.selected, tex: s.texture.key, frame: s.frame.name,
           anim: a ? a.key : '-', w: s.displayWidth, h: s.displayHeight, ox: s.originX, oy: s.originY,
-          x: s.x, y: s.y, vis: s.visible }});
+          x: s.x, y: s.y, vis: s.visible, delta }});
       }});
     }}""")
     kb = page.keyboard
@@ -144,13 +143,15 @@ with sync_playwright() as pw:
     check(not bad_origin, f'companion origin stays centred ({len(bad_origin)} bad)')
     bad_tex = [r for r in vis if r['el'] and r['tex'] != SPIRITS[r['el']][1]]
     # the selection changes during update, the sprite follows in the same frame
-    check(len(bad_tex) <= len(order), f'texture follows the selected spirit ({len(bad_tex)} lagging frames)')
+    check(not bad_tex, f'texture follows the selected spirit ({len(bad_tex)} lagging frames)')
     jumps = []
     for a, b in zip(vis, vis[1:]):
         d = max(abs(b['x'] - a['x']), abs(b['y'] - a['y']))
-        if d > 0.6:
+        # Switches hold the position. Idle hover (including Eathy's higher target) is time-based.
+        limit = 0.01 if a['el'] != b['el'] else max(0.6, b['delta'] * 0.035)
+        if d > limit:
             jumps.append((a['tex'], b['tex'], round(d, 2)))
-    check(not jumps, f'no position jump between frames, including {len(order)} switches: {jumps[:4]}')
+    check(not jumps, f'no position jump between frames including {len(order)} switches: {jumps[:4]}')
     switches = sum(1 for a, b in zip(vis, vis[1:]) if a['tex'] != b['tex'])
     check(switches >= 6, f'{switches} atlas changes (spirits <-> spirits_hd) recorded')
     played = {r['anim'] for r in vis}
@@ -168,11 +169,11 @@ with sync_playwright() as pw:
           return {{ x: x - 120, y: y - 70, width: 240, height: 150 }};
         }}""")
         k = SPIRITS[el][0]
-        page.screenshot(path=f'{SHOT_DIR}/{k}_idle.png', clip=box)
+        page.screenshot(path=f'{SHOT_DIR}/2026-12-19_{k}_idle.png', clip=box)
         page.evaluate(f"() => {{ {GS}.elements.energy.refill(); }}")
         tap('KeyK', 60)
         page.wait_for_timeout(120)
-        page.screenshot(path=f'{SHOT_DIR}/{k}_cast.png', clip=box)
+        page.screenshot(path=f'{SHOT_DIR}/2026-12-19_{k}_cast.png', clip=box)
         page.wait_for_timeout(600)
 
     check(not errors, f'no page errors {errors[:2]}')

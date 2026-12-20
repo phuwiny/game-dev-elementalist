@@ -31,7 +31,7 @@ describe('manifest declares target density', () => {
     expect(atlas('spirits')).toMatchObject({ frameWidth: 96, frameHeight: 96, density: 3 });
   });
   it('Aclaire keeps her file size and is counted per world px', () => expect(atlas('player')).toMatchObject({ frameWidth: 96, frameHeight: 128, density: 3 }));
-  it('spirits_hd keeps its current 64 px density 2 files', () => expect(atlas('spirits_hd')).toMatchObject({ frameWidth: 64, density: 2 }));
+  it('spirits_hd matches the other 96 px spirit frames', () => expect(atlas('spirits_hd')).toMatchObject({ frameWidth: 96, density: 3 }));
   it('ui is declared at density 2 per logical px', () => {
     expect(atlas('ui')).toMatchObject({ frameWidth: 32, frameHeight: 32, density: 2 });
   });

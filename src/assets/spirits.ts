@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { animKey, frameName, spiritAtlasKey, textureScale, type SpiritKey } from './manifest';
 import { atlasTextureFor } from './frames';
 
-export type SpiritAction = 'idle' | 'cast' | 'curious' | 'cheer' | 'surprise' | 'worry';
+export type SpiritAction = 'idle' | 'fly' | 'brake' | 'turn' | 'reply' | 'blink' | 'cast' | 'curious' | 'cheer' | 'surprise' | 'worry';
 
 /**
  * ภูตแต่ละตนอาจอยู่คนละ atlas และคนละ density (manifest.ts: spiritAtlasKey)

@@ -6,6 +6,34 @@ import json
 from PIL import Image
 
 
+def _balance_rows(frames, placements, width, row_height):
+    """Fit uniform-height art in the existing texture limit without trimming.
+
+    Place the widest poses first, then pair medium poses to leave contiguous
+    gaps for single small frames.
+    Keep the ordinary alphabetical layout whenever it already fits.
+    """
+    rows = [2] * (2046 // (row_height + 2))
+    groups = {}
+    for name, (image, _, _) in zip(frames, placements):
+        groups.setdefault(image.width, []).append((name, image))
+    packed = []
+    for w in sorted(groups, reverse=True):
+        group = groups[w]
+        batch = 2 if min(groups) < w < max(groups) else 1
+        for start in range(0, len(group), batch):
+            row = rows.index(min(rows))
+            y = 2 + row * (row_height + 2)
+            for name, image in group[start:start + batch]:
+                x = rows[row]
+                if x + w + 2 > width:
+                    raise ValueError('Atlas exceeds 2048px height')
+                frames[name]['frame'].update(x=x, y=y)
+                packed.append((image, x, y))
+                rows[row] += w + 2
+    return packed, 2 + len(rows) * (row_height + 2)
+
+
 def pack(frames_dir: Path, output: Path, width: int = 1024, *, by_height: bool = False) -> dict:
     paths = sorted(frames_dir.glob('*.png'))
     if by_height:
@@ -42,7 +70,9 @@ def pack(frames_dir: Path, output: Path, width: int = 1024, *, by_height: bool =
         row_height = max(row_height, h)
     height = y + row_height + 2
     if height > 2048:
-        raise ValueError('Atlas exceeds 2048px height')
+        if row_height > 2044 or any(im.height != row_height for im, _, _ in placements):
+            raise ValueError('Atlas exceeds 2048px height')
+        placements, height = _balance_rows(frames, placements, width, row_height)
     atlas = Image.new('RGBA', (width, height))
     for image, x, y in placements:
         atlas.paste(image, (x, y))

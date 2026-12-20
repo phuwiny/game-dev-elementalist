@@ -1,0 +1,75 @@
+<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Burnil • Living Spirits / v1.3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11131b;color:#f8f2e8;font:16px/1.65 "Leelawadee UI",Tahoma,sans-serif;--hot:#ffbd73;--sub:#b7b9cb;--border:#373945}main{width:min(1144px,96vw);margin:0 auto;padding-bottom:52px}header,section{padding:23px 0}.flex,header,.bar,.label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.bar,.label{justify-content:space-between}header{border-bottom:1px solid var(--border)}.title{display:flex;align-items:center;gap:12px}h1,h2,p{margin:0}h1{font:700 42px/1.2 Georgia;color:var(--hot)}h1 em{font-weight:400;color:#f2e8dd}h2{font-size:22px;margin-bottom:6px}p{color:#d7d4d2}b{color:var(--hot)}.sub,small{color:var(--sub);font-size:14px}.mono,.kicker{font:14px/1.6 Consolas,monospace;color:#d8dbea}.kicker{font-weight:bold;color:#ffc38e;letter-spacing:1.7px;font-size:13px}.bar{margin-bottom:14px}
+button,select{background:#242738;color:#eeedf5;cursor:pointer;border:1px solid #414354;border-radius:7px;padding:6px 12px;font:inherit;font-size:15px;min-height:37px}button:hover,select:hover,button:focus-visible{border-color:var(--hot)}button[aria-pressed=true],.play{border-color:var(--hot);background:var(--hot);color:#25150e;font-weight:700}input{accent-color:#ffb76e;cursor:pointer}input[type=checkbox]{width:17px;height:17px;vertical-align:-3px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.label{margin-bottom:7px}.label strong{font-size:18px}canvas{image-rendering:pixelated;display:block;max-width:100%;height:auto}.screen{background:#201c27;outline:1px solid #48414b;border-radius:4px}.transport{padding:16px 0 8px}.range{width:100%;height:15px;margin:10px 0 6px}.cue{display:flex;gap:6px;flex-wrap:wrap}.cue button{background:transparent;font-size:14px;padding:3px 12px;border-color:transparent;color:#baBDD0}.cue button.current{background:#3e2b27;color:#ffd29d;border-color:#805442}.settings{border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}.play{min-width:90px}#clock{font-variant-numeric:tabular-nums}.fine{margin-top:10px}.lower{border-top:1px solid var(--border)}.compare{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;background:#1a1e2b;padding:14px;margin:16px auto;border-radius:6px}.sample{display:flex;align-items:center;gap:18px;justify-content:center;flex-wrap:wrap}.sample canvas{background:#272b3b}details{border-top:1px solid var(--border);padding:18px 0}summary{cursor:pointer;font-weight:bold;color:var(--hot);font-size:18px;margin-bottom:10px}.wide{overflow:auto}.wide canvas{max-width:none}footer{border-top:1px solid var(--border);padding:14px 0}.dot{display:inline-block;width:8px;height:8px;background:var(--hot);border-radius:50%;margin-right:6px}#phase{color:#ffd498;font-weight:700}a{color:var(--hot)}#panel.scene{grid-template-columns:auto;overflow-x:auto}#panel.scene canvas{max-width:none}#panel.scene #before{display:none}#panel.scene #after{width:1280px}body:has(#panel.scene) main{width:min(1280px,96vw)}@media(max-width:800px){.pair{grid-template-columns:1fr;gap:16px}.pair article{margin:auto;max-width:100%;min-width:0}.flex{gap:6px}h1{font-size:31px}header,section{padding:15px 0}.title canvas{width:66px}.compare{gap:22px}button,select{padding:5px 8px}main{width:94vw}.label strong{font-size:16px}}
+</style></head><body>
+<main>
+<header><div class="title"><canvas id="logo" width="96" height="96"></canvas><div><div class="kicker">ELEMENTAL SPIRIT &nbsp; / &nbsp; v1.3</div><h1>Burnil <em>· Living Spirits</em></h1></div></div><div><b>พรีวิว 01 &nbsp; / &nbsp; เบรกแล้วถูกจับได้</b><div class="sub">ฉากจำลองจาก W1-1 &nbsp; • &nbsp; 19 ธ.ค. 2026</div></div></header>
+<section>
+<div class="bar"><div class="flex"><button id="split" aria-pressed="true">เทียบคู่</button><button id="full" aria-pressed="false">ฉากเต็ม 1280 × 720</button></div>
+<div class="flex"><select id="timing" aria-label="เวลารอ"><option value="short">จำลองแบบย่อ · รอ 1.1 วิ</option><option value="long">เวลา Idle จริง · รอ 5 วิ</option></select><select id="route" aria-label="เส้นทางบิน"><option value="arc">โค้งไปสบตา</option><option value="back">อยู่หลังไหล่</option></select></div></div>
+<div id="panel" class="pair">
+<article id="before"><div class="label"><strong>A &nbsp; เส้นเดิม · 32 × 32</strong><span class="mono">main / e0d6241</span></div><canvas class="screen" id="old" width="560" height="348"></canvas></article>
+<article id="after"><div class="label"><strong><b>B &nbsp; เส้นใหม่ · 96 × 96</b></strong><span class="mono">3× density</span></div><canvas id="new" class="screen" width="560" height="348"></canvas></article></div>
+<div class="transport"><div class="bar" style="margin:0"><div class="flex"><button id="play" class="play">หยุด</button><button id="prev" aria-label="ย้อนหนึ่งเฟรม">◀︎ −1</button><button id="next" aria-label="เดินหนึ่งเฟรม">+1 ▶︎</button><button id="reset">เริ่มใหม่</button><button id="normal" aria-pressed="true">1×</button><button id="slow" aria-pressed="false">0.5×</button></div>
+<div class="flex"><span id="phase"></span><span id="clock" class="mono"></span></div></div>
+<input id="time" aria-label="เวลาในฉาก" value="0" class="range" type="range" min="0" step="1" max="4740">
+<div class="cue" id="cues"></div></div>
+<div class="settings"><div class="flex"><label><input id="fx" type="checkbox" checked> ฝุ่นและสะเก็ดไฟ</label><label><input type="checkbox" id="left"> วิ่งไปทางซ้าย</label><label><input type="checkbox" id="loop" checked> เล่นวน</label></div><span class="sub">Space เล่นหรือหยุด &nbsp; • &nbsp; ← → ทีละ 1/60 วิ</span></div>
+<p class="fine" id="hint"></p><p class="sub">ฉากนี้ใช้ภาพพื้นหลังและ HUD จากเกม ซ่อนตัวละครกับไอเทมชั่วคราว แล้วเล่นเฟรม Aclaire ชุดเดิมตามเวลา ฝั่ง A จำลองการลอยตามจากสูตรใน main ส่วนฝั่ง B แสดงท่าใหม่ที่ยังไม่ได้นำเข้าเกม</p></section>
+<section class="lower"><div class="bar"><div><span class="kicker">LINE STUDY &nbsp; / &nbsp; 01</span><h2>เทียบเส้นในกรอบเท่ากัน</h2></div><div class="flex"><select id="sample" aria-label="ท่าเทียบเส้น"><option value="0">ยืนพัก</option><option value="1">เบรก</option><option value="2">ยิ้มตอบ</option><option value="3">ตามภาพที่กำลังเล่น</option></select><select id="back" aria-label="พื้นหลัง"><option value="#272b3b">พื้นเข้ม</option><option value="#f5d0a9">พื้นสว่าง</option><option value="#813626">พื้นส้มอิฐ</option></select></div></div>
+<div class="compare"><div><div class="label">A &nbsp; ภาพเดิม <small>1× &nbsp; / &nbsp; 3×</small></div><div class="sample"><canvas width="96" height="96" id="a1"></canvas><canvas width="288" height="288" id="a3"></canvas></div></div><div><div class="label"><b>B &nbsp; ภาพใหม่</b><small>1× &nbsp; / &nbsp; 3×</small></div><div class="sample"><canvas width="96" height="96" id="b1"></canvas><canvas width="288" height="288" id="b3"></canvas></div></div></div>
+<p>ดูรอยต่อปลายไฟ เส้นขอบตา และช่องว่างระหว่างเขี้ยวทั้งสองซี่ ภาพเล็กแสดงกรอบ 96 พิกเซลบนจอขนาด 1280 × 720 ที่ซูม 100% และ DPR 1 ภาพใหญ่ขยายแบบ nearest ทั้งคู่</p><p class="sub">เฟรมเดิมกว้าง 32 พิกเซล เฟรมใหม่กว้าง 96 พิกเซล คงขนาด 32 × 32 world px และจุดยึด (0.5, 0.5) กรอบด้านบนจะย่ออัตโนมัติเมื่อหน้าต่างแคบ</p></section>
+<details><summary>ดูเฟรมใหม่ทั้ง 44 ภาพ</summary><div class="wide"><canvas id="strip" width="768" height="576"></canvas></div><p class="sub">เรียงซ้ายไปขวา ยืนพัก 8 · วิ่งตาม 8 · เบรก 10 · กลับทิศ 5 · ตอบรับ 12 · กะพริบตา 1</p></details>
+<footer class="sub">เฉพาะการทดสอบภาพ Burnil • ใช้สีจาก master palette • ยังไม่มีการแก้ atlas เกม ระบบต่อสู้ หรือโมเดล Aclaire</footer>
+</main><script>
+@@RENDER@@
+const $=id=>document.getElementById(id),assets={index:@@INDEX@@},seq=@@SEQ@@
+function pic(src){let i=new Image();i.src='data:image/png;base64,'+src;return i.decode().then(()=>i)}
+Promise.all([pic('@@BG@@'),pic('@@ATLAS@@')]).then(([bg,atlas])=>{
+ Object.assign(assets,{bg,atlas})
+ const app={t:0,last:performance.now(),speed:1,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,full:false}
+ function cfg(){return {long:$('timing').value==='long',arc:$('route').value==='arc',left:$('left').checked,fx:$('fx').checked}}
+ function end(){return cfg().long?8640:4740}
+ function press(k,v){$(k).setAttribute('aria-pressed',v)}
+ function state(v){app.playing=v;app.last=performance.now();$('play').textContent=v?'หยุด':'เล่น'}
+ function seek(t){state(false);app.t=Math.min(end(),Math.max(0,t));paint()}
+ function sample(c,key,flip=false,idx=0,x=0,y=0){
+   const g=c.getContext('2d'),[i,w,h]=assets.index[key],s=idx||c.width;g.imageSmoothingEnabled=false
+   g.clearRect(x,y,s,s);g.save();g.translate(x+(flip?s:0),y);if(flip)g.scale(-1,1);g.drawImage(atlas,i%10*144,Math.floor(i/10)*128,w,h,0,0,s,s);g.restore()
+ }
+ sample($('logo'),'fire_reply8')
+ seq.forEach((k,i)=>sample($('strip'),'fire_'+k,false,96,i%8*96,Math.floor(i/8)*96))
+ function paint(){
+  let t=app.t,o=cfg(),stage=app.full?[0,0,1280,720]:undefined
+  const a=render($('old').getContext('2d'),assets,t,{...o,version:0}),b=render($('new').getContext('2d'),assets,t,o,stage)
+  $('phase').textContent=b.phase;$('clock').textContent=(t/1000).toFixed(2)+' / '+(end()/1000).toFixed(2)+' s'
+  $('time').value=Math.round(t)
+  for(let k of $('cues').children)k.classList.toggle('current',k.dataset.phase===(t>=b.look+1250?'คืน Idle':b.phase))
+  const m=Number($('sample').value),ak=['old_idle0','old_idle1','old_curious4',a.key][m],bk=['fire_idle0','fire_brake6','fire_reply8',b.key][m]
+  for(let s of [1,3]){sample($('a'+s),ak,m===3&&a.flip);sample($('b'+s),bk,m===3&&b.flip)}
+ }
+ function configure(){
+  const o=cfg(),look=o.long?6590:2690
+  $('time').max=end();$('cues').replaceChildren()
+  for(let [name,t] of [['ยืนพัก',350],['วิ่ง',1140],['เบรก',1540],['ตั้งหลัก',1950],['หันมอง',look-125],['ตอบรับ',look+585],['ถอยกลับ',look+1030],['คืน Idle',look+1430]]){
+    const btn=document.createElement('button');btn.textContent=name;btn.dataset.phase=name;btn.onclick=()=>seek(t);$('cues').append(btn)
+  }
+  $('hint').textContent=(o.long?'รอครบ 5 วินาทีหลังจบ Run Stop ตามเกมเดิม':'ฉากย่อรอ 1.1 วินาทีหลังจบ Run Stop เพื่อดูสองจังหวะติดกัน')+' • '+(o.arc?'Burnil บินโค้งเหนือผมไปหันหน้าตอบ Aclaire':'Burnil ตอบจากหลังไหล่โดยไม่ข้ามแนวศีรษะ')
+  paint()
+ }
+ function view(full){app.full=full;$('panel').classList.toggle('scene',full);$('new').width=full?1280:560;$('new').height=full?720:348;press('full',full);press('split',!full);paint()}
+ $('split').onclick=()=>view(false);$('full').onclick=()=>view(true)
+ $('play').onclick=()=>{if(app.t>=end())app.t=0;state(!app.playing)}
+ $('reset').onclick=()=>{app.t=0;state(true);paint()}
+ $('time').oninput=e=>seek(+e.target.value)
+ $('next').onclick=()=>seek(app.t+1000/60);$('prev').onclick=()=>seek(app.t-1000/60)
+ for(const k of ['normal','slow'])$(k).onclick=()=>{app.speed=k==='normal'?1:.5;press('normal',app.speed===1);press('slow',app.speed===.5)}
+ $('timing').onchange=()=>{app.t=0;configure()}
+ for(const k of ['fx','left','route','sample'])$(k).onchange=configure
+ $('back').onchange=()=>document.querySelectorAll('.sample canvas').forEach(e=>e.style.background=$('back').value)
+ document.addEventListener('keydown',e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return;let action={Space:'play',ArrowLeft:'prev',ArrowRight:'next'}[e.code];if(action){e.preventDefault();$(action).click()}})
+ function tick(now){if(app.playing){app.t+=Math.min(90,Math.max(0,now-app.last))*app.speed;if(app.t>=end()){if($('loop').checked)app.t=0;else {app.t=end();state(false)}}paint()}app.last=now;requestAnimationFrame(tick)}
+ state(app.playing);configure();requestAnimationFrame(tick)
+})
+</script></body></html>

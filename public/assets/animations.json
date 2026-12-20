@@ -9,8 +9,8 @@
   "player_run": {
     "atlas": "player",
     "prefix": "run_",
-    "frames": 16,
-    "frameRate": 32,
+    "frames": 26,
+    "frameRate": 40,
     "repeat": -1
   },
   "player_jump_up": {
@@ -674,7 +674,7 @@
   "spirits_burnil_idle": {
     "atlas": "spirits",
     "prefix": "burnil_idle_",
-    "frames": 6,
+    "frames": 8,
     "frameRate": 8,
     "repeat": -1
   },
@@ -716,8 +716,8 @@
   "spirits_wata_idle": {
     "atlas": "spirits",
     "prefix": "wata_idle_",
-    "frames": 6,
-    "frameRate": 8,
+    "frames": 12,
+    "frameRate": 10,
     "repeat": -1
   },
   "spirits_wata_cast": {
@@ -758,8 +758,8 @@
   "spirits_hd_valvaliz_idle": {
     "atlas": "spirits_hd",
     "prefix": "valvaliz_idle_",
-    "frames": 6,
-    "frameRate": 8,
+    "frames": 12,
+    "frameRate": 12,
     "repeat": -1
   },
   "spirits_hd_valvaliz_cast": {
@@ -800,8 +800,8 @@
   "spirits_hd_eathy_idle": {
     "atlas": "spirits_hd",
     "prefix": "eathy_idle_",
-    "frames": 6,
-    "frameRate": 8,
+    "frames": 12,
+    "frameRate": 11,
     "repeat": -1
   },
   "spirits_hd_eathy_cast": {
@@ -991,6 +991,146 @@
     "prefix": "spark_3_",
     "frames": 8,
     "frameRate": 40.98360655737705,
+    "repeat": 0
+  },
+  "spirits_burnil_fly": {
+    "atlas": "spirits",
+    "prefix": "burnil_fly_",
+    "frames": 8,
+    "frameRate": 13.333333333333334,
+    "repeat": -1
+  },
+  "spirits_burnil_brake": {
+    "atlas": "spirits",
+    "prefix": "burnil_brake_",
+    "frames": 10,
+    "frameRate": 41.666666666666664,
+    "repeat": 0
+  },
+  "spirits_burnil_turn": {
+    "atlas": "spirits",
+    "prefix": "burnil_turn_",
+    "frames": 5,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_burnil_reply": {
+    "atlas": "spirits",
+    "prefix": "burnil_reply_",
+    "frames": 12,
+    "frameRate": 14.285714285714286,
+    "repeat": 0
+  },
+  "spirits_burnil_blink": {
+    "atlas": "spirits",
+    "prefix": "burnil_blink_",
+    "frames": 1,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "spirits_wata_fly": {
+    "atlas": "spirits",
+    "prefix": "wata_fly_",
+    "frames": 8,
+    "frameRate": 17.204301075268816,
+    "repeat": -1
+  },
+  "spirits_wata_brake": {
+    "atlas": "spirits",
+    "prefix": "wata_brake_",
+    "frames": 12,
+    "frameRate": 21.428571428571427,
+    "repeat": 0
+  },
+  "spirits_wata_turn": {
+    "atlas": "spirits",
+    "prefix": "wata_turn_",
+    "frames": 7,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_wata_reply": {
+    "atlas": "spirits",
+    "prefix": "wata_reply_",
+    "frames": 16,
+    "frameRate": 19.047619047619047,
+    "repeat": 0
+  },
+  "spirits_wata_blink": {
+    "atlas": "spirits",
+    "prefix": "wata_blink_",
+    "frames": 1,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_fly": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_fly_",
+    "frames": 8,
+    "frameRate": 17.204301075268816,
+    "repeat": -1
+  },
+  "spirits_hd_valvaliz_brake": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_brake_",
+    "frames": 12,
+    "frameRate": 20.689655172413794,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_turn": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_turn_",
+    "frames": 7,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_reply": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_reply_",
+    "frames": 16,
+    "frameRate": 18.39080459770115,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_blink": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_blink_",
+    "frames": 1,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_fly": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_fly_",
+    "frames": 8,
+    "frameRate": 17.204301075268816,
+    "repeat": -1
+  },
+  "spirits_hd_eathy_brake": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_brake_",
+    "frames": 12,
+    "frameRate": 18.75,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_turn": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_turn_",
+    "frames": 7,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_reply": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_reply_",
+    "frames": 16,
+    "frameRate": 19.51219512195122,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_blink": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_blink_",
+    "frames": 1,
+    "frameRate": 10,
     "repeat": 0
   }
 }

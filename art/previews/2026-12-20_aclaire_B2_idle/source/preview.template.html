@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="th"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aclaire • B2 เทียบกับ Idle</title>
+<style>
+:root{color-scheme:dark;--fg:#f3f1e9;--accent:#ffb16c;--muted:#bbc6d7;--rule:#394455;--base:#222b39}
+*{box-sizing:border-box}body{margin:0;background:#131b28;color:var(--fg);font:16px/1.55 Tahoma,sans-serif}
+main{max-width:1238px;width:100%;margin:auto;padding:24px 28px}header,section,nav,footer,.label{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+h1{font:700 32px Georgia,serif;margin:3px 0 0}h1 span{color:var(--muted);font:18px Tahoma}small{font:700 11px Arial;letter-spacing:2.5px;color:var(--accent)}
+button{font:inherit;border:1px solid #48556a;background:var(--base);color:var(--fg);border-radius:7px;padding:7px 14px;cursor:pointer}
+button:hover,button[aria-pressed=true],#play{color:#281808;background:var(--accent);border-color:var(--accent)}
+button:focus-visible{outline:3px solid #fff}#play{min-width:84px}
+section{margin:20px 0 16px;gap:16px;border-top:1px solid var(--rule);padding-top:16px}
+#panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+article{background:var(--base);border-radius:10px;overflow:hidden;border:1px solid var(--rule)}
+article:last-child{border-color:#dc975b}article:last-child b{color:var(--accent)}
+.label{padding:12px 16px}b{font-size:19px}code,#count{font:14px Consolas,monospace;color:var(--muted)}
+canvas{image-rendering:pixelated;width:100%;display:block}
+.head{border-top:1px solid #252f40}
+input{cursor:pointer;accent-color:var(--accent);min-width:100px;flex:1}
+footer{color:var(--muted);font-size:14px;margin-top:12px}
+#count{min-width:105px;text-align:right}
+#notes{margin-top:14px;color:var(--muted);font-size:14px}
+#notes strong{color:var(--fg)}
+.still main{padding:16px 28px}.still section,.still nav,.still #notes{display:none}.still header{margin-bottom:14px}
+@media(max-width:830px){main{padding:12px}#panels{gap:5px}.label{padding:7px;gap:3px}b{font-size:15px}code{font-size:11px}button{font-size:14px;padding:5px 8px}section{margin:10px 0}h1 span{display:block;margin:6px 0}h1{font-size:26px}nav{gap:4px}#controls{width:100%}footer{font-size:12px}}
+@media(max-width:580px){code{display:none}#panels{grid-template-columns:1fr}article{display:grid;grid-template-columns:1fr 1fr;align-items:center}.label{grid-column:1/-1}.head{border-top:none}article canvas{align-self:stretch;object-fit:contain;background:#424d60}}
+</style>
+<main>
+<header><div><small>ELEMENTAL SPIRIT &nbsp; / &nbsp; ACLAIRE</small><h1>Run B2 <span> &nbsp; สีผม น้ำหนักเส้น และแสงเงา</span></h1></div><nav><button data-bg="0" aria-pressed="true">พื้นกลาง</button><button data-bg="1">พื้นสว่าง</button><button data-bg="2">ฉาก W1-1</button></nav></header>
+<section>
+<nav><button id="play">หยุด</button><button id="prev" aria-label="เฟรมก่อน">◀</button><button id="next" aria-label="เฟรมถัดไป">▶</button></nav>
+<input id="scrub" type="range" min="0" max="25" step="1" value="7" aria-label="เฟรมของ B2"><span id="count"></span>
+<nav id="controls"><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button><button id="flip" aria-pressed="false">กลับด้าน</button><button id="freeze" aria-pressed="true">ตรึง Idle</button></nav>
+</section>
+<div id="panels"></div>
+<footer><span>ตัวเต็ม 2× &nbsp; · &nbsp; ศีรษะ 4× &nbsp; · &nbsp; ใช้สเกลเดียวกันทุกภาพ</span><span>26 เฟรม &nbsp; / &nbsp; 40 fps &nbsp; / &nbsp; 0.65 วินาทีต่อรอบ</span></footer>
+<div id="notes"><strong>เทียบจังหวะเดียวกัน</strong> &nbsp; ลากแถบเพื่อดูทีละเฟรม หรือกด Space เพื่อหยุด แล้วใช้ ← → เพื่อเลื่อนเฟรม &nbsp; ปลด “ตรึง Idle” เพื่อดูท่ายืนจากเกม</div>
+</main>
+<script>
+const groups=@@groups@@,scenery='@@scene@@'
+const one=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q))
+const press=(b,v)=>b.setAttribute('aria-pressed',v)
+let playing=true,freeze=true,mirror=false,bg=0,speed=1,clock=175,idleTime=0,last=0
+const images=groups.map(d=>d.src).concat(scenery).map(src=>{const im=new Image();im.src=src;return im})
+const names=['Idle · ต้นแบบ','B2 · ปัจจุบัน','B2 · ทดลอง']
+const cards=groups.map((d,n)=>{
+ const el=document.createElement('article')
+ el.innerHTML='<div class="label"><b>'+names[n]+'</b><code></code></div><canvas width="384" height="288"></canvas><canvas class="head" width="384" height="320"></canvas>'
+ one('#panels').appendChild(el)
+ return {d,index:el.querySelector('code'),canv:Array.from(el.querySelectorAll('canvas'))}
+})
+function paint(){
+ const idx=Math.floor(clock/25+1e-6)%26
+ one('#scrub').value=idx;one('#count').textContent='B2   '+String(idx+1).padStart(2,'0')+' / 26'
+ cards.forEach(({d,index,canv},n)=>{
+ const frame=n?idx:freeze?0:Math.floor(idleTime/125)%d.seq.length
+ const pos=d.seq[frame],m=d.group[pos]
+ index.textContent=(n?'run_':'idle_cycle_')+String(frame).padStart(3,'0')
+ canv.forEach((c,k)=>{
+ const g=c.getContext('2d'),s=k?4:2
+ g.imageSmoothingEnabled=false
+ g.fillStyle=bg===1?'#f4ead8':'#424d60'
+ g.fillRect(0,0,c.width,c.height)
+ if(bg===2){g.drawImage(images[3],493,k?455:440,384/s,c.height/s,0,0,c.width,c.height)}
+ else if(!k){g.fillStyle=bg===1?'#87786a':'#818da2';g.fillRect(16,272,352,2)}
+ g.save()
+ if(mirror){g.translate(384,0);g.scale(-1,1)}
+ g.drawImage(images[n],pos*d.w,0,d.w,128,192-(k?m.x*4:d.w),k?14-m.top*4:16,d.w*s,128*s)
+ g.restore()
+ })
+ })
+}
+function play(state){playing=state;last=0;one('#play').textContent=state?'หยุด':'เล่น'}
+function seek(f){play(false);clock=((f+26)%26)*25;paint()}
+function tick(t){if(playing){if(last){const dt=Math.min(100,t-last)*speed;clock=(clock+dt)%650;if(!freeze)idleTime=(idleTime+dt)%32000}last=t;paint()}requestAnimationFrame(tick)}
+one('#play').onclick=()=>play(!playing)
+one('#prev').onclick=()=>seek(+one('#scrub').value-1)
+one('#next').onclick=()=>seek(+one('#scrub').value+1)
+one('#scrub').oninput=e=>seek(+e.target.value)
+one('#flip').onclick=e=>{mirror=!mirror;press(e.currentTarget,mirror);paint()}
+one('#freeze').onclick=e=>{freeze=!freeze;press(e.currentTarget,freeze);paint()}
+all('[data-bg]').forEach(b=>b.onclick=()=>{bg=+b.dataset.bg;all('[data-bg]').forEach(a=>press(a,a===b));paint()})
+all('[data-rate]').forEach(b=>b.onclick=()=>{speed=+b.dataset.rate;all('[data-rate]').forEach(a=>press(a,a===b))})
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();play(!playing)}if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(+one('#scrub').value+(e.code==='ArrowLeft'?-1:1))}})
+Promise.all(images.map(i=>i.decode())).then(()=>{paint();requestAnimationFrame(tick)})
+</script></html>

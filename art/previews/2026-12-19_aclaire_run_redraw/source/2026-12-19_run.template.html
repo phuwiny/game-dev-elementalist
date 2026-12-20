@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aclaire • เปรียบเทียบท่าวิ่ง</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121521;color:#fff3d9;font:16px/1.6 Tahoma,sans-serif}
+main{max-width:1060px;padding:20px;margin:auto}header,nav,.scrub{display:flex;align-items:center;flex-wrap:wrap;gap:12px;justify-content:space-between}small{color:#c4c8dd;font:15px Consolas,monospace}
+h1{font:bold 29px Georgia,serif;margin:6px 0}strong{color:#ffbc6f}section{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+article{background:#272b40;text-align:center;border-top:3px solid #9199b8;overflow:hidden}
+article:last-child{background:#323246;border-color:#ffbc6f}h2{font:600 18px Tahoma;margin:14px 0}
+canvas{width:100%;max-width:480px;height:auto;image-rendering:pixelated}
+button{font:inherit;cursor:pointer;padding:6px 14px;background:#292e46;color:#fff3d9;border:1px solid #585e78;border-radius:6px}
+button:hover{border-color:#fff}button[aria-pressed=true],#play{background:#ffbd72;color:#191a25;border-color:#ffbd72}
+nav div{display:flex;gap:5px;flex-wrap:wrap}input{flex:1;accent-color:#ffbd72;min-width:125px}
+.scrub{margin:19px 0}p{color:#cdd0e6}#step{min-width:7em}
+@media(max-width:600px){main{padding:12px}h2{font-size:15px}nav{justify-content:start}section{gap:4px}button{padding:6px 10px}}
+</style>
+<main><header><h1>Aclaire <strong>·</strong> Run</h1><small>16 FRAMES &nbsp; 32 FPS &nbsp; 128 × 128</small></header>
+<section><article><h2>เดิม · Agile Sprint</h2><canvas width="480" height="420"></canvas></article>
+<article><h2><strong>ท่าวิ่งใหม่</strong></h2><canvas width="480" height="420"></canvas></article></section>
+<nav><div><button id="play">หยุด</button><button id="prev">◀ เฟรม</button><button id="next">เฟรม ▶</button></div>
+<div><button id="normal">1×</button><button id="slow">0.5×</button></div>
+<div><button id="flip">กลับด้าน</button><button id="zoom">ขนาดในเกม</button></div></nav>
+<div class="scrub"><small id="index"></small><input aria-label="เลือกเฟรม" type="range" min="0" max="15" value="0"><strong id="step"></strong></div>
+<p>ท่าวิ่งใหม่ยกเข่าก่อนก้าว แกว่งแขนสวนขา และให้ปลายหางม้าสะบัดตามแรงลงเท้า ทั้งสองชุดเล่นพร้อมกัน รอบละ 0.5 วินาทีที่ความเร็วปกติ</p>
+<small>Space เล่น / หยุด &nbsp; ← → เลื่อนทีละเฟรม</small></main>
+<script>
+const $=q=>document.querySelector(q), list=[...document.querySelectorAll('canvas')].map(el=>el.getContext('2d'))
+const imgs=['@@BEFORE@@','@@AFTER@@'].map(src=>{const a=new Image();a.src=src;return a})
+let running=!matchMedia('(prefers-reduced-motion:reduce)').matches,phase=0,rate=1,dir=1,scale=3,last=0,shown=''
+function render(){
+ const f=Math.floor(phase)%16,token=[f,dir,scale,rate,running].join()
+ if(token===shown)return
+ shown=token
+ for(let [j,c] of list.entries()){
+  let w=128*scale
+  c.clearRect(0,0,480,420)
+  c.imageSmoothingEnabled=false
+  c.save();c.translate(240,202+w/2);c.scale(dir,1)
+  c.fillStyle='#756981';c.fillRect(-240,0,480,2)
+  c.fillStyle='#53516b'
+  for(let x=-560;x<270;x+=28)c.fillRect(x-Math.round(f*14.0625*scale)%28,5,7,3)
+  c.drawImage(imgs[j],f*128,0,128,128,-w/2,-w,w,w);c.restore()
+ }
+ $('#index').textContent='F '+String(f+1).padStart(2,'0')+' / 16'
+ $('#step').textContent=['แตะพื้น','รับน้ำหนัก','ย่อตัว','ถีบพื้น','ยกส้น','ส่งเข่า','ลอยตัว','เตรียมลง'][f%8]
+ $('input').value=f
+ $('#play').textContent=running?'หยุด':'เล่น'
+ $('#normal').setAttribute('aria-pressed',rate===1)
+ $('#slow').setAttribute('aria-pressed',rate===.5)
+ $('#flip').setAttribute('aria-pressed',dir===-1)
+ $('#zoom').textContent=scale===3?'ขนาดในเกม':'ขยาย 3×'
+}
+function loop(t){if(running&&last)phase=(phase+Math.min(100,t-last)*.032*rate)%16;last=t;render();requestAnimationFrame(loop)}
+function go(f){phase=(f+16)%16;running=false;render()}
+$('#play').onclick=()=>{running=!running;render()}
+$('#next').onclick=()=>go(Math.floor(phase)+1)
+$('#prev').onclick=()=>go(Math.floor(phase)-1)
+$('#flip').onclick=()=>{dir*=-1;render()}
+$('#zoom').onclick=()=>{scale=4-scale;render()}
+$('#slow').onclick=()=>{rate=.5;render()}
+$('#normal').onclick=()=>{rate=1;render()}
+$('input').oninput=e=>go(+e.target.value)
+window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();$('#play').click()}if(e.code==='ArrowRight'){e.preventDefault();$('#next').click()}if(e.code==='ArrowLeft'){e.preventDefault();$('#prev').click()}}
+Promise.all(imgs.map(a=>a.decode())).then(()=>requestAnimationFrame(loop))
+</script></html>
