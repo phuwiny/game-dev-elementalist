@@ -1,0 +1,73 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aclaire • ท่าวิ่ง B</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#492922;background:#f4ecdf;font:16px/1.5 Tahoma,sans-serif}
+main{max-width:1340px;width:95%;margin:4vh auto}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+small{color:#9f4c30;font:700 11px Arial;letter-spacing:2px}
+h1{font:700 40px Georgia;margin:0}h1 span{color:#a54627}
+#board{display:flex;gap:12px;justify-content:center;margin:22px 0 16px}
+.panel{border-radius:12px;border:1px solid #e0c8ad;overflow:hidden;width:100%;max-width:min(74vh,740px);padding:0;text-align:left;cursor:zoom-in;background:#fff7eb}
+.focus .panel{cursor:zoom-out}.caption{display:flex;align-items:center;gap:12px;padding:12px 16px}strong{font:700 29px Georgia;color:#a64224}em{font-style:normal;font-size:13px;color:#825939;margin-left:auto}
+canvas{display:block;width:100%}
+button{background:#fff8ed;color:#4c3024;border:1px solid #d7c2ac;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:#ae592c}button[aria-pressed=true],#play{background:#793b27;color:white;border-color:#793b27}
+#play{min-width:80px}
+p{color:#815d4c;font-size:13px}#readout{color:#7c4329;font:14px Consolas,monospace}
+@media(max-width:850px){.caption{gap:6px;padding:8px;font-size:14px}.caption em{display:none}#board{gap:5px}button{padding:7px 9px;font-size:14px}strong{font-size:20px}main{margin:12px auto}}
+@media(max-width:640px){.caption{display:grid;gap:0;font-size:12px}h1{font-size:29px}#board{margin:10px 0}nav{gap:4px}footer{gap:10px}#readout{display:none}}
+</style>
+<main><header><div><small>ELEMENTAL SPIRIT &nbsp; / &nbsp; RUN STUDY</small><h1>Aclaire <span>· B</span></h1></div>
+<nav><button id="all" aria-pressed="true">เทียบทั้ง 3 ท่า</button><button id="pair">B1 กับ B2</button><button id="zoom">ขยายช่วงหัว</button></nav></header>
+<div id="board">
+<button class="panel"><div class="caption"><strong>B</strong>ต้นฉบับ<em>0.60 วินาที</em></div><canvas></canvas></button>
+<button class="panel"><div class="caption"><strong>B1</strong>ขยับนุ่มนวล<em>0.65 วินาที</em></div><canvas></canvas></button>
+<button class="panel"><div class="caption"><strong>B2</strong>ย่อแล้วเด้ง<em>0.65 วินาที</em></div><canvas></canvas></button>
+</div>
+<footer><nav><button id="play">หยุด</button><button id="prev" aria-label="เฟรมก่อนหน้า">◀</button><button id="next" aria-label="เฟรมต่อไป">▶</button><button id="reset">เริ่มใหม่</button></nav>
+<nav><button data-speed=".25">¼×</button><button data-speed=".5">½×</button><button data-speed="1" aria-pressed="true">1×</button></nav>
+<nav><button id="sync">ลงเท้าพร้อมกัน</button><button id="flip">กลับด้าน</button></nav></footer>
+<p>แตะภาพเพื่อดูท่าเดียว · Space เล่นหรือหยุด · ← → เลื่อนทีละเฟรม</p><p id="note"></p>
+</main>
+<script>
+@@rig@@
+const one=s=>document.querySelector(s),many=s=>[...document.querySelectorAll(s)],image=new Image()
+const panels=many('.panel'),canv=many('canvas'),boards=canv.map(c=>c.getContext('2d'))
+const press=(el,state)=>el.setAttribute('aria-pressed',state)
+let time=0,last=0,play=true,rate=1,sync=false,flip=false,zoom=false,mode=-1,previous=-1
+function paint(){
+ if(!image.naturalWidth)return
+ for(let i=0;i<3;i++){
+  if(panels[i].hidden)continue
+  const p=starts[1]+time/(sync?650:cycleMs[i])
+  stage(boards[i],image,1,p,canv[i].width,canv[i].height,i,flip,zoom)
+ }
+}
+function view(m){
+ mode=m
+ if(m<0)previous=m
+ one('#board').classList.toggle('focus',mode>=0)
+ press(one('#all'),mode===-1);press(one('#pair'),mode===-2)
+ panels.forEach((el,i)=>{el.hidden=mode>=0?mode!==i:mode===-2&&i===0;canv[i].width=canv[i].height=mode<0?850:1280})
+ paint()
+}
+function toggle(on){play=on;one('#play').textContent=on?'หยุด':'เล่น'}
+function tick(t){if(play){if(last)time+=min(t-last,80)*rate;paint()}last=t;requestAnimationFrame(tick)}
+function step(d){toggle(false);time+=d*(mode===0&&!sync?600:650)/32;paint()}
+one('#play').onclick=()=>toggle(!play)
+one('#reset').onclick=()=>{time=0;paint()}
+one('#prev').onclick=()=>step(-1);one('#next').onclick=()=>step(1)
+one('#all').onclick=()=>view(-1);one('#pair').onclick=()=>view(-2)
+one('#sync').onclick=e=>{sync=!sync;press(e.currentTarget,sync);time=0;one('#note').textContent=sync?'โหมดเทียบจังหวะใช้เวลา 0.65 วินาทีต่อรอบเท่ากันทุกท่า':'';paint()}
+one('#flip').onclick=e=>{flip=!flip;press(e.currentTarget,flip);paint()}
+one('#zoom').onclick=e=>{zoom=!zoom;press(e.currentTarget,zoom);e.currentTarget.textContent=zoom?'ดูเต็มตัว':'ขยายช่วงหัว';paint()}
+panels.forEach((b,i)=>b.onclick=()=>view(mode===i?previous:i))
+many('[data-speed]').forEach(b=>b.onclick=()=>{rate=Number(b.dataset.speed);many('[data-speed]').forEach(a=>press(a,a===b))})
+window.addEventListener('keydown',e=>{
+ if(e.code==='Space'){e.preventDefault();toggle(!play)}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();step(e.code==='ArrowLeft'?-1:1)}
+ if(e.code==='Escape')view(-1)
+})
+image.onload=()=>{view(-1);requestAnimationFrame(tick)}
+image.src='data:image/png;base64,@@heads@@'
+</script></html>

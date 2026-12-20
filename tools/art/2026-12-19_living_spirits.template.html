@@ -1,0 +1,143 @@
+<!doctype html><html lang="th"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Living Spirits • Expression Review 04 / v1.3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11131b;color:#f8f2e8;font:16px/1.65 "Leelawadee UI",Tahoma,sans-serif;--hot:#ffbd73;--sub:#b7b9cb;--border:#373945}main{width:min(1144px,96vw);margin:0 auto;padding-bottom:52px}header,section{padding:23px 0}.flex,header,.bar,.label{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header,.bar,.label{justify-content:space-between}header{border-bottom:1px solid var(--border)}.title{display:flex;align-items:center;gap:12px}h1,h2,p{margin:0}h1{font:700 42px/1.2 Georgia;color:var(--hot)}h1 em{font-weight:400;color:#f2e8dd}h2{font-size:22px;margin-bottom:6px}p{color:#d7d4d2}b{color:var(--hot)}.sub,small{color:var(--sub);font-size:14px}.mono,.kicker{font:14px/1.6 Consolas,monospace;color:#d8dbea}.kicker{font-weight:bold;color:#ffc38e;letter-spacing:1.7px;font-size:13px}.bar{margin-bottom:14px}
+button,select{background:#242738;color:#eeedf5;cursor:pointer;border:1px solid #414354;border-radius:7px;padding:6px 12px;font:inherit;font-size:15px;min-height:37px}button:hover,select:hover,button:focus-visible{border-color:var(--hot)}button[aria-pressed=true],.play{border-color:var(--hot);background:var(--hot);color:#25150e;font-weight:700}input{accent-color:#ffb76e;cursor:pointer}input[type=checkbox]{width:17px;height:17px;vertical-align:-3px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.label{margin-bottom:7px}.label strong{font-size:18px}canvas{image-rendering:pixelated;display:block;max-width:100%;height:auto}.screen{background:#201c27;outline:1px solid #48414b;border-radius:4px}.transport{padding:16px 0 8px}.range{width:100%;height:15px;margin:10px 0 6px}.cue{display:flex;gap:6px;flex-wrap:wrap}.cue button{background:transparent;font-size:14px;padding:3px 12px;border-color:transparent;color:#baBDD0}.cue button.current{background:#3e2b27;color:#ffd29d;border-color:#805442}.settings{border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}.play{min-width:90px}#clock{font-variant-numeric:tabular-nums}.fine{margin-top:10px}.lower{border-top:1px solid var(--border)}.compare{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;background:#1a1e2b;padding:14px;margin:16px auto;border-radius:6px}.sample{display:flex;align-items:center;gap:18px;justify-content:center;flex-wrap:wrap}.sample canvas{background:#272b3b}details{border-top:1px solid var(--border);padding:18px 0}summary{cursor:pointer;font-weight:bold;color:var(--hot);font-size:18px;margin-bottom:10px}.wide{overflow:auto}.wide canvas{max-width:none}footer{border-top:1px solid var(--border);padding:14px 0}.dot{display:inline-block;width:8px;height:8px;background:var(--hot);border-radius:50%;margin-right:6px}#phase{color:#ffd498;font-weight:700}a{color:var(--hot)}#panel.scene{grid-template-columns:auto;overflow-x:auto}#panel.scene canvas{max-width:none}#panel.scene #before{display:none}#panel.scene #after{width:1280px}body:has(#panel.scene) main{width:min(1280px,96vw)}@media(max-width:800px){.pair{grid-template-columns:1fr;gap:16px}.pair article{margin:auto;max-width:100%;min-width:0}.flex{gap:6px}h1{font-size:31px}header,section{padding:15px 0}.title canvas{width:66px}.compare{gap:22px}button,select{padding:5px 8px}main{width:94vw}.label strong{font-size:16px}}
+
+main{width:min(1020px,96vw)}header{padding:16px 0 14px}.title{gap:16px}h1{font-size:37px}.bar{margin-bottom:9px}.modes,.pick{display:flex;gap:5px;flex-wrap:wrap}button,select{padding:5px 11px;min-height:34px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,500px));gap:12px 20px}.grid article{min-width:0}.grid article .label{margin:0;padding:2px 1px 6px}.grid strong{font:700 20px Georgia}.grid canvas{outline:1px solid #4b4752;border-radius:3px}section{padding:14px 0}#rail{position:sticky;bottom:0;background:#11131b;z-index:3;padding:11px 0;border-top:1px solid var(--border);margin-top:12px}.range{margin:6px 0 3px}.cue button{min-height:28px}#mosaic.stage{display:block;overflow:auto}#mosaic.stage canvas{max-width:none}body:has(.stage) main{width:min(1280px,96vw)}.settings{padding:8px 12px}#testBar{background:#252335;border-radius:6px;padding:10px;margin:8px 0}#blind{color:#acede1;border-color:#447770;background:#1b3034}#blind[aria-pressed=true]{color:#142829;background:#9bead9}#thin{display:flex;align-items:center;gap:12px}#thin canvas{width:53px;height:53px}.note{margin:12px 0 15px}#samples{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin-top:12px}#samples article{border-radius:6px;padding:12px;background:#222534}#samples canvas{margin:auto}article p{font-size:15px}#samples strong{font:700 21px Georgia}#strip{background:#242633;margin:10px auto}#stageInfo{color:#edc993}#testBar span{font-size:15px}#mosaic .answer{font-family:inherit;font-size:16px}#mosaic select{font-size:14px;min-height:29px;padding:2px 6px}#guessResult{color:#a0eadc}#clip{margin:0}#hint{margin-top:12px}.chip{font-family:Consolas,monospace;color:#c2b8ac;letter-spacing:1px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.grid article{width:fit-content;margin:auto}.grid .label{gap:4px}.grid canvas{max-width:100%}#rail{position:static}.title{gap:6px}#thin{gap:0}#thin canvas{width:42px;height:42px}h1{font-size:30px}.bar{gap:7px}.flex{gap:5px}button,select{font-size:14px;padding:5px 9px}#samples article{max-width:100%}#clock{font-size:13px}.stage article{width:1280px}}
+</style></head><body><main>
+<header><div><span class="kicker">ELEMENTAL SPIRIT &nbsp; / &nbsp; v1.3 &nbsp; • &nbsp; 19 DEC 2026</span><h1>Living <em>Spirits</em></h1></div>
+<div id="thin"></div><div class="sub" style="text-align:right">ยืน → วิ่ง → เบรก → สบตา → ยืนพัก<br><span class="chip">W1-1 &nbsp; / &nbsp; 96 × 96 &nbsp; / &nbsp; REVIEW 04</span></div></header>
+<section id="clip">
+<div class="bar"><div class="modes"><button id="all">เทียบ 4 ตน</button><button id="pair">เดิม / ใหม่</button><button id="stage">ฉากเต็ม 1280 × 720</button><button id="blind">สุ่มทายท่าทาง</button></div>
+<div class="flex"><select id="timing" aria-label="เวลารอ"><option value="short">ฉากย่อ · รอ 1.1 วิ</option><option value="long">เวลา Idle จริง · รอ 5 วิ</option></select><select id="which" aria-label="เลือกภูต" hidden><option value="fire">Burnil</option><option value="water" selected>Wata</option><option value="wind">Valvaliz</option><option value="earth">Eathy</option></select><select id="version" hidden aria-label="เลือกภาพ"><option value="1">ภาพใหม่</option><option value="0">ภาพเดิม</option></select></div></div>
+<div id="testBar" class="bar" hidden><span>ซ่อนชื่อและ FX แล้ว เลือกคำตอบเหนือแต่ละภาพ</span><div class="flex"><button id="mix">สุ่มใหม่</button><button id="reveal">เฉลย</button><strong id="guessResult" aria-live="polite"></strong></div></div>
+<div id="mosaic" class="grid"></div>
+<div id="rail">
+<div class="bar" style="margin:0"><div class="flex"><button id="play" class="play">หยุด</button><button id="prev" aria-label="ย้อนหนึ่งเฟรม">◀ −1</button><button id="next" aria-label="เดินหนึ่งเฟรม">+1 ▶</button><button id="reset">เริ่มใหม่</button><button id="normal" aria-pressed="true">1×</button><button id="slow" aria-pressed="false">0.5×</button></div><div class="flex"><span id="phase"></span><span id="clock" class="mono"></span></div></div>
+<input id="time" class="range" aria-label="ตำแหน่งเวลา" type="range" min="0" max="4740" step="1" value="0">
+<div class="cue" id="cues"></div></div>
+<div class="settings"><div class="flex"><label><input id="fx" type="checkbox" checked> FX</label><label><input id="left" type="checkbox"> วิ่งทางซ้าย</label><label><input type="checkbox" id="loop" checked> เล่นวน</label></div><span class="sub">Space เล่นหรือหยุด &nbsp; • &nbsp; ← → ทีละ 1/60 วิ</span></div>
+<p id="hint" class="sub"></p>
+<p class="sub">ฉากจำลองจาก W1-1 ใช้เฟรม Aclaire เดิมและ HUD จาก main e0d6241 ซ่อนไอเทมเพื่อดูท่าทางชัดขึ้น ภาพเดิมจำลองสูตรติดตามเดิม ภาพใหม่ยังอยู่ระหว่างรีวิว ในเกมจริงผู้เล่นจะเห็นภูตที่เลือกเพียงตนเดียว</p>
+</section>
+<section class="lower" id="study"><div class="bar"><div><span class="kicker">LINE STUDY &nbsp; / &nbsp; 01–04</span><h2>เส้นเดิมและเส้นใหม่ที่ขนาดเล่นจริง</h2></div>
+<div class="flex"><select id="sample" aria-label="เทียบเส้น"><option value="0">ยืนพัก</option><option value="1">เบรก</option><option value="2">ตอบรับ</option><option value="3">ตามเวลาในฉาก</option></select><select id="back" aria-label="สีพื้น"><option value="#222534">พื้นเข้ม</option><option value="#f5d0a9">พื้นสว่าง</option><option value="#802f21">พื้นอิฐ</option></select></div></div>
+<p class="sub">Valvaliz ใช้ใบหน้าเดิมจากเฟรม Idle 000, 001 และ 002 เพิ่มปลายคิ้วตกเล็กน้อย ส่วน Eathy ใช้ปาก △ ในท่าปกติและยกมุมปากตอนตอบรับ</p><p class="sub">ซ้ายเดิม ขวาใหม่ ด้านล่างขยายภาพใหม่ 2 เท่า • คงกรอบ 32 × 32 world px และจุดยึดกึ่งกลาง ดูที่ซูม 100% บนจอ DPR 1 ภาพเปรียบเทียบด้านบนจะย่อเมื่อหน้าต่างแคบ</p>
+<div id="samples"></div></section>
+<details id="sheet"><summary>ดูเฟรมแยก</summary><select id="list" aria-label="เลือกชุดเฟรม"><option value="water">Wata</option><option value="wind">Valvaliz</option><option value="earth">Eathy</option><option value="fire">Burnil</option></select>
+<div class="wide"><canvas id="strip" width="768" height="672"></canvas></div><p id="counts" class="sub"></p></details>
+<footer class="sub">ELEMENTAL SPIRIT &nbsp; • &nbsp; Living Spirits &nbsp; / &nbsp; ฉากจำลองสำหรับพิจารณางานภาพเท่านั้น</footer></main><script>
+@@RENDER@@
+const $=id=>document.getElementById(id),assets={index:@@INDEX@@,bg:{}},seq=@@KEYS@@,plates=@@BG@@
+const family=['fire','water','wind','earth'],labels=['Burnil','Wata','Valvaliz','Eathy'],colors=['#ffb579','#8fdfff','#b0e88c','#ecbe98']
+const actions=['เบรกเกินแล้วเชิดหน้ายิ้มโชว์เขี้ยว','ตัวเด้งก่อนหยดน้ำ แล้วยิ้มอ้อน','ก้มหน้า เก็บมือชิดอก แล้วยิ้มโบกมือ','ปาก △ ตอนพัก คลายคิ้วแล้วยกมุมปาก']
+async function pic(data){const i=new Image();i.src='data:image/png;base64,'+data;await i.decode();return i}
+async function ready(){
+ assets.atlas=await pic('@@ATLAS@@')
+ await Promise.all(family.map(async id=>assets.bg[id]=await pic(plates[id])))
+ const app={t:0,last:performance.now(),speed:1,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches,mode:'all',cells:[],order:[...family],solved:false}
+ const end=()=>$('timing').value==='long'?8640:4740
+ const cfg=()=>({left:$('left').checked,fx:$('fx').checked&&app.mode!=='blind',long:end()===8640})
+ function crop(g,k,x,y,s,flip=false){const [i,w,h]=assets.index[k];g.imageSmoothingEnabled=false;g.save();g.translate(x+(flip?s:0),y);if(flip)g.scale(-1,1);g.drawImage(assets.atlas,i%10*144,Math.floor(i/10)*128,w,h,0,0,s,s);g.restore()}
+ function can(w,h,parent){let e=document.createElement('canvas');e.width=w;e.height=h;parent.append(e);return e.getContext('2d')}
+ function el(name,txt,parent){let e=document.createElement(name);e.textContent=txt;parent.append(e);return e}
+ let studies=[]
+ family.forEach((id,j)=>{
+  crop(can(96,96,$('thin')),id+'_idle0',0,0,96)
+  const wrap=el('article','',$('samples'))
+  const h=el('div','',wrap);h.className='label'
+  el('strong',labels[j],h).style.color=colors[j];el('small',(j<2?'32':'64')+' → 96 px',h)
+  studies.push(can(192,288,wrap));el('p',actions[j],wrap)
+ })
+ function frames(){
+   const id=$('list').value,fire=id==='fire',g=$('strip').getContext('2d')
+   $('strip').height=fire?576:672
+   seq[id].forEach((k,i)=>crop(g,id+'_'+k,i%8*96,Math.floor(i/8)*96,96))
+   $('counts').textContent=fire?'44 เฟรม · ยืน 8 / วิ่งตาม 8 / เบรก 10 / กลับทิศ 5 / ตอบ 12 / กะพริบตา 1':'56 เฟรม · ยืน 12 / วิ่งตาม 8 / เบรก 12 / กลับทิศ 7 / ตอบ 16 / กะพริบตา 1'
+ }
+ function press(k,v){$(k).setAttribute('aria-pressed',String(v))}
+ function state(v){app.playing=v;app.last=performance.now();$('play').textContent=v?'หยุด':'เล่น'}
+ function seek(t){state(false);app.t=Math.min(end(),Math.max(0,t));paint()}
+ function paint(){
+  const t=app.t,o=cfg(),stage=app.mode==='stage',q=t-(o.long?6590:2690)
+  for(const a of app.cells){
+    render(a.g,assets,t,{...o,id:a.id,version:a.v},stage?[0,0,1280,720]:[350,300,500,306])
+  }
+  const active=t<885?0:t<1350?1:t<1990?2:q< -520?3:q<80?4:q<920?5:q<1250?6:7
+  $('phase').textContent=$('cues').children[active].textContent
+  $('clock').textContent=(t/1000).toFixed(2)+' / '+(end()/1000).toFixed(2)+' s'
+  $('time').value=Math.round(t)
+  Array.from($('cues').children).forEach((b,i)=>b.classList.toggle('current',i===active))
+  if(app.mode==='blind')return
+  const mode=+$('sample').value
+  for(let j=0;j<4;j++){
+   let id=family[j],g=studies[j]
+   let mt=[0,1540,o.long?7175:3275,t][mode]
+   const fake={save(){},restore(){},drawImage(){},translate(){},scale(){},fillRect(){},beginPath(){},rect(){},clip(){}}
+   const a=render(fake,assets,mt,{...o,id,version:0}),b=render(fake,assets,mt,{...o,id,version:1})
+   g.fillStyle=$('back').value;g.fillRect(0,0,192,288)
+   crop(g,a.key,0,0,96,a.flip);crop(g,b.key,96,0,96,b.flip);crop(g,b.key,0,96,192,b.flip)
+  }
+ }
+ function show(mode){
+  app.mode=mode;app.cells=[];app.solved=false
+  const blind=mode==='blind',stage=mode==='stage',pair=mode==='pair'
+  for(let k of ['all','pair','stage','blind'])press(k,mode===k)
+  for(let k of ['study','sheet','thin'])$(k).hidden=blind
+  $('fx').disabled=blind;$('testBar').hidden=!blind;$('version').hidden=!stage;$('which').hidden=!(pair||stage)
+  $('guessResult').textContent='';$('reveal').disabled=false
+  $('mosaic').classList.toggle('stage',stage);$('mosaic').replaceChildren()
+  const variants=pair?[0,1]:stage?[+$('version').value]:[1,1,1,1]
+  variants.forEach((v,j)=>{
+    const id=pair||stage?$('which').value:blind?app.order[j]:family[j],n=family.indexOf(id)
+    const wrap=el('article','',$('mosaic')),line=el('div','',wrap);line.className='label'
+    const h=el('strong',blind?String.fromCharCode(65+j):labels[n]+(pair||stage?(v?'  /  NEW':'  /  MAIN'):''),line)
+    h.style.color=blind?'#e6e2db':colors[n]
+    let answer
+    if(blind){
+      answer=el('select','',line);answer.setAttribute('aria-label','ทายภาพ '+h.textContent)
+      answer.add(new Option('เลือกชื่อ',''));labels.forEach((name,k)=>answer.add(new Option(name,family[k])))
+    }else el('small',pair||stage?(v?'96 × 96':n<2?'32 × 32':'64 × 64'):actions[n],line)
+    app.cells.push({id,v,g:can(stage?1280:500,stage?720:306,wrap),h,answer})
+  });paint()
+ }
+ function quiz(){
+  $('fx').checked=false;const prev=app.order.join()
+  do{for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[app.order[i],app.order[j]]=[app.order[j],app.order[i]]}}while(app.order.join()===prev)
+  app.t=0;show('blind');state(true)
+ }
+ function reveal(){
+  let n=0
+  app.cells.forEach(({id,h,answer})=>{
+    const j=family.indexOf(id);n+=answer.value===id?1:0
+    h.textContent+='  ·  '+labels[j];h.style.color=colors[j];answer.disabled=true
+  })
+  $('guessResult').textContent='ถูก '+n+' / 4';$('reveal').disabled=true;app.solved=true
+ }
+ function configure(){
+  const look=cfg().long?6590:2690
+  $('time').max=end();$('cues').replaceChildren()
+  for(let [name,t] of [['ยืนพัก',350],['วิ่ง',1140],['เบรก',1540],['ตั้งหลัก',2020],['หันมอง',look-125],['ตอบรับ',look+585],['ถอยกลับ',look+1030],['คืน Idle',look+1430]]){
+    const btn=el('button',name,$('cues'));btn.onclick=()=>seek(t)
+  }
+  $('hint').textContent=cfg().long?'ครบ 5 วินาทีหลังเบรกจึงเริ่ม Look ตามเวลา Idle ในเกม':'ฉากย่อเริ่ม Look หลังจบเบรก 1.1 วินาที เพื่อดูการหยุดและตอบรับติดกัน'
+ }
+ for(const k of ['all','pair','stage'])$(k).onclick=()=>show(k)
+ $('blind').onclick=quiz;$('mix').onclick=quiz;$('reveal').onclick=reveal
+ for(const k of ['which','version'])$(k).onchange=()=>show(app.mode)
+ $('play').onclick=()=>{if(app.t>=end())app.t=0;state(!app.playing)}
+ $('reset').onclick=()=>{app.t=0;state(true);paint()}
+ $('time').oninput=e=>seek(+e.target.value)
+ $('next').onclick=()=>seek(app.t+1000/60);$('prev').onclick=()=>seek(app.t-1000/60)
+ for(const k of ['normal','slow'])$(k).onclick=()=>{app.speed=k==='normal'?1:.5;press('normal',app.speed===1);press('slow',app.speed===.5)}
+ $('timing').onchange=()=>{app.t=0;configure();paint()}
+ for(const k of ['fx','left','sample','back'])$(k).onchange=paint
+ $('list').onchange=frames
+ document.addEventListener('keydown',e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return;let action={Space:'play',ArrowLeft:'prev',ArrowRight:'next'}[e.code];if(action){e.preventDefault();$(action).click()}})
+ function tick(now){if(app.playing){app.t+=Math.min(90,Math.max(0,now-app.last))*app.speed;if(app.t>=end()){if($('loop').checked)app.t=0;else {app.t=end();state(false)}}paint()}app.last=now;requestAnimationFrame(tick)}
+ state(app.playing);configure();frames();show('all');requestAnimationFrame(tick)
+}
+ready()
+</script></body></html>

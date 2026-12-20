@@ -8,6 +8,7 @@
  * Phase 1 ประกาศเฉพาะ atlas ที่เกมใช้แล้ว เพิ่มรายการเมื่อระบบใหม่ต้องใช้
  */
 
+import { SPIRIT_TIMING } from '../core/spiritMotion';
 import { UI_ART_DENSITY, WORLD_ART_DENSITY } from '../core/Density';
 
 export interface AnimDef {
@@ -168,10 +169,7 @@ function densify(atlas: AtlasDef, density: number): AtlasDef {
 export const SPIRIT_KEYS = ['burnil', 'wata', 'valvaliz', 'eathy'] as const;
 export type SpiritKey = (typeof SPIRIT_KEYS)[number];
 
-/**
- * ภูตที่วาดที่ density 2 (frame 64×64 แสดงเท่า 32×32) อยู่ใน atlas `spirits_hd`
- * ตนอื่นยังอยู่ใน atlas `spirits` (32×32) ART_HANDOFF.md หัวข้อ 5.2
- */
+/** Both atlases use 96×96 frames. Keep existing keys for pickups and reactions. */
 export const HD_SPIRIT_KEYS: readonly SpiritKey[] = ['valvaliz', 'eathy'];
 
 /** atlas ที่มี frame ของภูตตนนี้ (ใช้คู่กับ textureScale เพื่อให้ขนาดในเกมเท่ากันทุกตน) */
@@ -185,13 +183,24 @@ export const ELEMENT_KEYS = ['fire', 'water', 'wind', 'earth'] as const;
 /** animation และ icon ของภูตตามสเปกเดียวกันทุกตน (ART_HANDOFF.md หัวข้อ 5.2) */
 function spiritFrames(keys: readonly SpiritKey[]): Pick<AtlasDef, 'anims' | 'stills'> {
   return {
-    anims: keys.flatMap((k) => [
-      { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
-      { name: k + '_cast', frames: 8, frameRate: 24, repeat: 0 },
-      ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
-        name: `${k}_${action}`, frames: 6, frameRate: 12, repeat: 0,
-      })),
-    ]),
+    anims: keys.flatMap((k) => {
+      const fire = k === 'burnil';
+      const timing = SPIRIT_TIMING[ELEMENT_KEYS[SPIRIT_KEYS.indexOf(k)]];
+      const reply = fire ? 12 : 16;
+      return [
+        { name: k + '_idle', frames: fire ? 8 : 12, frameRate: { burnil: 8, wata: 10, valvaliz: 12, eathy: 11 }[k], repeat: -1 },
+        { name: k + '_fly', frames: 8, frameRate: fire ? 1000 / 75 : 8000 / 465, repeat: -1 },
+        { name: k + '_brake', frames: fire ? 10 : 12, frameRate: fire ? 1000 / 24 : 12000 / timing.brake,
+          frameDurations: fire ? [24, 26, 30, 30, 35, 35, 50, 52, 55, 83] : undefined, repeat: 0 },
+        { name: k + '_turn', frames: fire ? 5 : 7, frameRate: 20, repeat: 0 },
+        { name: k + '_reply', frames: reply, frameRate: 1000 * reply / (timing.end - timing.reply), repeat: 0 },
+        { name: k + '_blink', frames: 1, frameRate: 10, repeat: 0 },
+        { name: k + '_cast', frames: 8, frameRate: 24, repeat: 0 },
+        ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
+          name: k + '_' + action, frames: 6, frameRate: 12, repeat: 0,
+        })),
+      ];
+    }),
     stills: keys.map((k) => ({ name: `${k}_icon` })),
   };
 }
@@ -275,13 +284,12 @@ export const ATLASES: AtlasDef[] = [
     WORLD_ART_DENSITY,
   ),
   {
-    // Valvaliz, Eathy: 32×32 world px วาดที่ density 2 (ไฟล์ปัจจุบัน) ไฟล์ใหม่ 96×96 density 3 วางแทนได้เลย
     key: 'spirits_hd',
     png: 'assets/sprites/spirits/hd/spirits.png',
     json: 'assets/sprites/spirits/hd/spirits.json',
-    frameWidth: 64,
-    frameHeight: 64,
-    density: 2,
+    frameWidth: 96,
+    frameHeight: 96,
+    density: WORLD_ART_DENSITY,
     ...spiritFrames(HD_SPIRIT_KEYS),
   },
   densify(

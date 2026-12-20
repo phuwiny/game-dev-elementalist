@@ -1,0 +1,73 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aclaire • ท่าวิ่ง A–D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#452928;background:#f1e8da;font:15px/1.5 Tahoma,sans-serif}
+main{display:grid;max-width:1200px;grid-template-columns:minmax(280px,328px) minmax(0,1fr);min-height:100svh;align-items:center;gap:30px;padding:18px;margin:auto}
+#board{width:min(100%,calc(100svh - 36px));aspect-ratio:1;display:grid;grid-template-columns:repeat(2,1fr);border-radius:10px;overflow:hidden;box-shadow:0 6px 28px #7844211a;justify-self:center}
+#board.single{grid-template-columns:1fr}canvas{display:block;width:100%;min-width:0;cursor:zoom-in}canvas[hidden]{display:none}.single canvas{cursor:zoom-out}
+aside{padding:14px}small{letter-spacing:2px;font:700 11px Tahoma;letter-spacing:2px;color:#99522b}
+h1{font:700 46px/1 Georgia;margin:6px 0}p{margin:8px 0 20px;color:#795344}
+button{background:#fff8ed;color:#4c3024;border:1px solid #d7c2ac;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:#ae592c}button[aria-pressed=true]{background:#743c2b;color:white;border-color:#743c2b}
+nav{display:grid;gap:6px}nav button{text-align:left}b{display:inline-block;width:28px;font:bold 20px Georgia}
+section{border-top:1px solid #d5bfa9;padding-top:14px;margin-top:18px}
+.row{display:flex;gap:6px;margin-bottom:8px}.row button{flex:1;white-space:nowrap;padding-inline:7px}
+#play{flex:2;background:#c04e25;color:white;border:1px solid #ad4420}footer{font-size:12px;color:#704e40}
+@media(max-width:800px){main{display:flex;flex-direction:column-reverse;gap:8px;justify-content:flex-end;padding:10px}aside{padding:3px;width:100%}h1,small,p{display:none}nav{grid-template-columns:repeat(2,1fr)}nav button:first-child{grid-column:1/-1;text-align:center}nav button{padding:5px 8px;font-size:14px}section{margin-top:8px;padding-top:8px}#board{width:min(100%,68svh)}b{width:22px}footer{display:none}}
+</style>
+<main><aside><small>ELEMENTAL SPIRIT &nbsp; / &nbsp; RUN STUDIES</small><h1>Aclaire</h1>
+<p>เลือกท่าเพื่อดูเต็มภาพ</p>
+<nav><button data-id="-1" aria-pressed="true">เทียบทั้ง 4 ท่า</button>
+<button data-id="0"><b>A</b> วิ่งเหยาะ ๆ</button>
+<button data-id="1"><b>B</b> วิ่งส่งตัวไปข้างหน้า</button>
+<button data-id="2"><b>C</b> วิ่งก้าวยาว</button>
+<button data-id="3"><b>D</b> วิ่งเร่งฝีเท้า</button></nav>
+<section><div class="row"><button id="play">หยุด</button><button id="prev" aria-label="ก่อนหน้า">◀</button><button id="next" aria-label="ถัดไป">▶</button><button id="flip" aria-pressed="false">กลับด้าน</button></div>
+<div class="row"><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button><button id="reset">เริ่มใหม่</button></div>
+<div class="row"><button id="sync" aria-pressed="false">เทียบจังหวะก้าวพร้อมกัน</button></div>
+<footer>Space เล่นหรือหยุด · ← → เลื่อนทีละเฟรม<br>ตัวอย่างท่าทางก่อนนำเข้าเกม</footer></section></aside>
+<div id="board"><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas></div></main>
+<script>
+@@rig@@
+const image=new Image()
+const one=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)]
+const canv=all('canvas'),boards=canv.map(c=>c.getContext('2d'))
+const rates=all('[data-rate]'),choices=all('[data-id]')
+let time=0,show=-1,rate=1,flip=false,sync=false,play=true,last=0
+function paint(){
+ if(!image.naturalWidth)return
+ for(let i=0;i<4;i++){
+  if(show>=0&&show!==i)continue
+  const p=sync?time/660:starts[i]+time/runs[i].ms
+  stage(boards[i],image,i,p,canv[i].width,canv[i].height,true,flip)
+ }
+}
+function choose(i){
+ show=i
+ one('#board').classList.toggle('single',i>=0)
+ choices.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.id===show))
+ canv.forEach((c,j)=>{c.hidden=show>=0&&show!==j;c.width=c.height=show<0?734:1200})
+ paint()
+}
+function animate(t){
+ if(play){if(last)time+=min(75,t-last)*rate;paint()}
+ last=t;requestAnimationFrame(animate)
+}
+function toggle(state){play=state;one('#play').textContent=play?'หยุด':'เล่น'}
+function step(d){toggle(false);time+=d*(sync?660:show<0?600:runs[show].ms)/30;paint()}
+canv.forEach((c,i)=>c.onclick=()=>choose(show===i?-1:i))
+choices.forEach(b=>b.onclick=()=>choose(+b.dataset.id))
+rates.forEach(b=>b.onclick=()=>{rate=+b.dataset.rate;rates.forEach(a=>a.setAttribute('aria-pressed',b===a))})
+one('#play').onclick=()=>toggle(!play)
+one('#next').onclick=()=>step(1);one('#prev').onclick=()=>step(-1)
+one('#flip').onclick=e=>{flip=!flip;e.currentTarget.setAttribute('aria-pressed',flip);paint()}
+one('#sync').onclick=e=>{sync=!sync;time=0;e.currentTarget.setAttribute('aria-pressed',sync);paint()}
+one('#reset').onclick=()=>{time=0;paint()}
+window.addEventListener('keydown',e=>{
+ if(e.code==='Space'){e.preventDefault();toggle(!play)}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();step(e.code==='ArrowLeft'?-1:1)}
+ if(e.code==='Escape')choose(-1)
+})
+image.onload=()=>{choose(-1);requestAnimationFrame(animate)}
+image.src='data:image/png;base64,@@heads@@'
+</script></html>

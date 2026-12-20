@@ -12,7 +12,7 @@ class CombatTests(unittest.TestCase):
   anims=json.loads((ROOT/'public/assets/animations.json').read_text())
   expected={f"{a['prefix']}{i:03}" for a in anims.values() if a.get('atlas')=='player' for i in range(a['frames'])}
   self.assertEqual(expected,set(data['frames']))
-  self.assertEqual(254,sum(not n.startswith('idle_cycle_') for n in expected))
+  self.assertEqual(264,sum(not n.startswith('idle_cycle_') for n in expected))
   self.assertEqual(anims['player_idle'],dict(atlas='player',prefix='idle_cycle_',frames=256,frameRate=8,repeat=-1))
   from build_idle_cycle import timeline
   sequence=timeline()
@@ -43,14 +43,14 @@ class CombatTests(unittest.TestCase):
     self.assertLessEqual({p[:3] for p in frame.get_flattened_data() if p[3]},set(COLORS))
     if name.startswith(('attack_', 'air_attack_')):self.assertLessEqual(frame.getbbox()[2],176)
  def test_approved_actions(self):
-  # Hash decoded pixels so changes to the PNG encoder do not affect the reference.
+  # Approved Aclaire Idle shading (2026-12-20). Compare decoded pixels independently of PNG encoding.
   clips=json.loads((ROOT/'public/assets/animations.json').read_text())
   for atlas,action,count,rate,digest in [
-   ('player','air_attack',8,32,'ac559297ba3369b59f2c6f2c6275f4f7f8e6f17146bfd18f76cc2c2afaca8fea'),
-   ('player','double_jump',16,16/.26,'29daaad31a3c1611a5516f139674179294766b2a4b114d1f67a7ce3f3f82cfc2'),
-   ('player','attack_1',8,32,'61eb3a41ef62d3ae64ed95c6445fbeaa75dfaf9dcd65360a1015ed6dec43ac39'),
-   ('player','attack_2',8,32,'fa221a0edb9d49ead52c28e7913dd9ab8a8a2d40aa379dea3a358c696e068ddf'),
-   ('player','attack_3',10,32,'6243ff1f354b77f9e455acb1d72dd8a8e1b271cdd2340ea06fe97dc10d5432be'),
+   ('player','air_attack',8,32,'a747d8df666e5d8174c43c01a4b6ff1eb6bc9c22133808c189b2b06b93ec1ea8'),
+   ('player','double_jump',16,16/.26,'a337cf4de6a891df09d6edc7083358fb8561e8c15f3f65e821b21d5439fee2ac'),
+   ('player','attack_1',8,32,'8cca7cd53cffa262d03f6fecf50728a4a0be96bd9bdbf85fad1fb03f757e0d5e'),
+   ('player','attack_2',8,32,'f760f9455c22f113f33ce43e0a2654f63d269eab6ab1b98a9bc236880c3d2175'),
+   ('player','attack_3',10,32,'2965e4612c339386539daa348749dcab66fe072692c453c6b37ee7193c6fd004'),
    ('fx','double_jump_wind',8,8/.36,'5c27954d3cea2cee5dca3e7b68d90d4ef2ac2ccede007652f086633c74074a64'),
   ]:
    with self.subTest(action=action):
