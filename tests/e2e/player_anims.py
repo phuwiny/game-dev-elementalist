@@ -2,7 +2,7 @@
 
 1. every frame of every `player` animation: body is 11x31, feet on the sprite bottom, centred on x
 2. real keyboard input plays the expected animations: run, attack_1..3, jump_up -> jump_peak -> fall -> land,
-   double_jump, cast, dash, ground_slam, hurt, dead
+   double_jump, air_attack, cast, dash, ground_slam, hurt, dead
 
 usage: python3 player_anims.py
 """
@@ -91,11 +91,27 @@ with sync_playwright() as pw:
     def double_jump():
         tap('Space'); page.wait_for_timeout(250); tap('Space'); page.wait_for_timeout(1200)
 
+    def air_attack():
+        kb.down('Space')
+        page.wait_for_timeout(170)
+        tap('j')
+        kb.up('Space')
+        page.wait_for_timeout(900)
+
+    def flip_attack():
+        tap('Space', 180)
+        page.wait_for_timeout(80)
+        kb.down('Space')
+        page.wait_for_timeout(262)
+        tap('j')
+        kb.up('Space')
+        page.wait_for_timeout(900)
+
     def cast():
         tap('1'); page.wait_for_timeout(100); tap('k', 60); page.wait_for_timeout(600)
 
     def dash():
-        tap('3'); page.wait_for_timeout(100); tap('Space'); page.wait_for_timeout(200); tap('k', 60); page.wait_for_timeout(1000)
+        tap('3'); page.wait_for_timeout(100); tap('Space', 340); page.wait_for_timeout(90); tap('k', 410); page.wait_for_timeout(1000)
 
     def slam():
         tap('4'); page.wait_for_timeout(100); tap('Space', 300); page.wait_for_timeout(150); tap('k', 60); page.wait_for_timeout(1400)
@@ -106,10 +122,12 @@ with sync_playwright() as pw:
     sequence('run', ['run'], run)
     sequence('combo', ['attack_1', 'attack_2', 'attack_3'], combo)
     sequence('jump', ['jump_up', 'jump_peak', 'fall', 'land'], jump)
+    sequence('air attack', ['jump_up', 'air_attack', 'land'], air_attack)
     sequence('double jump', ['jump_up', 'double_jump', 'land'], double_jump)
+    sequence('flip attack', ['jump_up', 'double_jump', 'air_attack', 'land'], flip_attack)
     sequence('fire cast', ['cast'], cast)
-    sequence('wind air dash', ['fall', 'dash'], dash)
-    sequence('earth slam', ['ground_slam', 'land'], slam)
+    sequence('wind air dash', ['fall', 'dash', 'glide', 'land'], dash)
+    sequence('earth slam', ['ground_slam', 'idle'], slam)
     sequence('hurt', ['hurt'], hurt)
     page.evaluate(f"() => {{ window.__done = false; {GS}.player.on('player-death-done', () => {{ window.__done = true; }}); }}")
     sequence('death', ['dead'], lambda: (page.evaluate(f"() => {GS}.killPlayer()"), page.wait_for_timeout(1500)))

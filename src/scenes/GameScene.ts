@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
+import { magicGlow } from '../assets/windEarthFx';
 import { ONE_WAY_DECK_OFFSET, SceneKey, TILE_SIZE } from '../config/constants';
 import { onRenderScaleChanged, worldZoom } from '../systems/Display';
-import { BossBalance, ElementBalance, ItemBalance, VitalsBalance } from '../config/balance';
+import { BossBalance, ElementBalance, ItemBalance, PlayerBalance, VitalsBalance } from '../config/balance';
 import { ElementType } from '../core/Element';
 import { ELEMENT_ORDER } from '../core/ElementSelector';
 import { parseLevel, Tile, type GridPoint, type LevelObject, type ParsedLevel } from '../core/LevelParser';
@@ -19,6 +20,8 @@ import { ThornBeetle } from '../entities/enemies/ThornBeetle';
 import { BrambleKing, type BossHost } from '../entities/bosses/BrambleKing';
 import { SpiritCompanion, SPIRIT_NAMES, spiritKey } from '../entities/SpiritCompanion';
 import type { ElementWorld } from '../elements/ElementPowers';
+import { FIRST_SEED } from '../levels/firstSeed';
+import { showFirstSeed } from '../ui/firstSeed';
 import { InputManager } from '../systems/InputManager';
 import { ElementSystem } from '../systems/ElementSystem';
 import { sfx } from '../systems/Sfx';
@@ -91,6 +94,13 @@ interface EarthBlock {
  */
 export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost, BossHost {
   private level!: ParsedLevel;
+  private glideFx: Phaser.GameObjects.Sprite[] = [];
+  private ribbon?: Phaser.GameObjects.Sprite;
+  private slash?: Phaser.GameObjects.Sprite;
+  private swordStep = 0;
+  private heldStrike = false;
+  private edgeLines?: Phaser.GameObjects.Graphics;
+  private nextGhost = 0;
   private layer!: Phaser.Tilemaps.TilemapLayer;
   player!: Player;
   private controls!: InputManager;
@@ -181,16 +191,37 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
     const start = this.footOf(this.level.player);
     this.respawnPoint = start;
-    this.player = new Player(this, start.x, start.y, this.controls);
-    this.player.on(PlayerEvent.AttackStep, (step: number) => this.spawnSlash(step));
+    this.glideFx = [];
+    this.player = new Player(this, start.x, start.y, this.controls, (x, y, dir) => this.atLedge(x, y, dir));
+    this.player.on(PlayerEvent.AttackStep, (step: number, air: boolean) => this.spawnSlash(step, air));
+    this.player.on(PlayerEvent.Skid, (dir: number) => {
+      const dust = this.swordFx('skid', this.player.x - dir * 5, this.player.y + 4 / 3)
+        .setOrigin(0.5, 1).setFlipX(dir < 0).setDepth(this.player.depth - 1);
+      this.tweens.add({ targets: dust, alpha: 0, duration: 300 });
+    });
     this.player.on(PlayerEvent.DeathAnimationDone, () => this.onPlayerDeathFinished());
     this.player.on(PlayerEvent.SlamImpact, (x: number, y: number) => this.slamImpact(x, y));
     this.player.on(PlayerEvent.Dash, () => {
       sfx.play('wind');
-      this.spawnFx('dash_trail', this.player.x - this.player.facing * 10, this.player.y - PlayerLayout.chestY);
+      const p = this.player;
+      this.ribbon = this.spawnFx('dash_trail', p.x, p.y).setScale(1 / 3)
+        .setOrigin(p.flipX ? 29 / 224 : 195 / 224, 125 / 128).setFlipX(p.flipX).setDepth(p.depth - 0.5);
+      this.nextGhost = 0;
+      this.tweens.add({ targets: this.ribbon, alpha: 0, delay: 200, duration: 70 });
+    });
+    this.player.on(PlayerEvent.Land, (x: number, y: number) => {
+      const dust = this.spawnFx('landing_dust', x, y).setScale(1 / 3).setOrigin(0.5, 35 / 40)
+        .setDepth(this.player.depth - 1);
+      this.tweens.add({ targets: dust, alpha: 0, delay: 120, duration: 120 });
     });
     this.player.on(PlayerEvent.Jump, () => sfx.play('jump'));
-    this.player.on(PlayerEvent.DoubleJump, () => sfx.play('double_jump'));
+    this.player.on(PlayerEvent.DoubleJump, () => {
+      sfx.play('double_jump');
+      // The 144 × 80 ring uses player density inside the lower-density FX atlas.
+      this.spawnFx('double_jump_wind', this.player.x, this.player.y)
+        .setDisplaySize(48, 80 / 3)
+        .setDepth(this.player.depth - 1);
+    });
 
     this.companion = new SpiritCompanion(this, this.player);
     this.elements = new ElementSystem(this.controls, {
@@ -206,12 +237,18 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.buildGoal();
     this.buildBoss();
     this.buildColliders();
+    if (def.key === FIRST_SEED.key) {
+      showFirstSeed(this, this.layer, this.elements, this.puzzleObjects, () => this.oneWays.getLength() > 0);
+    }
 
     // ภูตที่มีตั้งแต่เริ่ม: ตามโลกใน GDD + ที่ได้แล้วในโหมดผจญภัย
     const owned = new Set<ElementType>(def.startSpirits ?? []);
     if (isAdventure(def.key)) for (const el of this.progress.spiritList) owned.add(el);
-    if (new URLSearchParams(window.location.search).has('unlock')) for (const el of ELEMENT_ORDER) owned.add(el);
-    for (const el of ELEMENT_ORDER) if (owned.has(el)) this.unlockSpirit(el, false);
+    const unlockAll = new URLSearchParams(window.location.search).has('unlock');
+    if (unlockAll) for (const el of ELEMENT_ORDER) owned.add(el);
+    // Unlock selects the last spirit. Replaying Ember Woods should still start on fire.
+    const order = !unlockAll && def.key.startsWith('w1_') ? [...ELEMENT_ORDER].reverse() : ELEMENT_ORDER;
+    for (const el of order) if (owned.has(el)) this.unlockSpirit(el, false);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, worldW, worldH);
@@ -225,11 +262,79 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.player.removeAllListeners());
   }
 
+  private atLedge(x: number, y: number, dir: number): boolean {
+    const floor = (px: number) => this.isSolidAt(px, y + 1) || this.oneWays.getChildren().some((zone) => {
+      const b = zone.body as Phaser.Physics.Arcade.StaticBody;
+      return b.enable && px >= b.left && px < b.right && Math.abs(b.top - y) <= 2;
+    });
+    return floor(x - dir * 4) && !floor(x + dir * 7) && !this.isSolidAt(x + dir * 7, y - 4);
+  }
+
+  private updateMobilityArt(): void {
+    const p = this.player;
+    if (this.slash?.active) {
+      if (p.mode !== 'attack') this.slash.destroy();
+      else this.slash.setPosition(p.x + p.facing * 16, p.y + 10 / 3);
+    }
+    const frame = p.anims.currentFrame?.index ?? 0;
+    if (p.anims.currentAnim?.key === animKey('motion', 'edge_balance') && frame >= 3 && frame <= 6) {
+      if (!this.edgeLines?.active) this.edgeLines = this.add.graphics().setDepth(p.depth + 1);
+      const lines = this.edgeLines.clear().setPosition(p.x, p.y).setScale(p.facing / 3, 1 / 3);
+      lines.lineStyle(2, 0xffda84, frame === 6 ? 0.5 : 1);
+      for (const angle of [-1, -0.4, 0.25]) {
+        const r = 16 + frame * 2, dx = Math.cos(angle), dy = Math.sin(angle);
+        lines.lineBetween(24 + r * dx, -83 + r * dy, 24 + (r + 8) * dx, -83 + (r + 8) * dy);
+      }
+    } else if (this.edgeLines?.active) {
+      this.edgeLines.destroy();
+    }
+    if (p.mode === 'dash' && this.ribbon?.active) {
+      this.ribbon.setPosition(p.x, p.y);
+      if (this.time.now >= this.nextGhost) {
+        this.nextGhost = this.time.now + 27;
+        const ghost = this.add.image(p.x, p.y, p.texture.key, p.frame.name)
+          .setOrigin(0.5, 1).setScale(p.scaleX).setFlipX(p.flipX).setAlpha(0.31).setDepth(p.depth - 1);
+        this.tweens.add({ targets: ghost, alpha: 0, duration: 90, onComplete: () => ghost.destroy() });
+      }
+    }
+    if (p.mode === 'glide') {
+      if (!this.glideFx.length) {
+        this.glideFx = ['glide_wind', 'glide_leaves'].map((name, i) =>
+          this.add.sprite(p.x, p.y, 'fx', name + '_000').setScale(1 / 3).setOrigin(0.5, 133 / 168)
+            .setDepth(p.depth + (i ? 1 : -1)).play(animKey('fx', name)));
+      }
+      for (const fx of this.glideFx) fx.setPosition(p.x, p.y).setFlipX(p.flipX);
+    } else if (this.glideFx.length) {
+      for (const fx of this.glideFx) fx.destroy();
+      this.glideFx = [];
+    }
+    // Show the two anticipation poses only over a nearby surface. Contact starts frame 2.
+    const b = p.body;
+    if (p.mode === 'fall' && b.velocity.y > 0) {
+      const travel = (t: number) => b.velocity.y * t + PlayerBalance.gravity * t * t / 2;
+      const reach = travel(0.21);
+      let gap = Infinity;
+      for (const tile of this.layer.getTilesWithinWorldXY(b.x, b.bottom, b.width, reach, { isColliding: true })) {
+        if (tile.pixelY >= b.bottom) gap = Math.min(gap, tile.pixelY - b.bottom);
+      }
+      for (const group of [this.solids, this.oneWays]) {
+        for (const obj of group.getChildren()) {
+          const body = obj.body as Phaser.Physics.Arcade.StaticBody;
+          if (body.enable && body.top >= b.bottom && body.left < b.right && body.right > b.left)
+            gap = Math.min(gap, body.top - b.bottom);
+        }
+      }
+      if (gap <= reach) p.setFrame(gap <= travel(0.08) ? 'land_001' : 'land_000');
+      else if (p.frame.name.startsWith('land_')) p.setFrame(p.anims.currentFrame!.textureFrame);
+    }
+  }
+
   override update(time: number, delta: number): void {
     if (this.finished) return;
     this.player.update(time, delta);
     this.elements.update(delta, this.player.canAct);
-    this.companion.update(delta);
+    this.updateMobilityArt();
+    this.companion.update(delta, this.vitals.hp <= VitalsBalance.maxHp * 0.4);
 
     const worldBottom = this.level.height * TILE_SIZE;
     for (const e of this.enemies.getChildren() as Enemy[]) {
@@ -324,8 +429,15 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       W.gustWidth,
       W.gustHeight,
     );
-    const fx = this.spawnFx('wind_wave', this.player.x + dir * 24, this.player.y - PlayerLayout.muzzleY);
-    fx.setFlipX(dir < 0);
+    const x = this.player.x;
+    const y = this.player.y - 21;
+    // Time the visual sweep to the open palms. The gust hit area stays instantaneous.
+    this.time.delayedCall(65, () => {
+      const fx = this.spawnFx('wind_wave', x + dir * 33, y).setFlipX(dir < 0).setScale(1 / 3);
+      magicGlow(this, fx.x, fx.y, 18, 0x48c9a0, fx);
+      this.tweens.add({ targets: fx, x: x + dir * 57, duration: 375 });
+      this.tweens.add({ targets: fx, alpha: 0, delay: 275, duration: 100 });
+    });
     sfx.play('wind');
 
     for (const e of this.enemies.getChildren() as Enemy[]) {
@@ -347,9 +459,30 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
     sfx.play('earth');
     const size = EB.blockSize;
-    const sprite = fitDensity(this.add.sprite(spot.x + size / 2, spot.y + size, 'fx', 'earth_block_appear_000')).setOrigin(0.5, 1).setDepth(3);
-    sprite.play(animKey('fx', 'earth_block_appear'));
-    sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => setAtlasFrame(sprite, 'fx', 'earth_block_idle_000'));
+    const dir = this.player.facing;
+    const x = this.player.x;
+    const y = this.player.y;
+    const center = spot.x + size / 2;
+    // Show the solid footprint immediately, then build up the stones on palm contact.
+    const sprite = this.add.sprite(center, spot.y + size, 'fx', 'earth_block_idle_000')
+      .setDisplaySize(size, size).setOrigin(0.5, 1).setDepth(3).setAlpha(0.2);
+    this.time.delayedCall(100, () => {
+      if (!sprite.active || sprite.anims.isPlaying) return;
+      magicGlow(this, x, y - 2, 15, 0xffd36b, 240);
+      const scale = Math.abs(center - x) / 170;
+      const crack = this.spawnFx('earth_crack', x + dir * 78 * scale, y - 29 / 3)
+        .setScale(scale, 1 / 3).setFlipX(dir < 0).setDepth(this.player.depth - 1);
+      this.tweens.add({ targets: crack, alpha: 0, delay: 260, duration: 120 });
+    });
+    this.time.delayedCall(178, () => {
+      if (!sprite.active || sprite.anims.isPlaying) return;
+      sprite.setAlpha(1).play(animKey('fx', 'earth_block_appear'));
+      sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE_KEY + animKey('fx', 'earth_block_appear'),
+        () => {
+          setAtlasFrame(sprite, 'fx', 'earth_block_idle_000');
+          magicGlow(this, center, spot.y + size / 2, 14, 0xffd36b, 220);
+        });
+    });
     const zone = this.add.zone(spot.x + size / 2, spot.y + size / 2, size, size);
     this.solids.add(zone);
     this.earthBlocks.push({ sprite, zone });
@@ -509,6 +642,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
   private buildSpiritPickup(o: LevelObject): void {
     const element = ELEMENT_ORDER[o.slot ?? 0];
+    if (isAdventure(this.def.key) && this.progress.spiritList.includes(element)) return;
     const pos = this.centerOf(o);
     // scale ตาม density ของภูตตนนั้น ต้องตั้งก่อนสร้าง body (body ใช้ displayWidth)
     const sprite = addSpiritSprite(this, pos.x, pos.y, spiritKey(element)).setDepth(3);
@@ -742,6 +876,26 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     });
   }
 
+  // Keep patrols away from respawns even before a shrine is lit. These zones
+  // collide only with enemies, so players and projectiles can cross freely.
+  private buildPatrolLimits(): void {
+    if (!this.def.key.startsWith('w1_')) return;
+
+    const limits = this.physics.add.staticGroup();
+    for (const point of [this.level.player, ...this.level.checkpoints]) {
+      const { x, y } = this.footOf(point);
+      limits.add(this.add.zone(x, y - TILE_SIZE, 4 * TILE_SIZE, 2 * TILE_SIZE));
+    }
+
+    // The arena door is open until the player enters, including after a death.
+    if (this.arenaGate) {
+      const height = this.level.height * TILE_SIZE;
+      const gate = this.arenaGate.bounds;
+      limits.add(this.add.zone(gate.centerX, height / 2, gate.width, height));
+    }
+    this.physics.add.collider(this.enemies, limits);
+  }
+
   private buildColliders(): void {
     const frozenWater = (_a: unknown, w: unknown) => this.waterOf(w)?.frozen === true;
     // ตกน้ำเมื่อกลางตัวอยู่เหนือช่องน้ำที่ไม่แข็งและจมลงไปแล้ว ไม่ใช่แค่ขอบตัวแตะช่องข้างๆ
@@ -769,6 +923,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     );
 
     // ศัตรู
+    this.buildPatrolLimits();
     this.physics.add.collider(this.enemies, this.layer);
     this.physics.add.collider(this.enemies, this.solids);
     this.physics.add.collider(this.enemies, this.oneWays);
@@ -836,7 +991,9 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
   private slamImpact(x: number, y: number): void {
     sfx.play('slam');
-    this.spawnFx('ground_slam_wave', x, y - 16);
+    const wave = this.spawnFx('ground_slam_wave', x, y).setScale(1 / 3).setOrigin(0.5, 79 / 88)
+      .setDepth(this.player.depth - 1);
+    this.tweens.add({ targets: wave, alpha: 0, delay: 165, duration: 165 });
     this.cameras.main.shake(120, 0.006);
     // ครอบลงใต้เท้าเล็กน้อย ให้โดนวัตถุที่ฐานอยู่ระดับเดียวกับพื้นที่ยืน
     const area = new Phaser.Geom.Rectangle(x - EB.slamWidth / 2, y - EB.slamHeight, EB.slamWidth, EB.slamHeight + 8);
@@ -939,7 +1096,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.earthBlocks = this.earthBlocks.filter((b) => b !== block);
     (block.zone.body as Phaser.Physics.Arcade.StaticBody).enable = false;
     block.zone.destroy();
-    block.sprite.play(animKey('fx', 'earth_block_crumble'));
+    fitDensity(block.sprite).setAlpha(1).play(animKey('fx', 'earth_block_crumble'));
     block.sprite.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => block.sprite.destroy());
     this.puzzleDirty = true;
   }
@@ -949,9 +1106,10 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     if (!box) return;
     for (const e of this.enemies.getChildren() as Enemy[]) {
       if (!e.isAlive) continue;
-      if (!Phaser.Geom.Intersects.RectangleToRectangle(box, e.hurtbox())) continue;
+      const hurtbox = e.hurtbox();
+      if (!Phaser.Geom.Intersects.RectangleToRectangle(box, hurtbox)) continue;
       if (!this.player.registerHit(e.enemyId)) continue;
-      this.spawnFx('hit_spark', e.x, e.y - 8);
+      this.swordContact(hurtbox.centerX, hurtbox.centerY);
       this.elements.energy.gainFromMelee();
       if (e.hit(this.player.attackDamage(), this.player.x, null)) {
         sfx.play('enemy_die');
@@ -965,6 +1123,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const boss = this.boss;
     if (boss?.isExposed && Phaser.Geom.Intersects.RectangleToRectangle(box, boss.weakPoint) && this.player.registerHit(BOSS_HIT_ID)) {
       this.elements.energy.gainFromMelee();
+      this.swordContact(boss.weakPoint.centerX, boss.weakPoint.centerY);
       boss.hitWeakPoint(this.player.attackDamage());
       this.cameras.main.shake(80, 0.004);
     }
@@ -983,6 +1142,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     } else if (result === 'hurt') {
       sfx.play('hurt');
       this.player.takeHit(fromX);
+      this.companion.reactToHit();
     }
   }
 
@@ -1042,8 +1202,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   private reachGoal(): void {
     if (this.finished || this.player.isDead) return;
     this.finished = true;
-    this.player.body.setVelocity(0, 0);
-    this.player.body.setAcceleration(0, 0);
+    this.companion.celebrate();
     sfx.play('clear');
     const adventure = isAdventure(this.def.key);
     let newShards = 0;
@@ -1054,7 +1213,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const shards = { have: adventure ? this.progress.collectedShards(this.def.key).length : this.stageShards.size, total: this.level.shards.length, added: newShards };
     const galleryUnlocked = adventure && newlyUnlocked(this.progress, GALLERY_IMAGES, this.def.key, shards.have - newShards).length > 0;
     const next = adventure ? nextAdventureLevel(this.def.key) : null;
-    this.time.delayedCall(600, () => {
+    this.player.playVictory(() => {
       this.scene.stop(SceneKey.UI);
       this.scene.start(SceneKey.StageClear, { coins: this.stageCoins, level: this.def.key, next, shards, galleryUnlocked });
     });
@@ -1078,11 +1237,39 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     return { x: p.col * TILE_SIZE + TILE_SIZE / 2, y: p.row * TILE_SIZE + TILE_SIZE / 2 };
   }
 
-  private spawnSlash(step: number): void {
+  private swordFx(name: string, x: number, y: number): Phaser.GameObjects.Sprite {
+    const fx = fitDensity(this.add.sprite(x, y, 'sword', name + '_000')).setDepth(10);
+    fx.play(animKey('sword', name));
+    fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
+    return fx;
+  }
+
+  private spawnSlash(step: number, air: boolean): void {
     sfx.play('slash');
-    const dir = this.player.facing;
-    const fx = this.spawnFx(`slash_${step + 1}`, this.player.x + dir * 24, this.player.y - PlayerLayout.chestY);
-    fx.setFlipX(dir < 0);
+    this.swordStep = step;
+    this.heldStrike = false;
+    this.slash?.destroy();
+    this.time.delayedCall(step === 2 ? 50 : 26, () => {
+      const p = this.player;
+      if (p.mode !== 'attack' || this.swordStep !== step) return;
+      const clip = (air ? 'air_slash_' : 'slash_') + (step + 1);
+      this.slash = this.swordFx(clip, p.x + p.facing * 16, p.y + 10 / 3).setOrigin(0.5, 1).setFlipX(p.flipX);
+    });
+  }
+
+  private swordContact(x: number, y: number): void {
+    this.swordFx('spark_' + (this.swordStep + 1), x, y);
+    // Hold the contact pose once per swing. Physics and the combo clock keep running.
+    if (this.heldStrike) return;
+    this.heldStrike = true;
+    const p = this.player, slash = this.slash;
+    const clip = p.anims.currentAnim;
+    p.anims.pause();
+    if (slash?.active) slash.anims.pause();
+    this.time.delayedCall([35, 45, 75][this.swordStep], () => {
+      if (p.active && p.anims.currentAnim === clip) p.anims.resume();
+      if (slash?.active) slash.anims.resume();
+    });
   }
 
   spawnFx(name: string, x: number, y: number): Phaser.GameObjects.Sprite {

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aclaire • เทียบท่ากับ Idle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f3ed;background:#11151d;font:15px/1.55 Tahoma,Arial,sans-serif;color-scheme:dark}
+main{max-width:1232px;padding:22px 24px;margin:auto}header,.row,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}
+h1{font:bold 29px/1.4 Tahoma;margin:0 0 3px;letter-spacing:-.6px}h1 b{color:#ffab60}small,.muted,footer{color:#adbbcc;font-size:13px}
+small,code{font:13px/1.5 Consolas,monospace}small{letter-spacing:2px;color:#ffb571;font-weight:bold}
+button,select{font:inherit;color:#e5eaf1;border:1px solid #364150;background:#202733;border-radius:7px;padding:6px 13px;cursor:pointer}
+button:hover,select:hover{border-color:#ffbd81}button:focus-visible,select:focus-visible{outline:2px solid #ffbd81}button.on,#play{background:#ffb36d;color:#27190e;border-color:#ffb36d;font-weight:bold}
+nav{border-top:1px solid #2c3441;padding-top:14px}nav button{background:transparent;border:1px solid transparent;color:#bac6d4}nav button.on{background:#39291f;color:#ffba7a;border-color:#795036}
+#poses{margin:10px 0 18px}#poses button{padding:5px 14px}#poses button.on{font-weight:normal}#poses button.extra:after{content:' ↻';opacity:.8}
+#title{font-size:21px;font-weight:bold}#key{color:#a3b7cb}#timing{margin-left:auto;color:#c4d2e1}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:10px 0 14px}
+article{background:#212734;border:1px solid #354052;border-radius:12px;overflow:hidden}article:last-child{border-color:#d38a51}
+article .row{justify-content:space-between;margin:10px 15px}article:last-child b{color:#ffb36d}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated}#frame{font:15px Consolas,monospace;min-width:84px;text-align:center}
+#play{min-width:92px}#scrub{accent-color:#ffad60;flex:1;min-width:135px}footer{margin:15px 0 0;justify-content:space-between}
+@media(max-width:800px){main{padding:12px}.grid{gap:5px}article .row{margin:6px;font-size:13px}article code,#key{display:none}button,select,#poses button{font-size:14px;padding:5px 8px}#timing{font-size:12px}nav,.row{gap:5px}h1{font-size:23px}}
+@media(max-width:580px){.grid{grid-template-columns:1fr 1fr}article:first-child{display:none}#scrub{order:5;min-width:100%}}
+</style>
+<main>
+<header><div><small>ELEMENTAL SPIRIT &nbsp; / &nbsp; ART REVIEW &nbsp; v1.3</small>
+<h1>Aclaire <b>·</b> เทียบลายเส้นกับ Idle</h1>
+<div class="muted">สีผม &nbsp; / &nbsp; น้ำหนักเส้น &nbsp; / &nbsp; แสงเงา &nbsp; · &nbsp; 30 ท่า &nbsp; 268 เฟรม</div></div>
+<div class="row"><select id="zoom" aria-label="ขนาด"><option value="2">เต็มตัว 2×</option><option value="4">ขยายผม 4×</option><option value="1">ขนาดจริง 1×</option></select>
+<select id="back" aria-label="ฉาก"><option value="gray">พื้นกลาง</option><option value="bg">ฉาก W1</option><option value="day">พื้นสว่าง</option><option value="night">พื้นมืด</option></select>
+<button id="flip" aria-pressed="false">กลับด้าน</button></div></header>
+<nav></nav><div class="row" id="poses"></div>
+<div class="row"><span id="title"></span><code id="key"></code><span id="timing"></span></div>
+<div class="grid">
+<article><div class="row"><b>Idle อ้างอิง</b><code>REFERENCE</code></div><canvas width="384" height="288"></canvas></article>
+<article><div class="row"><b>เดิมในเกม</b><code>CURRENT</code></div><canvas width="384" height="288"></canvas></article>
+<article><div class="row"><b>ปรับตาม Idle</b><code>PREVIEW</code></div><canvas width="384" height="288"></canvas></article>
+</div>
+<div class="row"><button id="play">หยุด</button><button id="prev" aria-label="เฟรมก่อนหน้า">◀</button><span id="frame"></span><button id="next" aria-label="เฟรมถัดไป">▶</button><input id="scrub" type="range" min="0" aria-label="เลือกเฟรม"><select id="rate" aria-label="ความเร็ว"><option value="1">1× ตามเกม</option><option value=".5">0.5×</option><option value=".25">0.25×</option><option value=".125">0.125×</option></select></div>
+<footer><span id="note"></span><span>Space เล่น / หยุด &nbsp; · &nbsp; ← → เลื่อนทีละเฟรม</span></footer>
+</main>
+<script>
+const data=@@clips@@,pics=@@images@@,images={}
+const $=s=>document.querySelector(s),canvases=[...document.querySelectorAll('canvas')]
+const groups=['อ้างอิง','ภาคพื้น','กลางอากาศ','ดาบ','ธาตุและโล่','ท่าพัก','สถานะ']
+let active,idx=0,playing=true,flip=false,start=0,last=0,total=0,ends=[]
+function add(container,str,run,sel){
+ const el=document.createElement('button');el.textContent=str;el.onclick=run
+ el.classList.toggle('on',sel);el.setAttribute('aria-pressed',sel);$(container).append(el);return el
+}
+function choose(c){
+ active=c;idx=playing?0:c.pose;total=0;ends=c.times.map(t=>total+=t)
+ start=idx?ends[idx-1]:0;last=performance.now()
+ $('nav').replaceChildren();$('#poses').replaceChildren()
+ groups.forEach((g,i)=>{add('nav',g,()=>choose(data.find(x=>x.cat===i)),i===c.cat)})
+ data.forEach((x,i)=>{if(x.cat===c.cat)add('#poses',x.title,()=>choose(x),x===c).classList.toggle('extra',i>31)})
+ $('#title').textContent=c.title;$('#key').textContent=c.key
+ $('#timing').textContent=c.count+' เฟรม  ·  '+Math.round(total)+' ms  ·  '+(c.key==='edge_balance'?'เวลารายเฟรม':+c.fps.toFixed(2)+' fps')
+ $('#note').textContent=c.key==='guard_lower'?'เล่นเฟรมยกโล่ย้อนกลับตามเกม':c.key==='idle'?'รวมท่าพักตามลำดับจริงในเกม':c.cat===0?'ภาพอ้างอิงเดิมทั้งสองฝั่ง':c.repeat===0?'วนท่าที่เล่นครั้งเดียวเพื่อให้เทียบได้ต่อเนื่อง':'ทั้งสองฝั่งเล่นเฟรมเดียวกันตามจังหวะเกม'
+ $('#scrub').max=c.count-1;redraw()
+}
+function draw(g,c,i,mode,z,bg,rev){
+ const [x,y,w,h,cx,cy]=c.frames[i]
+ const X=z===4?cx:w/2,Y=z===4?Math.max(36,Math.min(92,cy+5)):0
+ const u=192-X*z,v=z===4?144-Y*z:272-h*z-(z===1?64:0)
+ g.save();g.imageSmoothingEnabled=false
+ if(bg==='bg')g.drawImage(images.bg,583-192/z,576-(h+v/z),384/z,288/z,0,0,384,288)
+ else {g.fillStyle=({day:'#e3dacf',night:'#19202b',gray:'#444f60'})[bg];g.fillRect(0,0,384,288)}
+ if(rev){g.translate(384,0);g.scale(-1,1)}
+ g.drawImage(images[c.bank+mode],x,y,w,h,u,v,w*z,h*z);g.restore()
+}
+function redraw(){
+ canvases.forEach((c,i)=>draw(c.getContext('2d'),i?active:data[0],i?idx:0,i===2?1:0,+$('#zoom').value,$('#back').value,flip))
+ $('#frame').textContent=(idx+1)+' / '+active.count;$('#scrub').value=idx
+}
+function setPlay(value){playing=value;last=performance.now();$('#play').textContent=playing?'หยุด':'เล่น'}
+function seek(n){setPlay(false);idx=(n+active.count)%active.count;start=idx?ends[idx-1]:0;redraw()}
+$('#play').onclick=()=>setPlay(!playing)
+$('#prev').onclick=()=>seek(idx-1);$('#next').onclick=()=>seek(idx+1)
+$('#scrub').oninput=e=>seek(+e.target.value)
+$('#zoom').onchange=$('#back').onchange=redraw
+$('#flip').onclick=e=>{flip=!flip;e.target.classList.toggle('on',flip);e.target.setAttribute('aria-pressed',flip);redraw()}
+document.onkeydown=e=>{
+ if(e.target.matches('select,input')||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.code==='Space'){e.preventDefault();setPlay(!playing)}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(idx+(e.code==='ArrowLeft'?-1:1))}
+}
+function tick(t){
+ if(playing){
+  start=(start+Math.max(0,t-last)*Number($('#rate').value))%total
+  const next=ends.findIndex(end=>start<end)
+  if(next!==idx){idx=next;redraw()}
+ }
+ last=t;requestAnimationFrame(tick)
+}
+Promise.all(Object.entries(pics).map(([k,v])=>{let im=images[k]=new Image;im.src=v;return im.decode()})).then(()=>{choose(data[10]);requestAnimationFrame(tick)})
+</script></html>

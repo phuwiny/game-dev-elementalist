@@ -22,7 +22,7 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   protected readonly status = new StatusEffects(ElementBalance.fire);
   private dying = false;
   private stunnedUntil = 0;
-  private iceOverlay: Phaser.GameObjects.Image | null = null;
+  private iceOverlay: Phaser.GameObjects.Sprite | null = null;
   private burnFx: Phaser.GameObjects.Sprite | null = null;
 
   protected constructor(scene: Phaser.Scene, x: number, y: number, atlas: string, frame: string, hp: number) {
@@ -98,7 +98,9 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.body.moves = false;
     this.body.setImmovable(true);
     if (!this.iceOverlay) {
-      this.iceOverlay = fitDensity(this.scene.add.image(this.x, this.y, 'fx', 'freeze_overlay_000')).setOrigin(0.5, 1).setDepth(5);
+      this.iceOverlay = this.scene.add.sprite(this.x, this.y, 'fx', 'freeze_overlay_000')
+        .setDisplaySize(32, 32).setOrigin(0.5, 1).setDepth(5).setAlpha(0.84)
+        .play(animKey('fx', 'freeze_overlay'));
     }
   }
 
@@ -154,10 +156,11 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.iceOverlay) this.iceOverlay.setPosition(this.x, this.y);
     if (this.status.isBurning) {
       if (!this.burnFx) {
-        this.burnFx = fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', 'burn_status_000')).setOrigin(0.5, 1).setDepth(6);
+        this.burnFx = this.scene.add.sprite(this.x, this.y, 'fx', 'burn_status_000')
+          .setDisplaySize(64 / 3, 64 / 3).setDepth(6);
         this.burnFx.play(animKey('fx', 'burn_status'));
       }
-      this.burnFx.setPosition(this.x, this.y - 8);
+      this.burnFx.setPosition(this.x, this.y - 13);
     } else if (this.burnFx) {
       this.burnFx.destroy();
       this.burnFx = null;
@@ -165,7 +168,8 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   }
 
   private shatterFx(): void {
-    const fx = fitDensity(this.scene.add.sprite(this.x, this.y, 'fx', 'freeze_shatter_000')).setOrigin(0.5, 1).setDepth(9);
+    const fx = this.scene.add.sprite(this.x, this.y - 11, 'fx', 'freeze_shatter_000')
+      .setDisplaySize(112 / 3, 112 / 3).setDepth(9);
     fx.play(animKey('fx', 'freeze_shatter'));
     fx.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
   }

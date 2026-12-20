@@ -26,6 +26,11 @@ describe('per-world rules', () => {
     expect(levelMusic('w1_2')).toBe('world1');
   });
 
+  it('World 2 stages use World 2 rules', () => {
+    expect(worldOfLevel('w2_1')?.index).toBe(2);
+    expect(levelRules('w2_1').lint).toBe(WATER_WORLD_RULES);
+  });
+
   it('dev levels fall back to World 1 rules', () => {
     expect(levelRules('lab')).toBe(WORLD_RULES[1]);
     expect(levelMusic('graybox')).toBe('world1');

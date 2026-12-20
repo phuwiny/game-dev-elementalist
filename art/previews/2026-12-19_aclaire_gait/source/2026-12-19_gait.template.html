@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aclaire • จังหวะก้าว</title>
+<style>
+*{box-sizing:border-box}body{background:#12151f;color:#f7eee2;font:16px/1.55 Tahoma,sans-serif;margin:0}main{width:min(1056px,94%);margin:25px auto 50px}
+header,nav,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+h1{font:700 30px Georgia;margin:3px 0}small,footer{font-size:13px;color:#b6bed1}b{color:#ffbd83}button{color:inherit;font:inherit;background:#2a3043;border:1px solid #414964;border-radius:8px;cursor:pointer;padding:6px 14px}
+button:hover,button:focus-visible{border-color:#ffb16d}button[aria-pressed=true]{background:#ffc183;color:#241a1b;border-color:#ffc183}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+#cards button{text-align:left;padding:14px 0 7px;background:#212738;color:#fff;overflow:hidden}#cards button[aria-pressed=true]{border-color:#ffb16d;box-shadow:0 0 0 1px #ffb16d}
+strong,small{display:block;padding-inline:16px}strong{font-size:18px}header small{padding:0;letter-spacing:2px;color:#ffc183}
+canvas{display:block;max-width:100%;image-rendering:pixelated}#cards canvas{width:100%}section{margin:10px 0}
+#world{width:100%;border-radius:8px}footer{margin-top:10px}nav{gap:5px}#cards small{font:13px/1.9 Consolas,monospace}
+@media(max-width:730px){main{width:96%;margin-top:12px}#cards{gap:5px}strong,small{padding:0 5px}strong{font-size:14px}#cards small{font-size:10px}button{padding:6px 9px;font-size:14px}h1{font-size:24px}}
+</style>
+<main>
+<header><div><small>ELEMENTAL SPIRIT &nbsp; / &nbsp; MOTION STUDY</small><h1>Aclaire</h1></div>
+<nav><button id="pause">หยุด</button><button id="prev" aria-label="เฟรมก่อนหน้า">◀</button><button id="next" aria-label="เฟรมถัดไป">▶</button><button id="flip" aria-pressed="false">หันซ้าย</button><button id="face" aria-pressed="false">ขยายใบหน้า</button></nav></header>
+<div id="cards">
+<button data-track="0" aria-pressed="false"><strong>ร่างก่อน</strong><small>150 px/s · 16 frames</small><canvas width="320" height="266"></canvas></button>
+<button data-track="1" aria-pressed="true"><strong>วิ่งเบา ๆ <b>−10%</b></strong><small>135 px/s · 24 frames</small><canvas width="320" height="266"></canvas></button>
+<button data-track="2" aria-pressed="false"><strong>เดิน</strong><small>48 px/s · 24 frames</small><canvas width="320" height="266"></canvas></button>
+</div>
+<section><div>จำลองบนฉาก W1-1 &nbsp; / &nbsp; <b id="mode">วิ่งเบา ๆ</b></div><nav><button data-rate=".25">¼×</button><button data-rate=".5">½×</button><button data-rate="1" aria-pressed="true">1×</button></nav></section>
+<canvas id="world" width="800" height="208"></canvas>
+<footer><span>เลือกท่าด้านบนเพื่อเปลี่ยนตัวอย่างในฉาก • Space หยุดหรือเล่น • ← → เลื่อนเฟรม</span><span id="counter"></span></footer>
+</main>
+<script>
+const find=s=>document.querySelector(s),cards=[...document.querySelectorAll('[data-track]')],rates=[...document.querySelectorAll('[data-rate]')]
+const sprites=['@@OLD@@','@@RUN@@','@@WALK@@','@@BG@@'].map(s=>{let im=new Image();im.src=s;return im})
+const speed=[150,135,48],period=[.5,5/9,.8],count=[16,24,24],labels=['ร่างก่อน','วิ่งเบา ๆ','เดิน']
+const panel=cards.map(b=>b.querySelector('canvas').getContext('2d')),world=find('#world').getContext('2d')
+for(const g of [...panel,world])g.imageSmoothingEnabled=false
+let choice=1,rate=1,times=[0,0,0],left=false,closeUp=false,playing=true,last=0,origin=178
+const wrap=(x,m)=>(x%m+m)%m
+const cel=j=>Math.floor(wrap(times[j]/period[j]*count[j]+1e-6,count[j]))
+function draw(g,j,x,y,scale){
+ g.save();g.translate(Math.round(x),y);g.scale(left?-scale:scale,scale)
+ g.drawImage(sprites[j],cel(j)*128,0,128,128,-64,-128,128,128);g.restore()
+}
+function paint(){
+ panel.forEach((g,j)=>{
+  g.clearRect(0,0,320,266)
+  if(closeUp){draw(g,j,160+(left?1:-1)*[84,52,32][j],542,5);return}
+  g.fillStyle='#49536c';g.fillRect(0,243,320,2)
+  g.fillStyle='#68748c'
+  for(let x=wrap((left?1:-1)*times[j]*speed[j]*6,48);x<320;x+=48)g.fillRect(Math.round(x),245,2,8)
+  draw(g,j,160,243,2)
+ })
+ world.drawImage(sprites[3],54,406,800,208,0,0,800,208)
+ const pos=wrap(origin+times[choice]*speed[choice]*3+54,908)-54,x=left?800-pos:pos
+ world.fillStyle='rgba(28,17,24,.45)';world.beginPath();world.ellipse(x,171,32,3,0,0,2*Math.PI);world.fill()
+ draw(world,choice,x,170,1)
+ find('#counter').textContent='เฟรม '+(cel(choice)+1)+' / '+count[choice]
+}
+function tick(t){
+ const dt=last?Math.min((t-last)/1000,.10)*rate:0;last=t
+ if(playing){times=times.map(x=>x+dt);paint()}
+ requestAnimationFrame(tick)
+}
+function play(on){playing=on;find('#pause').textContent=on?'หยุด':'เล่น';paint()}
+function step(d){play(false);times=times.map((t,j)=>(Math.floor(t*count[j]/period[j]+1e-6)+d)*period[j]/count[j]);paint()}
+find('#pause').onclick=()=>play(!playing)
+find('#prev').onclick=()=>step(-1);find('#next').onclick=()=>step(1)
+find('#flip').onclick=e=>{left=!left;e.currentTarget.setAttribute('aria-pressed',left);e.currentTarget.textContent=left?'หันขวา':'หันซ้าย';paint()}
+find('#face').onclick=e=>{closeUp=!closeUp;e.currentTarget.setAttribute('aria-pressed',closeUp);e.currentTarget.textContent=closeUp?'ดูเต็มตัว':'ขยายใบหน้า';paint()}
+cards.forEach((b,j)=>b.onclick=()=>{choice=j;times=[0,0,0];find('#mode').textContent=labels[j];cards.forEach(v=>v.setAttribute('aria-pressed',v===b));paint()})
+rates.forEach(b=>b.onclick=()=>{rate=Number(b.dataset.rate);rates.forEach(v=>v.setAttribute('aria-pressed',v===b))})
+window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();play(!playing)}else if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();step(e.code==='ArrowLeft'?-1:1)}})
+Promise.all(sprites.map(im=>im.decode())).then(()=>{paint();requestAnimationFrame(tick)})
+</script></html>

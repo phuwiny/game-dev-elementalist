@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Spirits v1.3 · ภาพจากเกมจริง</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#121521;color:#fff5dd;font:16px/1.55 Tahoma,sans-serif;max-width:1280px;padding:18px}
+header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{font:bold 26px Georgia,serif;margin:0}h2{font:bold 18px Georgia,serif;margin:4px 0}
+small,p{color:#c0c8db}p{margin:10px 0}
+nav{margin:12px 0}button,a{font:inherit;color:#f4dfb2}
+button{border:1px solid #494d65;background:#252a3e;padding:5px 12px;border-radius:5px;cursor:pointer}
+button[aria-pressed=true]{background:#f9d685;color:#181523}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(294px,100%),1fr));gap:10px}
+article{background:#212538;padding:7px;text-align:center;border-top:3px solid currentColor}
+article a{position:relative;display:block;overflow:hidden;max-width:100%;width:280px;height:244px;margin:auto}
+article img{position:absolute;width:1280px;height:720px;top:-343px;left:var(--offset);image-rendering:pixelated}
+#full{display:block;width:100%;height:auto;image-rendering:pixelated}#caption{margin-top:20px}
+footer{display:flex;flex-wrap:wrap;gap:14px;padding:12px 0}
+</style>
+<header><h1>Living Spirits <small>· v1.3</small></h1><small>W1-1 &nbsp; / &nbsp; 1280 × 720 &nbsp; / &nbsp; 19 DEC 2026</small></header>
+<nav><div id="action"><button value="fly">วิ่งตาม</button> <button value="brake">เบรก</button> <button value="reply">สบตา</button></div>
+<div id="dir"><button value="left">← ซ้าย</button> <button value="right">ขวา →</button></div></nav>
+<section></section>
+<p>ภาพจากการเล่นแยกกัน 4 รอบ เลือกภาพภูตเพื่อดูทั้งฉากด้านล่าง กดที่ภาพเต็มเพื่อเปิดต้นฉบับ</p>
+<h2 id="caption"></h2>
+<a id="source"><img id="full" alt="ภาพเต็มจากเกม"></a>
+<footer></footer>
+<script>
+const names=['Burnil','Wata','Valvaliz','Eathy'],colors=['#ff955d','#79d8ff','#b5e27f','#edbc91']
+const el=q=>document.querySelector(q)
+const state={action:'reply',dir:'right'}
+let chosen=2
+const file=k=>'2026-12-19_'+k+'.png'
+function select(i){
+  chosen=i
+  const key=names[i].toLowerCase()+'_'+state.dir+'_'+state.action
+  el('#source').href=el('#full').src=file(key)
+  el('#caption').textContent=names[i]+' · '+el('#action [aria-pressed=true]').textContent+' · '+el('#dir [aria-pressed=true]').textContent
+}
+function refresh(){
+  const right=state.dir==='right'
+  const offset=state.action==='fly'?(right?340:512):state.action==='brake'?(right?455:420):(right?515:365)
+  document.body.style.setProperty('--offset','-'+offset+'px')
+  document.querySelectorAll('button').forEach(b=>{
+    const id=b.parentNode.id
+    b.setAttribute('aria-pressed',String(state[id]===b.value))
+    b.onclick=()=>{state[id]=b.value;refresh()}
+  })
+  el('section').replaceChildren()
+  names.forEach((name,i)=>{
+    const art=document.createElement('article'), link=document.createElement('a'), title=document.createElement('h2'), img=new Image()
+    art.style.color=colors[i];title.textContent=name
+    img.src=file(name.toLowerCase()+'_'+state.dir+'_'+state.action);img.alt=name
+    link.href='#caption';link.onclick=()=>select(i);link.append(img)
+    art.append(title,link);el('section').append(art)
+  })
+  select(chosen)
+}
+for(const [key,title] of Object.entries({joined_burnil:'รับ Burnil',joined_valvaliz:'รับ Valvaliz',low_hp:'HP ต่ำ',respawn:'เกิดใหม่',finish:'จบด่านกลางอากาศ'})){
+  const a=document.createElement('a');a.href=file(key);a.textContent=title;el('footer').append(a)
+}
+refresh()
+</script>
+</html>

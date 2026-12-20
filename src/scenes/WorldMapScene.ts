@@ -209,7 +209,7 @@ export class WorldMapScene extends Phaser.Scene {
     keep(addHudText(this, MARGIN_X, 14, `WORLD ${String(world.index).padStart(2, '0')}`, PALETTE.gold, 1).setOrigin(0, 0).setDepth(3));
     keep(this.add.text(MARGIN_X, 26, world.name, textStyle(18)).setOrigin(0, 0).setDepth(3));
     const shards = worldShards(world, this.progress, SHARDS_PER_LEVEL);
-    keep(
+    if (shards.total > 0) keep(
       addHudText(this, GAME_WIDTH - MARGIN_X, 22, `${shards.have}/${shards.total} SHARDS`, PALETTE.pink3, 1)
         .setOrigin(1, 0)
         .setDepth(3),
@@ -246,8 +246,8 @@ export class WorldMapScene extends Phaser.Scene {
       keep(this.add.rectangle(x, STAGE_LAYOUT.labelY, 26, 12, hex(PALETTE.outline)).setDepth(3));
       keep(addHudText(this, x, STAGE_LAYOUT.labelY, stage.code, state === 'locked' ? PALETTE.neutral4 : PALETTE.highlight, 1).setOrigin(0.5).setDepth(4));
       // Spirit Shard 3 ช่องตาม slot ที่เก็บจริง
-      shardSlots(stage, this.progress, SHARDS_PER_LEVEL).forEach((got, s) => {
-        const sx = x + (s - (SHARDS_PER_LEVEL - 1) / 2) * STAGE_LAYOUT.shardSpacing;
+      shardSlots(stage, this.progress, world.shardsPerStage ?? SHARDS_PER_LEVEL).forEach((got, s, slots) => {
+        const sx = x + (s - (slots.length - 1) / 2) * STAGE_LAYOUT.shardSpacing;
         keep(this.uiImage(sx, STAGE_LAYOUT.shardY, got ? 'stage_shard_collected' : 'stage_shard_empty').setDepth(3));
       });
     });

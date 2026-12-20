@@ -56,11 +56,18 @@ describe('stage state', () => {
     expect(isPlayable(WORLDS[0].stages[0], p)).toBe(true);
   });
 
-  it('clearing all of world 1 still keeps world 2 locked (no level data yet)', () => {
+  it('opens only 2-1 after clearing Bramble Hollow', () => {
     const p = fresh();
-    ADVENTURE_ORDER.forEach((k) => p.markCleared(k));
-    expect(stageState(WORLDS[1].stages[0], p)).toBe('locked');
-    expect(isPlayable(WORLDS[1].stages[0], p)).toBe(false);
+    const tidal = WORLDS[1];
+    p.markCleared('w1_1');
+    p.markCleared('w1_2');
+    expect(isPlayable(tidal.stages[0], p)).toBe(false);
+    p.markCleared('w1_3');
+    expect(tidal.stages.map(s => stageState(s, p))).toEqual(['open', 'locked', 'locked']);
+    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 0 });
+    p.markCleared('w2_1');
+    expect(tidal.stages.map(s => stageState(s, p))).toEqual(['cleared', 'locked', 'locked']);
+    expect(worldShards(tidal, p, 3)).toEqual({ have: 0, total: 0 });
   });
 });
 
@@ -113,6 +120,6 @@ describe('navigation', () => {
     p.markCleared('w1_1');
     expect(defaultStage(WORLDS, p)).toEqual({ world: 0, stage: 1 });
     ADVENTURE_ORDER.forEach((k) => p.markCleared(k));
-    expect(defaultStage(WORLDS, p)).toEqual({ world: 0, stage: 2 });
+    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 0 });
   });
 });

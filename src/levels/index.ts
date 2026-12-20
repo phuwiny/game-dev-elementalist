@@ -3,6 +3,7 @@ import type { WorldDef } from '../core/StageSelect';
 import { type LintRules, SINGLE_JUMP_RULES, WATER_WORLD_RULES } from '../core/LevelLint';
 import type { MusicName } from '../assets/scores';
 import { GRAYBOX_LEVEL } from './graybox';
+import { FIRST_SEED } from './firstSeed';
 import { LAB_LEVEL } from './lab';
 
 export interface LevelDef {
@@ -29,6 +30,7 @@ export const ADVENTURE_LEVELS: readonly LevelDef[] = [
     startSpirits: [ElementType.Fire],
     boss: 'bramble_king',
   },
+  FIRST_SEED,
 ];
 
 /**
@@ -45,7 +47,16 @@ export const WORLDS: readonly WorldDef[] = [
       { code: '1-3', name: 'Bramble Hollow', level: 'w1_3', boss: 'Bramble King' },
     ],
   },
-  { index: 2, name: 'Tidal Caverns', stages: [{ code: '2-1' }, { code: '2-2' }, { code: '2-3', boss: 'Magma Serpent' }] },
+  {
+    index: 2,
+    name: 'Tidal Caverns',
+    shardsPerStage: 0,
+    stages: [
+      { code: '2-1', name: 'The First Seed', level: FIRST_SEED.key },
+      { code: '2-2' },
+      { code: '2-3', boss: 'Magma Serpent' },
+    ],
+  },
   { index: 3, name: 'Sky Cliffs', stages: [{ code: '3-1' }, { code: '3-2' }, { code: '3-3', boss: 'Tempest Roc' }] },
   { index: 4, name: 'Stone Citadel', stages: [{ code: '4-1' }, { code: '4-2' }, { code: '4-3', boss: 'Moat Hydra' }] },
   { index: 5, name: 'Spirit Sanctum', stages: [{ code: '5-1' }, { code: '5-2', boss: 'Hollow Warden' }] },

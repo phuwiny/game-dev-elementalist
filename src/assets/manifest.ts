@@ -8,6 +8,7 @@
  * Phase 1 ประกาศเฉพาะ atlas ที่เกมใช้แล้ว เพิ่มรายการเมื่อระบบใหม่ต้องใช้
  */
 
+import { SPIRIT_TIMING } from '../core/spiritMotion';
 import { UI_ART_DENSITY, WORLD_ART_DENSITY } from '../core/Density';
 
 export interface AnimDef {
@@ -17,6 +18,7 @@ export interface AnimDef {
   frameRate: number;
   /** -1 = loop, 0 = เล่นครั้งเดียว */
   repeat: number;
+  frameDurations?: readonly number[];
   /** ขนาด frame ถ้าต่างจากค่าเริ่มต้นของ atlas */
   width?: number;
   height?: number;
@@ -167,10 +169,7 @@ function densify(atlas: AtlasDef, density: number): AtlasDef {
 export const SPIRIT_KEYS = ['burnil', 'wata', 'valvaliz', 'eathy'] as const;
 export type SpiritKey = (typeof SPIRIT_KEYS)[number];
 
-/**
- * ภูตที่วาดที่ density 2 (frame 64×64 แสดงเท่า 32×32) อยู่ใน atlas `spirits_hd`
- * ตนอื่นยังอยู่ใน atlas `spirits` (32×32) ART_HANDOFF.md หัวข้อ 5.2
- */
+/** Both atlases use 96×96 frames. Keep existing keys for pickups and reactions. */
 export const HD_SPIRIT_KEYS: readonly SpiritKey[] = ['valvaliz', 'eathy'];
 
 /** atlas ที่มี frame ของภูตตนนี้ (ใช้คู่กับ textureScale เพื่อให้ขนาดในเกมเท่ากันทุกตน) */
@@ -184,10 +183,24 @@ export const ELEMENT_KEYS = ['fire', 'water', 'wind', 'earth'] as const;
 /** animation และ icon ของภูตตามสเปกเดียวกันทุกตน (ART_HANDOFF.md หัวข้อ 5.2) */
 function spiritFrames(keys: readonly SpiritKey[]): Pick<AtlasDef, 'anims' | 'stills'> {
   return {
-    anims: keys.flatMap((k) => [
-      { name: `${k}_idle`, frames: 6, frameRate: 8, repeat: -1 },
-      { name: `${k}_cast`, frames: 4, frameRate: 12, repeat: 0 },
-    ]),
+    anims: keys.flatMap((k) => {
+      const fire = k === 'burnil';
+      const timing = SPIRIT_TIMING[ELEMENT_KEYS[SPIRIT_KEYS.indexOf(k)]];
+      const reply = fire ? 12 : 16;
+      return [
+        { name: k + '_idle', frames: fire ? 8 : 12, frameRate: { burnil: 8, wata: 10, valvaliz: 12, eathy: 11 }[k], repeat: -1 },
+        { name: k + '_fly', frames: 8, frameRate: fire ? 1000 / 75 : 8000 / 465, repeat: -1 },
+        { name: k + '_brake', frames: fire ? 10 : 12, frameRate: fire ? 1000 / 24 : 12000 / timing.brake,
+          frameDurations: fire ? [24, 26, 30, 30, 35, 35, 50, 52, 55, 83] : undefined, repeat: 0 },
+        { name: k + '_turn', frames: fire ? 5 : 7, frameRate: 20, repeat: 0 },
+        { name: k + '_reply', frames: reply, frameRate: 1000 * reply / (timing.end - timing.reply), repeat: 0 },
+        { name: k + '_blink', frames: 1, frameRate: 10, repeat: 0 },
+        { name: k + '_cast', frames: 8, frameRate: 24, repeat: 0 },
+        ...['curious', 'cheer', 'surprise', 'worry'].map((action) => ({
+          name: k + '_' + action, frames: 6, frameRate: 12, repeat: 0,
+        })),
+      ];
+    }),
     stills: keys.map((k) => ({ name: `${k}_icon` })),
   };
 }
@@ -212,17 +225,53 @@ export const ATLASES: AtlasDef[] = [
       { name: 'jump_up', frames: 2, frameRate: 10, repeat: 0 },
       { name: 'jump_peak', frames: 2, frameRate: 10, repeat: 0 },
       { name: 'fall', frames: 2, frameRate: 10, repeat: -1 },
-      { name: 'land', frames: 2, frameRate: 14, repeat: 0 },
-      { name: 'double_jump', frames: 4, frameRate: 14, repeat: 0 },
-      { name: 'cast', frames: 4, frameRate: 12, repeat: 0 },
-      { name: 'dash', frames: 3, frameRate: 16, repeat: 0 },
-      { name: 'glide', frames: 4, frameRate: 10, repeat: -1 },
-      { name: 'ground_slam', frames: 5, frameRate: 14, repeat: 0 },
-      { name: 'attack_1', frames: 4, frameRate: 16, repeat: 0, width: 192 },
-      { name: 'attack_2', frames: 4, frameRate: 16, repeat: 0, width: 192 },
-      { name: 'attack_3', frames: 5, frameRate: 16, repeat: 0, width: 192 },
+      { name: 'land', frames: 8, frameRate: 6 / 0.09, repeat: 0 },
+      { name: 'double_jump', frames: 16, frameRate: 16 / 0.26, repeat: 0 },
+      ...['cast', 'cast_water', 'cast_wind', 'cast_earth'].map((name) => ({
+        name, frames: 12, frameRate: 48, repeat: 0,
+      })),
+      { name: 'guard_raise', frames: 4, frameRate: 20, repeat: 0 },
+      { name: 'guard_walk', frames: 8, frameRate: 1000 / 70, repeat: -1 },
+      { name: 'victory', frames: 16, frameRate: 12, repeat: 0 },
+      { name: 'dash', frames: 8, frameRate: 8 / 0.17, repeat: 0, width: 128 },
+      { name: 'glide', frames: 8, frameRate: 8 / 1.2, repeat: -1 },
+      { name: 'ground_slam', frames: 8, frameRate: 4 / 0.18, repeat: 0 },
+      { name: 'air_attack', frames: 8, frameRate: 32, repeat: 0, width: 192 },
+      { name: 'attack_1', frames: 8, frameRate: 32, repeat: 0, width: 192 },
+      { name: 'attack_2', frames: 8, frameRate: 32, repeat: 0, width: 192 },
+      { name: 'attack_3', frames: 10, frameRate: 32, repeat: 0, width: 192 },
       { name: 'hurt', frames: 2, frameRate: 10, repeat: 0 },
       { name: 'dead', frames: 6, frameRate: 10, repeat: 0 },
+    ],
+  },
+  {
+    ...sprite('player', 'motion'),
+    frameWidth: 128,
+    frameHeight: 128,
+    density: WORLD_ART_DENSITY,
+    anims: [
+      { name: 'run_stop', frames: 8, frameRate: 8 / 0.24, repeat: 0 },
+      { name: 'turn_around', frames: 8, frameRate: 8 / 0.168, repeat: 0 },
+      { name: 'edge_balance', frames: 8, frameRate: 8 / 1.095, repeat: 0,
+        frameDurations: [120, 93, 77, 110, 140, 190, 205, 160] },
+      { name: 'air_attack_2', frames: 8, frameRate: 32, repeat: 0, width: 192 },
+      { name: 'air_attack_3', frames: 10, frameRate: 32, repeat: 0, width: 192 },
+    ],
+  },
+  {
+    ...sprite('fx', 'sword'),
+    frameWidth: 146,
+    frameHeight: 168,
+    density: WORLD_ART_DENSITY,
+    anims: [
+      { name: 'skid', frames: 10, frameRate: 10 / 0.3, repeat: 0, width: 144, height: 48 },
+      ...[1, 2, 3].flatMap((step) => [
+        ...['slash_', 'air_slash_'].map((prefix) => ({
+          name: prefix + step, frames: step === 3 ? 12 : 10,
+          frameRate: step === 3 ? 12 / 0.335 : 10 / 0.185, repeat: 0,
+        })),
+        { name: 'spark_' + step, frames: 8, frameRate: 8 / 0.1952, repeat: 0, width: 130, height: 130 },
+      ]),
     ],
   },
   densify(
@@ -235,13 +284,12 @@ export const ATLASES: AtlasDef[] = [
     WORLD_ART_DENSITY,
   ),
   {
-    // Valvaliz, Eathy: 32×32 world px วาดที่ density 2 (ไฟล์ปัจจุบัน) ไฟล์ใหม่ 96×96 density 3 วางแทนได้เลย
     key: 'spirits_hd',
     png: 'assets/sprites/spirits/hd/spirits.png',
     json: 'assets/sprites/spirits/hd/spirits.json',
-    frameWidth: 64,
-    frameHeight: 64,
-    density: 2,
+    frameWidth: 96,
+    frameHeight: 96,
+    density: WORLD_ART_DENSITY,
     ...spiritFrames(HD_SPIRIT_KEYS),
   },
   densify(
@@ -347,20 +395,27 @@ export const ATLASES: AtlasDef[] = [
         { name: 'slash_3', frames: 3, frameRate: 20, repeat: 0 },
         { name: 'hit_spark', frames: 4, frameRate: 20, repeat: 0, width: 16, height: 16 },
         { name: 'poof', frames: 6, frameRate: 16, repeat: 0 },
-        { name: 'fireball', frames: 4, frameRate: 12, repeat: -1, width: 16, height: 16 },
-        { name: 'fire_burst', frames: 6, frameRate: 16, repeat: 0 },
-        { name: 'burn_status', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
-        { name: 'water_bubble', frames: 4, frameRate: 10, repeat: -1, width: 16, height: 16 },
-        { name: 'water_splash', frames: 5, frameRate: 16, repeat: 0 },
-        { name: 'freeze_overlay', frames: 1, frameRate: 1, repeat: 0 },
-        { name: 'freeze_shatter', frames: 5, frameRate: 16, repeat: 0 },
-        { name: 'wind_wave', frames: 5, frameRate: 16, repeat: 0 },
-        { name: 'dash_trail', frames: 3, frameRate: 16, repeat: 0, height: 48 },
-        { name: 'ground_slam_wave', frames: 6, frameRate: 16, repeat: 0, width: 64 },
-        { name: 'stone_shield_appear', frames: 4, frameRate: 16, repeat: 0, width: 16 },
-        { name: 'stone_shield_idle', frames: 1, frameRate: 1, repeat: 0, width: 16 },
-        { name: 'stone_shield_break', frames: 4, frameRate: 14, repeat: 0, width: 16 },
-        { name: 'earth_block_appear', frames: 4, frameRate: 16, repeat: 0 },
+        { name: 'fireball', frames: 8, frameRate: 24, repeat: -1, width: 16, height: 16 },
+        { name: 'fire_tail', frames: 8, frameRate: 24, repeat: -1, height: 16 },
+        { name: 'fire_burst', frames: 10, frameRate: 10 / 0.375, repeat: 0, width: 112 / 3, height: 112 / 3 },
+        { name: 'burn_status', frames: 8, frameRate: 16, repeat: -1, width: 64 / 3, height: 64 / 3 },
+        { name: 'water_bubble', frames: 8, frameRate: 20, repeat: -1, width: 16, height: 16 },
+        { name: 'water_bounce', frames: 10, frameRate: 10 / 0.26, repeat: 0, width: 24, height: 24 },
+        { name: 'water_splash', frames: 10, frameRate: 32, repeat: 0, width: 112 / 3, height: 112 / 3 },
+        { name: 'freeze_overlay', frames: 6, frameRate: 31, repeat: 0 },
+        { name: 'freeze_shatter', frames: 10, frameRate: 10 / 0.36, repeat: 0, width: 112 / 3, height: 112 / 3 },
+        { name: 'double_jump_wind', frames: 8, frameRate: 8 / 0.36, repeat: 0, width: 48, height: 80 / 3 },
+        { name: 'wind_wave', frames: 12, frameRate: 32, repeat: 0, width: 72, height: 44 },
+        { name: 'dash_trail', frames: 12, frameRate: 12 / 0.27, repeat: 0, width: 224 / 3, height: 128 / 3 },
+        { name: 'glide_wind', frames: 24, frameRate: 20, repeat: -1, width: 176 / 3, height: 56 },
+        { name: 'glide_leaves', frames: 24, frameRate: 20, repeat: -1, width: 176 / 3, height: 56 },
+        { name: 'landing_dust', frames: 6, frameRate: 25, repeat: 0, width: 56, height: 40 / 3 },
+        { name: 'ground_slam_wave', frames: 6, frameRate: 1 / 0.055, repeat: 0, width: 96, height: 88 / 3 },
+        { name: 'stone_shield_appear', frames: 8, frameRate: 32, repeat: 0, width: 80 / 3, height: 124 / 3 },
+        { name: 'stone_shield_idle', frames: 8, frameRate: 1000 / 85, repeat: -1, width: 80 / 3, height: 124 / 3 },
+        { name: 'stone_shield_break', frames: 10, frameRate: 1000 / 35, repeat: 0, width: 148 / 3, height: 50 },
+        { name: 'earth_crack', frames: 10, frameRate: 1000 / 38, repeat: 0, width: 224 / 3, height: 80 / 3 },
+        { name: 'earth_block_appear', frames: 10, frameRate: 1000 / 32, repeat: 0 },
         { name: 'earth_block_idle', frames: 1, frameRate: 1, repeat: 0 },
         { name: 'earth_block_crumble', frames: 4, frameRate: 14, repeat: 0 },
         { name: 'checkpoint_spark', frames: 5, frameRate: 12, repeat: 0, width: 16, height: 16 },

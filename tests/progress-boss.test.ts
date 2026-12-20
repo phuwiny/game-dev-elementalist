@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ADVENTURE_ORDER } from '../src/levels';
 import { Progress } from '../src/core/Progress';
 import { BossPhases, isFrontHit } from '../src/core/BossPhases';
 import { SaveStore, type KeyValueStorage } from '../src/core/SaveStore';
@@ -31,6 +32,28 @@ describe('Progress', () => {
     const reloaded = new Progress(order, new SaveStore(() => mem));
     expect(reloaded.isCleared('w1_1')).toBe(true);
     expect(reloaded.spiritList).toEqual([ElementType.Fire]);
+  });
+
+  it('continues a v1.3 save into 2-1 without losing collectibles or requiring a boss replay', () => {
+    const mem = new MemoryStorage();
+    const store = new SaveStore(() => mem);
+    const legacy = new Progress(order, store);
+    legacy.addSpirit(ElementType.Fire);
+    legacy.addFeather('w1_2', 0);
+    legacy.addShards('w1_1', [0, 1, 2]);
+    order.forEach(key => legacy.markCleared(key));
+    const current = new Progress(ADVENTURE_ORDER, store);
+    expect(current.nextLevel()).toBe('w2_1');
+    expect(current.isUnlocked('w2_1')).toBe(true);
+    current.addSpirit(ElementType.Water);
+    const resumed = new Progress(ADVENTURE_ORDER, store);
+    expect(resumed.isCleared('w2_1')).toBe(false);
+    expect(resumed.spiritList).toEqual([ElementType.Fire, ElementType.Water]);
+    resumed.markCleared('w2_1');
+    expect(new Progress(ADVENTURE_ORDER, store).toJSON()).toEqual({
+      cleared: [...order, 'w2_1'], spirits: ['fire', 'water'],
+      shards: { w1_1: [0, 1, 2] }, feathers: { w1_2: [0] },
+    });
   });
 
   it('ignores corrupt save data and can reset', () => {

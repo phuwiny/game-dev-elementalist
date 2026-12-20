@@ -1,44 +1,44 @@
 {
   "player_idle": {
     "atlas": "player",
-    "prefix": "idle_",
-    "frames": 6,
+    "prefix": "idle_cycle_",
+    "frames": 256,
     "frameRate": 8,
     "repeat": -1
   },
   "player_run": {
     "atlas": "player",
     "prefix": "run_",
-    "frames": 4,
-    "frameRate": 8,
+    "frames": 26,
+    "frameRate": 40,
     "repeat": -1
   },
   "player_jump_up": {
     "atlas": "player",
     "prefix": "jump_up_",
-    "frames": 2,
-    "frameRate": 10,
+    "frames": 4,
+    "frameRate": 20,
     "repeat": 0
   },
   "player_jump_peak": {
     "atlas": "player",
     "prefix": "jump_peak_",
-    "frames": 2,
-    "frameRate": 10,
+    "frames": 4,
+    "frameRate": 20,
     "repeat": 0
   },
   "player_fall": {
     "atlas": "player",
     "prefix": "fall_",
-    "frames": 2,
-    "frameRate": 10,
+    "frames": 6,
+    "frameRate": 12,
     "repeat": -1
   },
   "player_land": {
     "atlas": "player",
     "prefix": "land_",
-    "frames": 2,
-    "frameRate": 14,
+    "frames": 8,
+    "frameRate": 66.66666666666667,
     "repeat": 0
   },
   "enemies_w1_moss_slime_idle": {
@@ -198,71 +198,71 @@
   "player_attack_1": {
     "atlas": "player",
     "prefix": "attack_1_",
-    "frames": 4,
-    "frameRate": 16,
+    "frames": 8,
+    "frameRate": 32,
     "repeat": 0
   },
   "player_attack_2": {
     "atlas": "player",
     "prefix": "attack_2_",
-    "frames": 4,
-    "frameRate": 16,
+    "frames": 8,
+    "frameRate": 32,
     "repeat": 0
   },
   "player_attack_3": {
     "atlas": "player",
     "prefix": "attack_3_",
-    "frames": 5,
-    "frameRate": 16,
+    "frames": 10,
+    "frameRate": 32,
     "repeat": 0
   },
   "player_double_jump": {
     "atlas": "player",
     "prefix": "double_jump_",
-    "frames": 4,
-    "frameRate": 14,
+    "frames": 16,
+    "frameRate": 61.53846153846153,
     "repeat": 0
   },
   "player_cast": {
     "atlas": "player",
     "prefix": "cast_",
-    "frames": 4,
-    "frameRate": 12,
+    "frames": 12,
+    "frameRate": 48,
     "repeat": 0
   },
   "player_dash": {
     "atlas": "player",
     "prefix": "dash_",
-    "frames": 3,
-    "frameRate": 16,
+    "frames": 8,
+    "frameRate": 47.05882352941176,
     "repeat": 0
   },
   "player_glide": {
     "atlas": "player",
     "prefix": "glide_",
-    "frames": 4,
-    "frameRate": 10,
+    "frames": 8,
+    "frameRate": 6.666666666666667,
     "repeat": -1
   },
   "player_ground_slam": {
     "atlas": "player",
     "prefix": "ground_slam_",
-    "frames": 5,
-    "frameRate": 14,
+    "frames": 8,
+    "frameRate": 22.22222222222222,
     "repeat": 0
   },
   "player_hurt": {
     "atlas": "player",
     "prefix": "hurt_",
-    "frames": 2,
-    "frameRate": 10,
+    "frames": 4,
+    "frameRate": 16,
     "repeat": 0
   },
   "player_dead": {
     "atlas": "player",
     "prefix": "dead_",
-    "frames": 6,
-    "frameRate": 10,
+    "frames": 10,
+    "frameRate": 16,
     "repeat": 0
   },
   "items_coin_spin": {
@@ -408,22 +408,22 @@
   "fx_slash_1": {
     "atlas": "fx",
     "prefix": "slash_1_",
-    "frames": 3,
-    "frameRate": 20,
+    "frames": 6,
+    "frameRate": 32,
     "repeat": 0
   },
   "fx_slash_2": {
     "atlas": "fx",
     "prefix": "slash_2_",
-    "frames": 3,
-    "frameRate": 20,
+    "frames": 6,
+    "frameRate": 32,
     "repeat": 0
   },
   "fx_slash_3": {
     "atlas": "fx",
     "prefix": "slash_3_",
-    "frames": 3,
-    "frameRate": 20,
+    "frames": 6,
+    "frameRate": 24,
     "repeat": 0
   },
   "fx_hit_spark": {
@@ -443,99 +443,99 @@
   "fx_fireball": {
     "atlas": "fx",
     "prefix": "fireball_",
-    "frames": 4,
-    "frameRate": 12,
+    "frames": 8,
+    "frameRate": 24,
     "repeat": -1
   },
   "fx_fire_burst": {
     "atlas": "fx",
     "prefix": "fire_burst_",
-    "frames": 6,
-    "frameRate": 16,
+    "frames": 10,
+    "frameRate": 26.666666666666668,
     "repeat": 0
   },
   "fx_burn_status": {
     "atlas": "fx",
     "prefix": "burn_status_",
-    "frames": 4,
-    "frameRate": 10,
+    "frames": 8,
+    "frameRate": 16,
     "repeat": -1
   },
   "fx_water_bubble": {
     "atlas": "fx",
     "prefix": "water_bubble_",
-    "frames": 4,
-    "frameRate": 10,
+    "frames": 8,
+    "frameRate": 20,
     "repeat": -1
   },
   "fx_water_splash": {
     "atlas": "fx",
     "prefix": "water_splash_",
-    "frames": 5,
-    "frameRate": 16,
+    "frames": 10,
+    "frameRate": 32,
     "repeat": 0
   },
   "fx_freeze_overlay": {
     "atlas": "fx",
     "prefix": "freeze_overlay_",
-    "frames": 1,
-    "frameRate": 1,
+    "frames": 6,
+    "frameRate": 31,
     "repeat": 0
   },
   "fx_freeze_shatter": {
     "atlas": "fx",
     "prefix": "freeze_shatter_",
-    "frames": 5,
-    "frameRate": 16,
+    "frames": 10,
+    "frameRate": 27.77777777777778,
     "repeat": 0
   },
   "fx_wind_wave": {
     "atlas": "fx",
     "prefix": "wind_wave_",
-    "frames": 5,
-    "frameRate": 16,
+    "frames": 12,
+    "frameRate": 32,
     "repeat": 0
   },
   "fx_dash_trail": {
     "atlas": "fx",
     "prefix": "dash_trail_",
-    "frames": 3,
-    "frameRate": 16,
+    "frames": 12,
+    "frameRate": 44.44444444444444,
     "repeat": 0
   },
   "fx_ground_slam_wave": {
     "atlas": "fx",
     "prefix": "ground_slam_wave_",
     "frames": 6,
-    "frameRate": 16,
+    "frameRate": 18.181818181818183,
     "repeat": 0
   },
   "fx_stone_shield_appear": {
     "atlas": "fx",
     "prefix": "stone_shield_appear_",
-    "frames": 4,
-    "frameRate": 16,
+    "frames": 8,
+    "frameRate": 32,
     "repeat": 0
   },
   "fx_stone_shield_idle": {
     "atlas": "fx",
     "prefix": "stone_shield_idle_",
-    "frames": 1,
-    "frameRate": 1,
-    "repeat": 0
+    "frames": 8,
+    "frameRate": 11.764705882352942,
+    "repeat": -1
   },
   "fx_stone_shield_break": {
     "atlas": "fx",
     "prefix": "stone_shield_break_",
-    "frames": 4,
-    "frameRate": 14,
+    "frames": 10,
+    "frameRate": 28.571428571428573,
     "repeat": 0
   },
   "fx_earth_block_appear": {
     "atlas": "fx",
     "prefix": "earth_block_appear_",
-    "frames": 4,
-    "frameRate": 16,
+    "frames": 10,
+    "frameRate": 31.25,
     "repeat": 0
   },
   "fx_earth_block_idle": {
@@ -563,28 +563,574 @@
     "atlas": "fx",
     "prefix": "element_switch_aura_fire_",
     "frames": 5,
-    "frameRate": 16,
+    "frameRate": 20,
     "repeat": 0
   },
   "fx_element_switch_aura_water": {
     "atlas": "fx",
     "prefix": "element_switch_aura_water_",
     "frames": 5,
-    "frameRate": 16,
+    "frameRate": 20,
     "repeat": 0
   },
   "fx_element_switch_aura_wind": {
     "atlas": "fx",
     "prefix": "element_switch_aura_wind_",
     "frames": 5,
-    "frameRate": 16,
+    "frameRate": 20,
     "repeat": 0
   },
   "fx_element_switch_aura_earth": {
     "atlas": "fx",
     "prefix": "element_switch_aura_earth_",
     "frames": 5,
-    "frameRate": 16,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "player_idle_look": {
+    "atlas": "player",
+    "prefix": "idle_look_",
+    "frames": 10,
+    "frameRate": 8,
+    "repeat": 0
+  },
+  "player_idle_tilt": {
+    "atlas": "player",
+    "prefix": "idle_tilt_",
+    "frames": 10,
+    "frameRate": 8,
+    "repeat": 0
+  },
+  "player_idle_stretch": {
+    "atlas": "player",
+    "prefix": "idle_stretch_",
+    "frames": 10,
+    "frameRate": 8,
+    "repeat": 0
+  },
+  "player_idle_yawn": {
+    "atlas": "player",
+    "prefix": "idle_yawn_",
+    "frames": 10,
+    "frameRate": 8,
+    "repeat": 0
+  },
+  "player_victory": {
+    "atlas": "player",
+    "prefix": "victory_",
+    "frames": 16,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "player_cast_water": {
+    "atlas": "player",
+    "prefix": "cast_water_",
+    "frames": 12,
+    "frameRate": 48,
+    "repeat": 0
+  },
+  "player_cast_wind": {
+    "atlas": "player",
+    "prefix": "cast_wind_",
+    "frames": 12,
+    "frameRate": 48,
+    "repeat": 0
+  },
+  "player_cast_earth": {
+    "atlas": "player",
+    "prefix": "cast_earth_",
+    "frames": 12,
+    "frameRate": 48,
+    "repeat": 0
+  },
+  "spirits_burnil_curious": {
+    "atlas": "spirits",
+    "prefix": "burnil_curious_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_burnil_cheer": {
+    "atlas": "spirits",
+    "prefix": "burnil_cheer_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_burnil_surprise": {
+    "atlas": "spirits",
+    "prefix": "burnil_surprise_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_burnil_worry": {
+    "atlas": "spirits",
+    "prefix": "burnil_worry_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_burnil_idle": {
+    "atlas": "spirits",
+    "prefix": "burnil_idle_",
+    "frames": 8,
+    "frameRate": 8,
+    "repeat": -1
+  },
+  "spirits_burnil_cast": {
+    "atlas": "spirits",
+    "prefix": "burnil_cast_",
+    "frames": 8,
+    "frameRate": 24,
+    "repeat": 0
+  },
+  "spirits_wata_curious": {
+    "atlas": "spirits",
+    "prefix": "wata_curious_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_wata_cheer": {
+    "atlas": "spirits",
+    "prefix": "wata_cheer_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_wata_surprise": {
+    "atlas": "spirits",
+    "prefix": "wata_surprise_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_wata_worry": {
+    "atlas": "spirits",
+    "prefix": "wata_worry_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_wata_idle": {
+    "atlas": "spirits",
+    "prefix": "wata_idle_",
+    "frames": 12,
+    "frameRate": 10,
+    "repeat": -1
+  },
+  "spirits_wata_cast": {
+    "atlas": "spirits",
+    "prefix": "wata_cast_",
+    "frames": 8,
+    "frameRate": 24,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_curious": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_curious_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_cheer": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_cheer_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_surprise": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_surprise_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_worry": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_worry_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_idle": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_idle_",
+    "frames": 12,
+    "frameRate": 12,
+    "repeat": -1
+  },
+  "spirits_hd_valvaliz_cast": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_cast_",
+    "frames": 8,
+    "frameRate": 24,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_curious": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_curious_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_cheer": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_cheer_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_surprise": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_surprise_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_worry": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_worry_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_idle": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_idle_",
+    "frames": 12,
+    "frameRate": 11,
+    "repeat": -1
+  },
+  "spirits_hd_eathy_cast": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_cast_",
+    "frames": 8,
+    "frameRate": 24,
+    "repeat": 0
+  },
+  "player_idle_base": {
+    "atlas": "player",
+    "prefix": "idle_",
+    "frames": 12,
+    "frameRate": 6,
+    "repeat": -1
+  },
+  "player_air_attack": {
+    "atlas": "player",
+    "prefix": "air_attack_",
+    "frames": 8,
+    "frameRate": 32,
+    "repeat": 0
+  },
+  "fx_double_jump_wind": {
+    "atlas": "fx",
+    "prefix": "double_jump_wind_",
+    "frames": 8,
+    "frameRate": 22.22222222222222,
+    "repeat": 0
+  },
+  "fx_glide_wind": {
+    "atlas": "fx",
+    "prefix": "glide_wind_",
+    "frames": 24,
+    "frameRate": 20,
+    "repeat": -1
+  },
+  "fx_glide_leaves": {
+    "atlas": "fx",
+    "prefix": "glide_leaves_",
+    "frames": 24,
+    "frameRate": 20,
+    "repeat": -1
+  },
+  "fx_landing_dust": {
+    "atlas": "fx",
+    "prefix": "landing_dust_",
+    "frames": 6,
+    "frameRate": 25,
+    "repeat": 0
+  },
+  "fx_fire_tail": {
+    "atlas": "fx",
+    "prefix": "fire_tail_",
+    "frames": 8,
+    "frameRate": 24,
+    "repeat": -1
+  },
+  "fx_water_bounce": {
+    "atlas": "fx",
+    "prefix": "water_bounce_",
+    "frames": 10,
+    "frameRate": 38.46153846153846,
+    "repeat": 0
+  },
+  "player_guard_raise": {
+    "atlas": "player",
+    "prefix": "guard_raise_",
+    "frames": 4,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "player_guard_walk": {
+    "atlas": "player",
+    "prefix": "guard_walk_",
+    "frames": 8,
+    "frameRate": 14.285714285714286,
+    "repeat": -1
+  },
+  "fx_earth_crack": {
+    "atlas": "fx",
+    "prefix": "earth_crack_",
+    "frames": 10,
+    "frameRate": 26.31578947368421,
+    "repeat": 0
+  },
+  "motion_run_stop": {
+    "atlas": "motion",
+    "prefix": "run_stop_",
+    "frames": 8,
+    "frameRate": 33.333333333333336,
+    "repeat": 0
+  },
+  "motion_turn_around": {
+    "atlas": "motion",
+    "prefix": "turn_around_",
+    "frames": 8,
+    "frameRate": 47.61904761904762,
+    "repeat": 0
+  },
+  "motion_edge_balance": {
+    "atlas": "motion",
+    "prefix": "edge_balance_",
+    "frames": 8,
+    "frameRate": 7.30593607305936,
+    "repeat": 0
+  },
+  "motion_air_attack_2": {
+    "atlas": "motion",
+    "prefix": "air_attack_2_",
+    "frames": 8,
+    "frameRate": 32,
+    "repeat": 0
+  },
+  "motion_air_attack_3": {
+    "atlas": "motion",
+    "prefix": "air_attack_3_",
+    "frames": 10,
+    "frameRate": 32,
+    "repeat": 0
+  },
+  "sword_skid": {
+    "atlas": "sword",
+    "prefix": "skid_",
+    "frames": 10,
+    "frameRate": 33.333333333333336,
+    "repeat": 0
+  },
+  "sword_slash_1": {
+    "atlas": "sword",
+    "prefix": "slash_1_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_air_slash_1": {
+    "atlas": "sword",
+    "prefix": "air_slash_1_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_spark_1": {
+    "atlas": "sword",
+    "prefix": "spark_1_",
+    "frames": 8,
+    "frameRate": 40.98360655737705,
+    "repeat": 0
+  },
+  "sword_slash_2": {
+    "atlas": "sword",
+    "prefix": "slash_2_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_air_slash_2": {
+    "atlas": "sword",
+    "prefix": "air_slash_2_",
+    "frames": 10,
+    "frameRate": 54.054054054054056,
+    "repeat": 0
+  },
+  "sword_spark_2": {
+    "atlas": "sword",
+    "prefix": "spark_2_",
+    "frames": 8,
+    "frameRate": 40.98360655737705,
+    "repeat": 0
+  },
+  "sword_slash_3": {
+    "atlas": "sword",
+    "prefix": "slash_3_",
+    "frames": 12,
+    "frameRate": 35.82089552238806,
+    "repeat": 0
+  },
+  "sword_air_slash_3": {
+    "atlas": "sword",
+    "prefix": "air_slash_3_",
+    "frames": 12,
+    "frameRate": 35.82089552238806,
+    "repeat": 0
+  },
+  "sword_spark_3": {
+    "atlas": "sword",
+    "prefix": "spark_3_",
+    "frames": 8,
+    "frameRate": 40.98360655737705,
+    "repeat": 0
+  },
+  "spirits_burnil_fly": {
+    "atlas": "spirits",
+    "prefix": "burnil_fly_",
+    "frames": 8,
+    "frameRate": 13.333333333333334,
+    "repeat": -1
+  },
+  "spirits_burnil_brake": {
+    "atlas": "spirits",
+    "prefix": "burnil_brake_",
+    "frames": 10,
+    "frameRate": 41.666666666666664,
+    "repeat": 0
+  },
+  "spirits_burnil_turn": {
+    "atlas": "spirits",
+    "prefix": "burnil_turn_",
+    "frames": 5,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_burnil_reply": {
+    "atlas": "spirits",
+    "prefix": "burnil_reply_",
+    "frames": 12,
+    "frameRate": 14.285714285714286,
+    "repeat": 0
+  },
+  "spirits_burnil_blink": {
+    "atlas": "spirits",
+    "prefix": "burnil_blink_",
+    "frames": 1,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "spirits_wata_fly": {
+    "atlas": "spirits",
+    "prefix": "wata_fly_",
+    "frames": 8,
+    "frameRate": 17.204301075268816,
+    "repeat": -1
+  },
+  "spirits_wata_brake": {
+    "atlas": "spirits",
+    "prefix": "wata_brake_",
+    "frames": 12,
+    "frameRate": 21.428571428571427,
+    "repeat": 0
+  },
+  "spirits_wata_turn": {
+    "atlas": "spirits",
+    "prefix": "wata_turn_",
+    "frames": 7,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_wata_reply": {
+    "atlas": "spirits",
+    "prefix": "wata_reply_",
+    "frames": 16,
+    "frameRate": 19.047619047619047,
+    "repeat": 0
+  },
+  "spirits_wata_blink": {
+    "atlas": "spirits",
+    "prefix": "wata_blink_",
+    "frames": 1,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_fly": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_fly_",
+    "frames": 8,
+    "frameRate": 17.204301075268816,
+    "repeat": -1
+  },
+  "spirits_hd_valvaliz_brake": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_brake_",
+    "frames": 12,
+    "frameRate": 20.689655172413794,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_turn": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_turn_",
+    "frames": 7,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_reply": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_reply_",
+    "frames": 16,
+    "frameRate": 18.39080459770115,
+    "repeat": 0
+  },
+  "spirits_hd_valvaliz_blink": {
+    "atlas": "spirits_hd",
+    "prefix": "valvaliz_blink_",
+    "frames": 1,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_fly": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_fly_",
+    "frames": 8,
+    "frameRate": 17.204301075268816,
+    "repeat": -1
+  },
+  "spirits_hd_eathy_brake": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_brake_",
+    "frames": 12,
+    "frameRate": 18.75,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_turn": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_turn_",
+    "frames": 7,
+    "frameRate": 20,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_reply": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_reply_",
+    "frames": 16,
+    "frameRate": 19.51219512195122,
+    "repeat": 0
+  },
+  "spirits_hd_eathy_blink": {
+    "atlas": "spirits_hd",
+    "prefix": "eathy_blink_",
+    "frames": 1,
+    "frameRate": 10,
     "repeat": 0
   }
 }

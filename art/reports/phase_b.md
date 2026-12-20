@@ -282,3 +282,117 @@ Pinz rejected the pixel-cleanup experiment and chose the original approved comba
 ## Core asset completion — 4 November 2026
 
 The remaining core sprite set is delivered: 281 frames across spirits, objects, items, FX and UI plus the HUD bitmap font. See [completion report](2026-11-04_core_assets_complete.md) for coverage, validation, integration notes and review links. Earlier pending-core statements are superseded by this report. World 2–5 and title art are separate phases.
+
+## 2026-12-12 — Aclaire Run V3 · Agile Sprint
+
+Pinz approved option A for Run. [Animation comparison](../previews/phase_b/2026-12-12_agile_sprint.gif) shows main at left and Agile Sprint at right. [Right](../previews/phase_b/2026-12-12_run_v3_d.png) and [left](../previews/phase_b/2026-12-12_run_v3_a.png) captures are from the branch in Chrome.
+
+- Replaced the four run frames and added twelve in art/frames/player. Repacked public/assets/sprites/player/player.png and player.json with 71 frames and changed only player_run in public/assets/animations.json.
+- Run uses 16 frames at 32 fps with a 500 ms loop, 128×128 frames and the original bottom-center pivot. The two steps alternate every eight frames. All 16 frames match the approved sprint prototype pixel for pixel. The other 55 match main dd8e335, including Idle and Dash.
+- Updated the two tools/art player tests to check approved pixel hashes, the full atlas count and both ground contact and airborne phases. The earlier movement-only checks used a superseded Idle seed and assumed the player atlas contained movement frames alone.
+- All 13 tools/art tests passed. Asset validation passed with 0 errors. Chrome on the dev server loaded the production files for 1-1 and switched between Idle, Run right, Idle, Run left and Idle.
+- Scope assumption: approval covers only Run. The former four-frame run remains in Git at dd8e335. No changes to physics, hitboxes or game code.
+- Integration note: src/assets/manifest.ts still has the four-frame fallback at 8 fps. The game uses the validated JSON override. Claude can align that fallback if desired. No open art decisions for this change.
+
+## 2026-12-13 Aclaire motion and spirit reactions
+
+This delivery expands the earlier Run V3 scope after preview approval. The 71-frame count and Run-only comparison above describe the previous commit.
+
+### Delivered assets
+
+- Repacked public/assets/sprites/player/player.png and its JSON with 190 frames, including the approved 16-frame Agile Sprint. Updated the existing movement, combat, hurt and defeat clips. The atlas includes 80 frames reserved for new triggers.
+- Added four expressions for each of Burnil, Wata, Valvaliz and Eathy. The spirits and spirits/hd atlases retain their respective 32 and 64 px frame sizes. Both render at 32 px in the game. Idle loops at 6 frames at 8 fps. Cast plays 4 frames at 12 fps.
+- Updated the fx atlas for three slash clips (6 frames each at 32, 32 and 24 fps) and four switch auras (5 frames at 20 fps). Updated public/assets/animations.json and PNG sources in art/frames. The validator now checks both spirit atlases independently.
+- Serve the repository root over HTTP and open art/previews/phase_b/2026-12-13_motion/index.html for ten simulated interactions. The folder includes a reaction sheet, a victory preview and gameplay captures.
+
+### Runtime handoff for Claude
+
+Existing keys use the animation overrides. New keys require registration in src/assets/manifest.ts and new triggers in the player and companion logic. Extend SpiritAction in src/assets/spirits.ts. No source code, collision or damage changes in this delivery.
+
+- Suggested idle thresholds in seconds are 5 for player_idle_look, 10 for player_idle_tilt, 15 for player_idle_stretch and 30 for player_idle_yawn. Each plays 10 frames at 8 fps. Interrupt on player input.
+- Play player_victory (16 frames at 12 fps) on stage clear. Select player_cast_water, player_cast_wind or player_cast_earth by active element. The current player_cast is the fire animation for all elements. Each cast takes 250 ms.
+- Use spirits_{burnil,wata}_ or spirits_hd_{valvaliz,eathy}_ with curious during idle, cheer on victory, surprise on impact and worry on low health or defeat. These are proposed event mappings. Each reaction plays once for 6 frames at 12 fps. Return to idle afterwards.
+
+### Verification
+
+- All 15 tools/art tests passed including source comparisons for spirit frames. tools/validate_assets.py passed with 0 errors.
+- Chrome on npm run dev loaded 1-1 and Elements Lab. Checked movement, landing, all three attack effects, element switching and casting. Used the damage hook for hurt and defeat. Confirmed all four companions in the lab. No JavaScript errors observed.
+- The standalone preview passed 101 timeline positions per scenario across ten scenarios. Special idle, victory, per-element player casting and companion reactions were verified in preview only.
+
+### 2026-12-13 Standing proportions
+
+Aligned idle_tilt, idle_look, idle_stretch and idle_yawn with the existing Idle. The four 10-frame sequences now use idle_000 at both ends and an intermediate stance while bringing the feet together. The ground line stays at y=127. All 150 other atlas frames retain their original RGBA values. Timing and triggers are unchanged.
+
+[Comparison, original above and adjusted below](../previews/phase_b/2026-12-13_motion/2026-12-13_standing_comparison.png)
+
+Chrome preview sampled 101 positions in each of the four poses and base Idle without script errors. The special poses still require gameplay triggers.
+
+### 2026-12-13 Gameplay integration of standing poses
+
+The four special idle triggers described above are now implemented through player_idle. No separate gameplay triggers are needed for these four poses. Victory, per-element casts and spirit reactions remain separate handoff items.
+
+- After repacking the player atlas, run `python tools/art/build_idle_cycle.py` before validation. The script adds 256 timeline references to existing atlas rectangles without duplicating pixels. The validator requires identical original Idle metadata for every reference.
+- The 32-second loop plays look, tilt, stretch and yawn at seconds 5, 10, 15 and 30. Leaving Idle interrupts the sequence. Returning starts at the beginning.
+- Verified in Chrome on 1-1 Ember Trail. Captured idle_cycle_043, 083, 123 and 243. Pressing Right during yawn switched to player_run and releasing it restarted player_idle. No script errors.
+- [Gameplay captures in timeline order](../previews/phase_b/2026-12-13_motion/2026-12-13_idle_ingame.png)
+
+### 2026-12-13 Runtime integration of reactions, casting and victory
+
+Pinz approved a scoped exception for these three features in src/ and tests/. This supersedes the earlier handoff for these features.
+
+- Companion reactions follow the Idle cycle. Looking and tilting trigger curiosity. Stretching triggers cheering. Yawning triggers a sleepy nod with the existing Idle face. Damage triggers surprise, followed by worry at 40% HP or lower. Casting and surprise take priority over idle reactions.
+- The power initiating a cast selects the player's animation for 250 ms. Wind dash, earth slam and shield keep their original movement logic.
+- At the goal the companion moves beside the player and cheers. StageClearScene waits for player_victory to finish. Clearing without a companion also works.
+- Chrome, 1-1 Ember Trail, local test profile. Used ?unlock and keys 1–4 and K for all four casts. Observed all four timed idle interactions. Used the damage hook and moved the player to the goal for repeatable checks. Repeated without unlock by walking into the flag from nearby. No JavaScript errors. This was a targeted integration run, not a full campaign playthrough.
+- npm run check passed with 174 tests and a successful production build. All 15 art tests passed. Asset validation reported 0 errors.
+- [Gameplay captures](../previews/phase_b/2026-12-13_motion/2026-12-13_interactions.png)
+
+## 2026-12-13 Air Attack, Double Jump and ground combo
+
+Pinz approved the scoped game and test changes for these actions on top of main d1bacc2. The previous idle, casting, victory and companion work stays intact.
+
+- Replaced the 26 ground attack frames (8, 8, 10) at 32 fps and added the approved 8-frame airborne opener with the quieter breathing expression. Player selects the opener at the start of step 1. Steps 2 and 3 continue to use the shared combo poses. Damage, input windows, movement, physics and collision sizes are unchanged.
+- The 16-frame Double Jump uses the existing 260 ms window. The separate 8-frame green wind ring stays at the launch point for 360 ms. The game renders its 144 × 80 source at player density in the FX atlas.
+- Source PNGs are in art/frames/player and art/frames/fx. The player atlas has 210 physical frames plus 256 idle aliases. Regenerate the aliases with tools/art/build_idle_cycle.py after packing the player atlas. Updated public/assets/animations.json and both atlas pairs. Preserve the center origin of the FX frames.
+- npm run check passed (174 tests, TypeScript and production build). The 16 art tests include decoded pixel comparisons against the six preview strips. Asset validation passed with 0 errors.
+- Playwright for Node with Chrome on 1-1, normal and low resolution, using ?unlock in a test profile. Verified Space then J, Double Jump then J, landing, ground combo steps 1–3, 11 × 31 body size and wind cleanup. Python Playwright was unavailable, so the modified Python E2E suite was not run directly. The new keyboard sequences were exercised through Node.
+- [Gameplay captures from 1-1](../previews/phase_b/2026-12-13_air_attack/2026-12-13_actions.png)
+
+## 2026-12-13 Dash, Glide, Ground Slam and Landing
+
+Built on the Air Attack branch at f2b1356 (PR #38). Pinz approved the four actions and scoped runtime and test changes.
+
+- Integrated eight approved poses per action. Dash runs for 170 ms with a fading ribbon and afterimages. Glide loops over 1.2 seconds between wind and leaf layers.
+- Ground Slam holds pose 4 until contact and plays poses 5-8 during the 180 ms recovery. The two Landing anticipation poses depend on the distance to the surface. Contact triggers dust and the remaining six poses over 90 ms. Short drops can skip anticipation poses. No changes to energy costs, movement speed or damage.
+- Player atlas contains 226 frames plus 256 idle aliases. FX contains 185 frames. Pack both at width 2048, omit the pivot on FX, then run tools/art/build_idle_cycle.py.
+- Asset validation passed with zero errors. TypeScript, 174 Vitest tests, production build and 16 art tests passed. Chrome via Node Playwright exercised keyboard input on 1-1 with unlock at normal and low resolution. Verified the 11 x 31 body, Glide looping, dash transition, slam contact on a longer drop and FX cleanup. Python E2E was updated but was not run directly.
+- [In-game captures of the four actions](../previews/phase_b/2026-12-13_mobility/2026-12-13_game.png)
+
+## 2026-12-13 Fire and Water
+
+Pinz approved the two elemental casts, their companion and projectile effects, and the corresponding runtime and test changes on main 1304377.
+
+- Aclaire uses 12 frames at 48 fps for each 250 ms cast. Burnil and Wata use 8 frames at 24 fps. Wind and earth retain their original timing.
+- Added a fire tail, launch sparks, glow, small trailing bubbles and bounce droplets. Each projectile loops over 8 frames. Fire burst, splash, bounce and shatter use 10 frames each. Burning loops through 8 frames and the 6-frame ice overlay holds until thaw.
+- The new projectile frames are 48 pixels wide in a mixed-density atlas. Both shots display at 16 by 16 world pixels and keep a 10 by 10 collision body. Damage, costs, cooldowns and trajectories were unchanged.
+- Source PNGs are in art/frames. Repack player and fx at width 2048 and spirits at width 512. Preserve the player foot pivot, center the spirits and omit FX pivots. Rebuild the idle aliases after packing. Unrelated frame pixels were compared against main.
+- TypeScript, all 175 Vitest tests, production build, 16 art tests and asset validation passed. Node Playwright in Chrome on level 1-1 tested right-facing casts at normal resolution and left-facing casts at low resolution. A stationary slime with extra HP in the test session allowed inspection of burn, freezing and thaw. No projectile or FX sprites remained after the tests.
+- [In-game captures](../previews/phase_b/2026-12-13_fire_water/2026-12-13_game.png)
+
+## 2026-12-16 Wind and Earth
+
+Pinz approved the Wind and Earth previews and scoped runtime and test changes against main 855c13c.
+
+- Aclaire casts in 12 frames over 250 ms. Valvaliz and Eathy cast in 8 frames at 24 fps. A gust shows 12 frames with a 65 ms visual lead-in while its existing push still applies immediately.
+- On a tap, the earth block is solid immediately. A faint footprint shows the collision area before the 10-frame crack and block effects. The block is 32 by 32 world pixels. On a hold, the guard uses four raise poses, eight walk poses and a reversed lowering motion. The shield uses eight assembly frames, eight looping rune frames and ten break frames.
+- The 111 decoded preview frames match their packed rectangles. Unrelated frames are pixel-identical to main. Pack player at 2048 with idle aliases, spirits/hd at 512 with centered pivots and fx at 2048 with --by-height and no pivots. The FX sheet is 2048 by 2026, close to the 2048 limit.
+- Validation passed with no errors. TypeScript, 176 Vitest tests, production build and 16 art tests passed. Node Playwright with Chrome exercised level 1-1 in normal and low resolution, including movement in both directions, changing elements, short holds, depletion, repeated block placement and cleanup. Test setup repositioned the player and adjusted energy for edge cases. The player body remained 11 by 31.
+- [In-game captures](../previews/phase_b/2026-12-16_wind_earth/2026-12-16_game.png)
+
+## 2026-12-17 Sword combat and ground motion
+
+- Integrated the three approved v2 clips and Sword Combat from the December 16 previews. Run Stop lasts 240 ms, Turn Around 168 ms and Edge Balance 1,095 ms. The ledge reaction plays once and yields to input. The unfinished Idle Master experiment is excluded.
+- The original ground attacks and aerial opener retain their existing art. Airborne steps two and three add 18 frames. Slashes follow the facing direction, sparks use the target centre and contact holds the pose for 35, 45 or 75 ms. Damage, combo windows and physics are unchanged.
+- All 140 new frames match their source strips after accounting for Turn Around's horizontal reflection. It uses the destination direction for mirroring. Repack art/frames/motion into sprites/player/motion at width 1536 and art/frames/sword into sprites/fx/sword at 2048, both with --by-height. Omit pivots from sword.json so hit sparks stay centred while skid and slash origins are set in the scene.
+- Asset validation, 16 art tests, TypeScript, 184 Vitest tests and the production build passed. Chrome on 1-1 exercised stop, reversal after neutral input, ledge recovery, grounded and aerial combos. The test repositioned the player and held a target in range for all three hits. HP went from 12 to 8, all 24 spark frames played, the body remained 11 by 31 and no sword effects remained.
+- [In-game captures](../previews/phase_b/2026-12-17_sword_motion/2026-12-17_game.png)

@@ -29,7 +29,7 @@ export function registerAnimations(scene: Phaser.Scene, overrides: unknown): voi
       for (let i = 0; i < count; i += 1) {
         const name = prefix.endsWith('_') ? frameName(prefix.slice(0, -1), i) : `${prefix}${i}`;
         const key = atlasTextureFor(scene.textures, atlas.key, name);
-        if (scene.textures.get(key).has(name)) frames.push({ key, frame: name });
+        if (scene.textures.get(key).has(name)) frames.push({ key, frame: name, duration: def.frameDurations?.[i] ?? 0 });
       }
       if (frames.length === 0) {
         console.warn(`[animations] "${key}" has no frames in atlas "${atlas.key}"`);
