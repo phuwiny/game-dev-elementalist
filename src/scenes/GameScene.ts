@@ -867,6 +867,26 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     });
   }
 
+  // Keep patrols away from respawns even before a shrine is lit. These zones
+  // collide only with enemies, so players and projectiles can cross freely.
+  private buildPatrolLimits(): void {
+    if (!this.def.key.startsWith('w1_')) return;
+
+    const limits = this.physics.add.staticGroup();
+    for (const point of [this.level.player, ...this.level.checkpoints]) {
+      const { x, y } = this.footOf(point);
+      limits.add(this.add.zone(x, y - TILE_SIZE, 4 * TILE_SIZE, 2 * TILE_SIZE));
+    }
+
+    // The arena door is open until the player enters, including after a death.
+    if (this.arenaGate) {
+      const height = this.level.height * TILE_SIZE;
+      const gate = this.arenaGate.bounds;
+      limits.add(this.add.zone(gate.centerX, height / 2, gate.width, height));
+    }
+    this.physics.add.collider(this.enemies, limits);
+  }
+
   private buildColliders(): void {
     const frozenWater = (_a: unknown, w: unknown) => this.waterOf(w)?.frozen === true;
     // ตกน้ำเมื่อกลางตัวอยู่เหนือช่องน้ำที่ไม่แข็งและจมลงไปแล้ว ไม่ใช่แค่ขอบตัวแตะช่องข้างๆ
@@ -894,6 +914,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     );
 
     // ศัตรู
+    this.buildPatrolLimits();
     this.physics.add.collider(this.enemies, this.layer);
     this.physics.add.collider(this.enemies, this.solids);
     this.physics.add.collider(this.enemies, this.oneWays);
