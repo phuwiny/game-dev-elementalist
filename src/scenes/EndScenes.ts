@@ -6,6 +6,7 @@ import { useUiCamera } from '../ui/screen';
 import type { Vitals } from '../core/Vitals';
 import { REGISTRY_VITALS } from './BootScene';
 import { REGISTRY_LEVEL } from './GameScene';
+import { FIRST_SEED } from '../levels/firstSeed';
 import { isAdventure } from '../levels';
 import { sfx } from '../systems/Sfx';
 import { music } from '../systems/Music';
@@ -97,7 +98,11 @@ export class StageClearScene extends Phaser.Scene {
     if (adventure) {
       const next = data.next ?? null;
       const buttons = keyButtons(this, 222, next ? 'Next stage' : 'World Map', 'World Map');
-      if (!next) this.add.text(cx, 292, 'World 1 complete! More worlds coming soon.', textStyle(10, PALETTE.wind)).setOrigin(0.5);
+      if (next === FIRST_SEED.key) {
+        this.add.text(cx, 292, 'Tidal Caverns  /  ' + FIRST_SEED.name, textStyle(12, PALETTE.water3)).setOrigin(0.5);
+      } else if (!next) {
+        this.add.text(cx, 292, 'More stages coming soon.', textStyle(10, PALETTE.wind)).setOrigin(0.5);
+      }
       kb?.once('keydown-ENTER', () => {
         buttons.enter.setState('pressed');
         sfx.play('menu');

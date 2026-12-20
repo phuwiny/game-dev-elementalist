@@ -6,8 +6,8 @@ import { ADVENTURE_LEVELS } from '../src/levels';
 const record = (shards: Record<string, number[]>): ShardRecord => ({ collectedShards: (level) => shards[level] ?? [] });
 
 describe('Gallery', () => {
-  it('has one image per adventure level, each under assets/gallery', () => {
-    expect(GALLERY_IMAGES.map((g) => g.level)).toEqual(ADVENTURE_LEVELS.map((l) => l.key));
+  it('has one image per Ember Woods level, each under assets/gallery', () => {
+    expect(GALLERY_IMAGES.map((g) => g.level)).toEqual(ADVENTURE_LEVELS.filter(l => l.key.startsWith('w1_')).map(l => l.key));
     for (const g of GALLERY_IMAGES) expect(g.png).toBe(`assets/gallery/${g.key}.png`);
     expect(new Set(GALLERY_IMAGES.map((g) => g.key)).size).toBe(GALLERY_IMAGES.length);
   });

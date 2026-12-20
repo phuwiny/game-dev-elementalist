@@ -20,6 +20,8 @@ import { ThornBeetle } from '../entities/enemies/ThornBeetle';
 import { BrambleKing, type BossHost } from '../entities/bosses/BrambleKing';
 import { SpiritCompanion, SPIRIT_NAMES, spiritKey } from '../entities/SpiritCompanion';
 import type { ElementWorld } from '../elements/ElementPowers';
+import { FIRST_SEED } from '../levels/firstSeed';
+import { showFirstSeed } from '../ui/firstSeed';
 import { InputManager } from '../systems/InputManager';
 import { ElementSystem } from '../systems/ElementSystem';
 import { sfx } from '../systems/Sfx';
@@ -235,12 +237,18 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.buildGoal();
     this.buildBoss();
     this.buildColliders();
+    if (def.key === FIRST_SEED.key) {
+      showFirstSeed(this, this.layer, this.elements, this.puzzleObjects, () => this.oneWays.getLength() > 0);
+    }
 
     // ภูตที่มีตั้งแต่เริ่ม: ตามโลกใน GDD + ที่ได้แล้วในโหมดผจญภัย
     const owned = new Set<ElementType>(def.startSpirits ?? []);
     if (isAdventure(def.key)) for (const el of this.progress.spiritList) owned.add(el);
-    if (new URLSearchParams(window.location.search).has('unlock')) for (const el of ELEMENT_ORDER) owned.add(el);
-    for (const el of ELEMENT_ORDER) if (owned.has(el)) this.unlockSpirit(el, false);
+    const unlockAll = new URLSearchParams(window.location.search).has('unlock');
+    if (unlockAll) for (const el of ELEMENT_ORDER) owned.add(el);
+    // Unlock selects the last spirit. Replaying Ember Woods should still start on fire.
+    const order = !unlockAll && def.key.startsWith('w1_') ? [...ELEMENT_ORDER].reverse() : ELEMENT_ORDER;
+    for (const el of order) if (owned.has(el)) this.unlockSpirit(el, false);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, worldW, worldH);
@@ -634,6 +642,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
   private buildSpiritPickup(o: LevelObject): void {
     const element = ELEMENT_ORDER[o.slot ?? 0];
+    if (isAdventure(this.def.key) && this.progress.spiritList.includes(element)) return;
     const pos = this.centerOf(o);
     // scale ตาม density ของภูตตนนั้น ต้องตั้งก่อนสร้าง body (body ใช้ displayWidth)
     const sprite = addSpiritSprite(this, pos.x, pos.y, spiritKey(element)).setDepth(3);

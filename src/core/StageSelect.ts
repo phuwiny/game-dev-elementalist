@@ -19,6 +19,8 @@ export interface WorldDef {
   /** เลขโลก 1–5 */
   index: number;
   name: string;
+  /** Override the normal quota for worlds without collectible shards yet. */
+  shardsPerStage?: number;
   stages: readonly StageDef[];
 }
 
@@ -76,9 +78,10 @@ export function shardSlots(stage: StageDef, progress: StageProgress, perStage: n
 
 /** Spirit Shard ที่เก็บแล้วในโลกนี้ / ทั้งหมดของโลก (3 ต่อด่าน รวมด่านที่ยังไม่มีข้อมูล) */
 export function worldShards(world: WorldDef, progress: StageProgress, perStage: number): { have: number; total: number } {
+  if (world.shardsPerStage === 0) return { have: 0, total: 0 };
   let have = 0;
   for (const s of world.stages) if (s.level) have += progress.collectedShards(s.level).length;
-  return { have, total: world.stages.length * perStage };
+  return { have, total: world.stages.length * (world.shardsPerStage ?? perStage) };
 }
 
 /** ตำแหน่งของด่านใน Stage Select (โลก, ลำดับในโลก) */
