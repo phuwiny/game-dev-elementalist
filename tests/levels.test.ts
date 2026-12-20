@@ -10,7 +10,8 @@ import { ADVENTURE_LEVELS } from '../src/levels';
 const load = (file: string) => JSON.parse(readFileSync(new URL(`../public/${file}`, import.meta.url), 'utf8')) as TiledMap;
 
 describe('World 1 Tiled maps', () => {
-  for (const def of ADVENTURE_LEVELS) {
+  const world1 = ADVENTURE_LEVELS.filter(def => def.key.startsWith('w1_'));
+  for (const def of world1) {
     it(`${def.key} parses and passes the single-jump lint`, () => {
       const level = parseTiledMap(load(def.map!));
       expect(lintLevel(level, SINGLE_JUMP_RULES)).toEqual([]);
@@ -19,7 +20,7 @@ describe('World 1 Tiled maps', () => {
   }
 
   it('each World 1 level hides three Spirit Shards (slots 0-2) in empty, unique cells', () => {
-    for (const def of ADVENTURE_LEVELS) {
+    for (const def of world1) {
       const level = parseTiledMap(load(def.map!));
       expect(level.shards.map((x) => x.slot).sort(), def.key).toEqual([0, 1, 2]);
       const cells = new Set(level.shards.map((x) => `${x.col},${x.row}`));
@@ -35,7 +36,7 @@ describe('World 1 Tiled maps', () => {
 
   it('each World 1 level has two Spirit Orbs and the world has one 1UP Feather, hidden high in 1-2', () => {
     let feathers = 0;
-    for (const def of ADVENTURE_LEVELS) {
+    for (const def of world1) {
       const level = parseTiledMap(load(def.map!));
       expect(level.orbs.length, def.key).toBe(2);
       feathers += level.feathers.length;
