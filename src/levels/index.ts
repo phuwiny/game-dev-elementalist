@@ -1,3 +1,4 @@
+import { FROZEN_PASSAGE } from './frozenPassage';
 import { ElementType } from '../core/Element';
 import type { WorldDef } from '../core/StageSelect';
 import { GRAYBOX_LEVEL } from './graybox';
@@ -29,6 +30,7 @@ export const ADVENTURE_LEVELS: readonly LevelDef[] = [
     boss: 'bramble_king',
   },
   FIRST_SEED,
+  FROZEN_PASSAGE,
 ];
 
 /**
@@ -51,7 +53,7 @@ export const WORLDS: readonly WorldDef[] = [
     shardsPerStage: 0,
     stages: [
       { code: '2-1', name: 'The First Seed', level: FIRST_SEED.key },
-      { code: '2-2' },
+      { code: '2-2', name: 'Frozen Passage', level: FROZEN_PASSAGE.key },
       { code: '2-3', boss: 'Magma Serpent' },
     ],
   },
