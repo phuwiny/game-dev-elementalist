@@ -85,31 +85,27 @@ def validate(root: Path, master: set, v4: set) -> list[str]:
         if rel.parts[0] == "tilesets" and len(colors) > 24:
             fail(path, f"tileset uses {len(colors)} colors; limit 24")
         if rel.parts[0] == "tilesets":
-            if image.width != 288 or image.height % 18 != 0 or image.height < 18:
-                fail(path, f"tileset size {image.size} does not fit 16 columns with margin=1, spacing=2")
+            density = {288: 1, 864: 3}.get(image.width)
+            if not density or image.height < 18 or image.height % (18 * density):
+                fail(path, f"invalid tileset dimensions {image.size}")
             else:
-                rows = image.height // 18
+                pitch = 18 * density
                 pixels = image.load()
-                extrude_ok = True
-                for row in range(rows):
-                    for col in range(16):
-                        x, y = 1 + col * 18, 1 + row * 18
-                        for dx in range(16):
-                            if pixels[x + dx, y - 1] != pixels[x + dx, y] or pixels[x + dx, y + 16] != pixels[x + dx, y + 15]:
-                                extrude_ok = False
-                                break
-                        for dy in range(16):
-                            if pixels[x - 1, y + dy] != pixels[x, y + dy] or pixels[x + 16, y + dy] != pixels[x + 15, y + dy]:
-                                extrude_ok = False
-                                break
-                if not extrude_ok:
-                    fail(path, "tile borders are not extruded by 1px")
+                border = range(-density, 17 * density)
+                last = 16 * density - 1
+                padding = [(x, y, max(0, min(x, last)), max(0, min(y, last)))
+                           for x in border for y in border
+                           if not (0 <= x <= last and 0 <= y <= last)]
+                origins = [(x + density, y + density) for x in range(0, image.width, pitch)
+                           for y in range(0, image.height, pitch)]
+                if any(pixels[x+a, y+b] != pixels[x+c, y+d]
+                       for x, y in origins for a, b, c, d in padding):
+                    fail(path, f"tile borders are not extruded by {density}px")
         if rel.parts[0] == "backgrounds":
             wide_layer = path.stem.endswith(("_mid", "_near"))
             widths = (640, 1280) if wide_layer else (640,)
-            if image.width not in widths or image.height != 360:
-                expected = "640x360 or 1280x360" if wide_layer else "640x360"
-                fail(path, f"background is {image.size}, expected {expected}")
+            if image.height not in (360, 720) or image.width not in [w * (image.height // 360) for w in widths]:
+                fail(path, f"invalid background size {image.size} for density 1 or 2")
             if list(image.crop((0, 0, 1, image.height)).get_flattened_data()) != list(image.crop((image.width - 1, 0, image.width, image.height)).get_flattened_data()):
                 fail(path, "left and right edge columns differ")
         if image.width > 2048 or image.height > 2048:
