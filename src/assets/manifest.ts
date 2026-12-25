@@ -52,7 +52,10 @@ export interface TilesetDef {
   png: string;
 }
 
+export const TIDAL_TILES = 'tiles_w2_tidal_caverns';
+
 export const TILESETS: readonly TilesetDef[] = [
+  { key: TIDAL_TILES, png: 'assets/tilesets/tiles_w2_tidal_caverns.png' },
   { key: 'tiles_w1_ember_woods', png: 'assets/tilesets/tiles_w1_ember_woods.png' },
 ];
 
@@ -80,8 +83,20 @@ export const WORLD1_BACKGROUND: WorldBackground = {
   bossFar: bg('bg_w1_boss_far'),
 };
 
+export const WORLD2_BACKGROUND: WorldBackground = {
+  layers: ['far', 'mid', 'near'].map((layer, i) => ({
+    key: 'bg_w2_' + layer,
+    png: 'assets/backgrounds/w2/bg_w2_' + layer + '.png',
+    parallax: [0.1, 0.3, 0.6][i],
+  })),
+  bossFar: { key: 'bg_w2_far', png: 'assets/backgrounds/w2/bg_w2_far.png' },
+};
+
+export const BACKGROUNDS = [...WORLD1_BACKGROUND.layers, WORLD1_BACKGROUND.bossFar, ...WORLD2_BACKGROUND.layers];
+
 /** background ของด่านที่ใช้ tileset นี้ */
 export function backgroundForTileset(tileset: string): WorldBackground | null {
+  if (tileset === TIDAL_TILES) return WORLD2_BACKGROUND;
   return tileset === 'tiles_w1_ember_woods' ? WORLD1_BACKGROUND : null;
 }
 

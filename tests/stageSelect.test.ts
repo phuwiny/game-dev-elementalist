@@ -66,7 +66,8 @@ describe('stage state', () => {
     expect(tidal.stages.map(s => stageState(s, p))).toEqual(['open', 'locked', 'locked']);
     expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 0 });
     p.markCleared('w2_1');
-    expect(tidal.stages.map(s => stageState(s, p))).toEqual(['cleared', 'locked', 'locked']);
+    expect(tidal.stages.map(s => stageState(s, p))).toEqual(['cleared', 'open', 'locked']);
+    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 1 });
     expect(worldShards(tidal, p, 3)).toEqual({ have: 0, total: 0 });
   });
 });
@@ -120,6 +121,6 @@ describe('navigation', () => {
     p.markCleared('w1_1');
     expect(defaultStage(WORLDS, p)).toEqual({ world: 0, stage: 1 });
     ADVENTURE_ORDER.forEach((k) => p.markCleared(k));
-    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 0 });
+    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 1 });
   });
 });

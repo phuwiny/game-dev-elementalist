@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { useUiCamera } from '../ui/screen';
 import { GAME_HEIGHT, GAME_WIDTH, SceneKey, TILE_SIZE } from '../config/constants';
-import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, STAGE_SELECT_IMAGES, TILESETS, TITLE_IMAGES, WORLD1_BACKGROUND, fillTextureKey, setTextureDensity } from '../assets/manifest';
+import { ANIMATIONS_JSON, ATLASES, GALLERY_IMAGES, HUD_FONT, STAGE_SELECT_IMAGES, TILESETS, TITLE_IMAGES, BACKGROUNDS, fillTextureKey, setTextureDensity } from '../assets/manifest';
 import { createGalleryPlaceholder, createGrayboxTiles, createPlaceholderAtlas, measureAtlasDensity, missingFrames } from '../assets/placeholders';
 import { registerAnimations } from '../assets/animations';
 import { upscaleBitmapFont, upscaleTexture } from '../assets/upscale';
@@ -48,7 +48,7 @@ export class PreloadScene extends Phaser.Scene {
     }
     // tileset และ background เป็นภาพเดี่ยว ถ้าโหลดไม่ได้ GameScene ใช้ graybox / สีพื้นแทน
     for (const t of TILESETS) this.load.image(t.key, t.png);
-    for (const b of [...WORLD1_BACKGROUND.layers, WORLD1_BACKGROUND.bossFar]) this.load.image(b.key, b.png);
+    for (const b of BACKGROUNDS) this.load.image(b.key, b.png);
     this.load.bitmapFont(HUD_FONT.key, HUD_FONT.png, HUD_FONT.xml);
     for (const t of Object.values(TITLE_IMAGES)) this.load.image(t.key, t.png);
     for (const w of STAGE_SELECT_IMAGES) this.load.image(w.key, w.png);
@@ -95,8 +95,16 @@ export class PreloadScene extends Phaser.Scene {
       console.info(`[assets] filling missing frames with placeholders: ${partial.join(', ')}`);
     }
     if (UPSCALE) {
-      for (const t of TILESETS) upscaleTexture(this.textures, t.key, WORLD_ART_DENSITY);
-      for (const b of [...WORLD1_BACKGROUND.layers, WORLD1_BACKGROUND.bossFar]) upscaleTexture(this.textures, b.key, UI_ART_DENSITY);
+      for (const t of TILESETS) {
+        if (this.textures.exists(t.key) && this.textures.get(t.key).getSourceImage().width === 288) {
+          upscaleTexture(this.textures, t.key, WORLD_ART_DENSITY);
+        }
+      }
+      for (const b of BACKGROUNDS) {
+        if (this.textures.exists(b.key) && this.textures.get(b.key).getSourceImage().height === 360) {
+          upscaleTexture(this.textures, b.key, UI_ART_DENSITY);
+        }
+      }
       upscaleBitmapFont(this.textures, this.cache, HUD_FONT.key, UI_ART_DENSITY);
     }
     measureHudFont(this.cache);

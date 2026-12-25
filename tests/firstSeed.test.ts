@@ -5,11 +5,11 @@ import { findLevel, isAdventure, nextAdventureLevel } from '../src/levels';
 import { FIRST_SEED } from '../src/levels/firstSeed';
 
 describe('The First Seed in Adventure', () => {
-  it('continues after Bramble King and ends at the world map', () => {
+  it('continues after Bramble King and leads into Frozen Passage', () => {
     expect(findLevel(FIRST_SEED.key)).toBe(FIRST_SEED);
     expect(isAdventure(FIRST_SEED.key)).toBe(true);
     expect(nextAdventureLevel('w1_3')).toBe('w2_1');
-    expect(nextAdventureLevel('w2_1')).toBeNull();
+    expect(nextAdventureLevel('w2_1')).toBe('w2_2');
     expect(FIRST_SEED.startSpirits).toEqual([ElementType.Fire]);
   });
 

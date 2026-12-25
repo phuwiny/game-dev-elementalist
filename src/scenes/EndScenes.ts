@@ -1,3 +1,4 @@
+import { FROZEN_PASSAGE } from '../levels/frozenPassage';
 import Phaser from 'phaser';
 import { GAME_WIDTH, SceneKey } from '../config/constants';
 import { PALETTE } from '../assets/palette';
@@ -103,8 +104,9 @@ export class StageClearScene extends Phaser.Scene {
       const worldDone = world !== undefined && world.stages[world.stages.length - 1].level === data.level;
       if (worldDone) this.add.text(cx, 292, `World ${world.index} complete!`, textStyle(10, PALETTE.gold)).setOrigin(0.5);
       const noteY = worldDone ? 308 : 292;
-      if (next === FIRST_SEED.key) {
-        this.add.text(cx, noteY, 'Tidal Caverns  /  ' + FIRST_SEED.name, textStyle(12, PALETTE.water3)).setOrigin(0.5);
+      const tidal = [FIRST_SEED, FROZEN_PASSAGE].find(level => level.key === next);
+      if (tidal) {
+        this.add.text(cx, noteY, 'Tidal Caverns  /  ' + tidal.name, textStyle(12, PALETTE.water3)).setOrigin(0.5);
       } else if (!next) {
         this.add.text(cx, noteY, 'More stages coming soon.', textStyle(10, PALETTE.wind)).setOrigin(0.5);
       }

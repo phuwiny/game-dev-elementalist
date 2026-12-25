@@ -1,3 +1,5 @@
+import { FROZEN_PASSAGE, passageArt } from '../levels/frozenPassage';
+import { showFrozenPassage } from '../ui/frozenPassage';
 import Phaser from 'phaser';
 import { magicGlow } from '../assets/windEarthFx';
 import { ONE_WAY_DECK_OFFSET, SceneKey, TILE_SIZE } from '../config/constants';
@@ -174,6 +176,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.cameras.main.setBackgroundColor(PALETTE.neutral1);
 
     this.level = def.rows ? parseLevel(def.rows) : parseTiledMap(this.cache.json.get(mapCacheKey(def.key)) as TiledMap);
+    if (def.key === FROZEN_PASSAGE.key) this.level.art = passageArt(this.level);
     this.layer = this.buildTerrain(this.level);
     this.buildBackground();
     const worldW = this.level.width * TILE_SIZE;
@@ -237,6 +240,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.buildGoal();
     this.buildBoss();
     this.buildColliders();
+    if (def.key === FROZEN_PASSAGE.key) showFrozenPassage(this, this.elements, this.puzzleObjects);
     if (def.key === FIRST_SEED.key) {
       showFirstSeed(this, this.layer, this.elements, this.puzzleObjects, () => this.oneWays.getLength() > 0);
     }
@@ -596,7 +600,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
         this.gates.push(obj);
         gatePoints.push(o);
       }
-      if (obj instanceof WaterSurface) {
+      if (obj instanceof WaterSurface && this.def.key !== FROZEN_PASSAGE.key) {
         // น้ำด้านใต้ผิวลงไปถึงขอบล่างของด่าน
         const top = (o.row + 1) * TILE_SIZE;
         waterFill.fillStyle(hex(PALETTE.water1), 1).fillRect(o.col * TILE_SIZE, top, TILE_SIZE, this.level.height * TILE_SIZE - top);
