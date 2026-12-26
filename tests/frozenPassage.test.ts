@@ -7,7 +7,7 @@ import { findLevel, nextAdventureLevel } from '../src/levels';
 it('opens Frozen Passage with Wata even when replaying from a legacy save', () => {
   expect(findLevel('w2_2')).toBe(FROZEN_PASSAGE);
   expect(FROZEN_PASSAGE.startSpirits).toContain(ElementType.Water);
-  expect(nextAdventureLevel('w2_2')).toBeNull();
+  expect(nextAdventureLevel('w2_2')).toBe('w2_3');
 });
 
 it('preserves the nine-tile crossing, checkpoints and terrain collision mask', () => {
