@@ -120,7 +120,9 @@ describe('navigation', () => {
     expect(defaultStage(WORLDS, p)).toEqual({ world: 0, stage: 0 });
     p.markCleared('w1_1');
     expect(defaultStage(WORLDS, p)).toEqual({ world: 0, stage: 1 });
-    ADVENTURE_ORDER.forEach((k) => p.markCleared(k));
-    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 1 });
+    ADVENTURE_ORDER.slice(0, -1).forEach((k) => p.markCleared(k));
+    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 2 });
+    p.markCleared('w2_3');
+    expect(defaultStage(WORLDS, p)).toEqual({ world: 1, stage: 2 });
   });
 });

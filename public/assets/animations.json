@@ -1132,5 +1132,75 @@
     "frames": 1,
     "frameRate": 10,
     "repeat": 0
+  },
+  "boss_magma_serpent_emerge": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "emerge_",
+    "frames": 6,
+    "frameRate": 12,
+    "repeat": 0
+  },
+  "boss_magma_serpent_swim": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "swim_",
+    "frames": 6,
+    "frameRate": 6,
+    "repeat": -1
+  },
+  "boss_magma_serpent_spit": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "spit_",
+    "frames": 6,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "boss_magma_serpent_hurt": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "hurt_",
+    "frames": 2,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "boss_magma_serpent_death": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "death_",
+    "frames": 10,
+    "frameRate": 10,
+    "repeat": 0
+  },
+  "boss_magma_serpent_open": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "open_",
+    "frames": 6,
+    "frameRate": 7,
+    "repeat": -1
+  },
+  "boss_magma_serpent_pool": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "pool_",
+    "frames": 4,
+    "frameRate": 8,
+    "repeat": -1
+  },
+  "boss_magma_serpent_lava_ball": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "lava_ball_",
+    "frames": 4,
+    "frameRate": 12,
+    "repeat": -1
+  },
+  "boss_magma_serpent_frozen_lava_platform": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "frozen_lava_platform_",
+    "frames": 1,
+    "frameRate": 1,
+    "repeat": 0
+  },
+  "boss_magma_serpent_eruption": {
+    "atlas": "boss_magma_serpent",
+    "prefix": "eruption_",
+    "frames": 4,
+    "frameRate": 12,
+    "repeat": -1
   }
 }

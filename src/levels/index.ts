@@ -1,3 +1,4 @@
+import { LAVA, MAGMA_SERPENT, SERPENT } from './lavaPrototype';
 import { FROZEN_PASSAGE } from './frozenPassage';
 import { ElementType } from '../core/Element';
 import type { WorldDef } from '../core/StageSelect';
@@ -31,6 +32,7 @@ export const ADVENTURE_LEVELS: readonly LevelDef[] = [
   },
   FIRST_SEED,
   FROZEN_PASSAGE,
+  MAGMA_SERPENT,
 ];
 
 /**
@@ -54,7 +56,7 @@ export const WORLDS: readonly WorldDef[] = [
     stages: [
       { code: '2-1', name: 'The First Seed', level: FIRST_SEED.key },
       { code: '2-2', name: 'Frozen Passage', level: FROZEN_PASSAGE.key },
-      { code: '2-3', boss: 'Magma Serpent' },
+      { code: '2-3', boss: SERPENT.name, level: MAGMA_SERPENT.key },
     ],
   },
   { index: 3, name: 'Sky Cliffs', stages: [{ code: '3-1' }, { code: '3-2' }, { code: '3-3', boss: 'Tempest Roc' }] },
@@ -68,7 +70,7 @@ export const DEV_LEVELS: readonly LevelDef[] = [
   { key: 'graybox', name: 'Graybox (Phase 1)', rows: GRAYBOX_LEVEL },
 ];
 
-export const LEVELS: readonly LevelDef[] = [...ADVENTURE_LEVELS, ...DEV_LEVELS];
+export const LEVELS: readonly LevelDef[] = [...ADVENTURE_LEVELS, ...DEV_LEVELS, LAVA, SERPENT];
 
 /** key ของ Tiled JSON ใน cache.json (PreloadScene โหลดไว้) */
 export const mapCacheKey = (levelKey: string): string => `map:${levelKey}`;

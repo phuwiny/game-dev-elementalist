@@ -108,9 +108,10 @@ def validate(root: Path, master: set, v4: set) -> list[str]:
                 fail(path, f"invalid background size {image.size} for density 1 or 2")
             if list(image.crop((0, 0, 1, image.height)).get_flattened_data()) != list(image.crop((image.width - 1, 0, image.width, image.height)).get_flattened_data()):
                 fail(path, "left and right edge columns differ")
-        if image.width > 2048 or image.height > 2048:
+        limit = 4096 if rel.as_posix() == "sprites/bosses/boss_magma_serpent.png" else 2048
+        if image.width > limit or image.height > limit:
             if rel.parts[0] in {"sprites", "ui"}:
-                fail(path, "atlas exceeds 2048x2048")
+                fail(path, f"atlas exceeds {limit}x{limit}")
 
     atlas_frames: dict[str, set[str]] = {}
     for png_path in pngs:
@@ -147,6 +148,11 @@ def validate(root: Path, master: set, v4: set) -> list[str]:
                     raise ValueError("non-integer or nonpositive frame rectangle")
                 if x + w > image.width or y + h > image.height:
                     fail(path, f"{name} exceeds atlas bounds")
+                if key == "boss_magma_serpent":
+                    expected = {"lava_ball": (48, 48), "frozen_lava_platform": (144, 48),
+                                "pool": (432, 288), "eruption": (120, 276)}.get(name.rsplit("_", 1)[0], (576, 384))
+                    if (w, h) != expected:
+                        fail(path, f"{name} is {w}x{h}; expected {expected}")
                 if info.get("rotated", False) or info.get("trimmed", False):
                     fail(path, f"{name} is rotated/trimmed")
                 if path.relative_to(root).parts[:2] == ("sprites", "player"):

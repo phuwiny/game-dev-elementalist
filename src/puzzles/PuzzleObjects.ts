@@ -1,3 +1,4 @@
+import { IceTimer } from '../levels/lavaPrototype';
 import Phaser from 'phaser';
 import { TILE_SIZE } from '../config/constants';
 import { ElementType, type IElementReactive } from '../core/Element';
@@ -136,6 +137,7 @@ export class IceBlock extends PuzzleObject {
  * ฟองน้ำแช่แข็งรอบจุดที่โดน ± radius ช่อง
  */
 export class WaterSurface extends PuzzleObject {
+  readonly melt?: IceTimer;
   readonly group = 'water';
   frozen = false;
 
@@ -143,8 +145,10 @@ export class WaterSurface extends PuzzleObject {
     host: PuzzleHost,
     o: LevelObject,
     private readonly freezeRadius: number,
+    lava = false,
   ) {
     super(host, 'water', o.col, o.row, 'water_surface_water_000');
+    if (lava) this.melt = new IceTimer();
     this.sprite.play(objAnim('water_surface_water'));
   }
 
@@ -166,6 +170,7 @@ export class WaterSurface extends PuzzleObject {
   }
 
   setFrozen(frozen: boolean): void {
+    this.melt?.reset(frozen);
     if (this.frozen === frozen) return;
     this.frozen = frozen;
     if (frozen) {
