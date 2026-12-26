@@ -14,6 +14,9 @@ import { textStyle } from './text';
 export function showFrozenPassage(scene: GameScene, elements: ElementSystem, objects: PuzzleObject[], fight?: SerpentTrial): void {
   const pool = objects.filter((o): o is WaterSurface => o instanceof WaterSurface);
   const texture = scene.textures.get(TIDAL_TILES);
+  // Adding the first surface frame changes Phaser's default texture frame.
+  // Keep the full tileset as the default for the next room and retries.
+  const terrainFrame = texture.firstFrame;
   const lava = !!pool[0].melt;
   if (lava) {
     for (let id = 21; id <= 24; id++) {
@@ -24,6 +27,7 @@ export function showFrozenPassage(scene: GameScene, elements: ElementSystem, obj
   for (let id = 56; id < 64; id++) {
     if (!texture.has(String(id))) texture.add(String(id), 0, 3 + (id % 16) * 54, 165, 48, 48);
   }
+  texture.firstFrame = terrainFrame;
   const surface = pool.map(tile => {
     tile.sprite.setVisible(false);
     return scene.add.image(tile.sprite.x, tile.sprite.y, TIDAL_TILES, '56')
