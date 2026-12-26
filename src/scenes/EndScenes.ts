@@ -9,7 +9,7 @@ import type { Vitals } from '../core/Vitals';
 import { REGISTRY_VITALS } from './BootScene';
 import { REGISTRY_LEVEL } from './GameScene';
 import { FIRST_SEED } from '../levels/firstSeed';
-import { isAdventure } from '../levels';
+import { isAdventure, worldOfLevel } from '../levels';
 import { sfx } from '../systems/Sfx';
 import { music } from '../systems/Music';
 import { addSaveWarning } from '../ui/saveWarning';
@@ -100,11 +100,16 @@ export class StageClearScene extends Phaser.Scene {
     if (adventure) {
       const next = data.next ?? null;
       const buttons = keyButtons(this, 222, next ? 'Next stage' : 'World Map', 'World Map');
+      // ผ่านด่านสุดท้ายในรายการ stage ของโลก (stage ที่ยังไม่มีด่านนับด้วย จึงไม่ขึ้นตอนโลกยังทำไม่ครบ)
+      const world = data.level ? worldOfLevel(data.level) : undefined;
+      const worldDone = world !== undefined && world.stages[world.stages.length - 1].level === data.level;
+      if (worldDone) this.add.text(cx, 292, `World ${world.index} complete!`, textStyle(10, PALETTE.gold)).setOrigin(0.5);
+      const noteY = worldDone ? 308 : 292;
       const tidal = [FIRST_SEED, FROZEN_PASSAGE, MAGMA_SERPENT].find(level => level.key === next);
       if (tidal) {
-        this.add.text(cx, 292, 'Tidal Caverns  /  ' + tidal.name, textStyle(12, PALETTE.water3)).setOrigin(0.5);
+        this.add.text(cx, noteY, 'Tidal Caverns  /  ' + tidal.name, textStyle(12, PALETTE.water3)).setOrigin(0.5);
       } else if (!next) {
-        this.add.text(cx, 292, 'More stages coming soon.', textStyle(10, PALETTE.wind)).setOrigin(0.5);
+        this.add.text(cx, noteY, 'More stages coming soon.', textStyle(10, PALETTE.wind)).setOrigin(0.5);
       }
       kb?.once('keydown-ENTER', () => {
         buttons.enter.setState('pressed');
