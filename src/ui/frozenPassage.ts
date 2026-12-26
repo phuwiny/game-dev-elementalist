@@ -1,3 +1,5 @@
+import type { SerpentTrial } from '../core/SerpentTrial';
+import { ElementBalance } from '../config/balance';
 import { TIDAL_TILES } from '../assets/manifest';
 import { PALETTE } from '../assets/palette';
 import { TILE_SIZE } from '../config/constants';
@@ -9,10 +11,16 @@ import type { GameScene } from '../scenes/GameScene';
 import type { ElementSystem } from '../systems/ElementSystem';
 import { textStyle } from './text';
 
-export function showFrozenPassage(scene: GameScene, elements: ElementSystem, objects: PuzzleObject[]): void {
+export function showFrozenPassage(scene: GameScene, elements: ElementSystem, objects: PuzzleObject[], fight?: SerpentTrial): void {
   const pool = objects.filter((o): o is WaterSurface => o instanceof WaterSurface);
   const texture = scene.textures.get(TIDAL_TILES);
-  // Last eight tiles are four wave frames and four static ice facets.
+  const lava = !!pool[0].melt;
+  if (lava) {
+    for (let id = 21; id <= 24; id++) {
+      if (!texture.has(String(id))) texture.add(String(id), 0, 3 + (id % 16) * 54, 57, 48, 48);
+    }
+  }
+  // Tiles 56–63 are four wave frames and four static ice facets.
   for (let id = 56; id < 64; id++) {
     if (!texture.has(String(id))) texture.add(String(id), 0, 3 + (id % 16) * 54, 165, 48, 48);
   }
@@ -24,18 +32,37 @@ export function showFrozenPassage(scene: GameScene, elements: ElementSystem, obj
   const left = pool[0].col * TILE_SIZE;
   const right = left + pool.length * TILE_SIZE;
   const bankY = pool[0].row * TILE_SIZE;
-  const hint = scene.add.text((left + right) / 2, bankY - 78, '', textStyle(10))
+  const hint = scene.add.text(fight ? left + 10 : (left + right) / 2, bankY - 78, '', textStyle(10))
     .setOrigin(0.5).setDepth(6).setStroke('#0f0b1a', 3);
   let bindings = loadBindings(new SaveStore());
   const refresh = () => { bindings = loadBindings(new SaveStore()); };
   const key = (action: Action) => '[' + keyLabel(bindings[action][0] ?? '?') + ']';
   const update = () => {
     const wave = Math.floor(scene.time.now / 155) % 4;
-    pool.forEach((tile, i) => surface[i].setFrame(String(tile.frozen ? 60 + i % 4 : 56 + wave)));
+    pool.forEach((tile, i) => {
+      const image = surface[i].setFrame(String(tile.frozen ? 60 + i % 4 : (lava ? 21 : 56) + wave));
+      if (tile.melt?.warning) image.setTint(0xffad64);
+      else if (lava) image.clearTint();
+    });
     const { x, y } = scene.player;
     hint.setVisible(x >= left - 88 && x < right && y >= bankY - 2);
     if (!hint.visible) return;
-    if (!pool.some(tile => tile.frozen)) {
+    const next = pool.find(tile => tile.frozen && (tile.col + 1) * TILE_SIZE > x);
+    // During attacks keep the remaining ice time, without asking for a cast.
+    if (fight?.hp && fight.phase !== 'open') {
+      if (!next?.melt) hint.setVisible(false);
+      else hint.setColor(next.melt.warning ? PALETTE.fire3 : PALETTE.ice)
+        .setText('Ice ' + (next.melt.remaining / 1000).toFixed(1) + 's');
+      return;
+    }
+    if (next?.melt) {
+      const timer = (next.melt.remaining / 1000).toFixed(1) + 's';
+      const action = fight?.hp ? key(Action.Cast) + ' Wata' : 'Hold ' + key(Action.Jump);
+      hint.setColor(next.melt.warning ? PALETTE.fire3 : PALETTE.ice)
+        .setText((next.melt.warning ? 'Melting! ' : action + '  ') + timer);
+    } else if (lava && !elements.energy.canSpend(ElementBalance.water.cost)) {
+      hint.setColor(PALETTE.gold).setText('Recharging...');
+    } else if (!pool.some(tile => tile.frozen)) {
       hint.setColor(PALETTE.ice).setText(elements.selected === ElementType.Water
         ? key(Action.Cast) + ' Freeze' : key(Action.Element2) + ' Wata');
     } else {

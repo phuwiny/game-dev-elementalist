@@ -1,3 +1,4 @@
+import { LAVA, SERPENT } from '../levels/lavaPrototype';
 import Phaser from 'phaser';
 import { GAME_WIDTH, SceneKey } from '../config/constants';
 import { PALETTE } from '../assets/palette';
@@ -47,8 +48,12 @@ export class TitleScene extends Phaser.Scene {
     this.addArt();
     addSaveWarning(this, { x: cx, y: SAVE_WARNING_Y, originY: 0.5 });
 
+    const query = new URLSearchParams(window.location.search);
+    const trial = query.has('serpent') ? SERPENT : query.has('lava') ? LAVA : null;
     const menu: MenuItem[] = [
-      { label: 'Adventure', run: () => this.scene.start(SceneKey.WorldMap) },
+      trial
+        ? { label: trial.name, run: () => this.scene.start(SceneKey.Game, { level: trial.key }) }
+        : { label: 'Adventure', run: () => this.scene.start(SceneKey.WorldMap) },
       { label: 'Settings', run: () => this.scene.start(SceneKey.Settings) },
       { label: 'Gallery', run: () => this.scene.start(SceneKey.Gallery, { from: SceneKey.Title }) },
       ...DEV_LEVELS.map((l) => ({ label: l.name, run: () => this.scene.start(SceneKey.Game, { level: l.key }) })),

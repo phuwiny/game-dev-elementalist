@@ -1,3 +1,5 @@
+import { MagmaTrial } from '../entities/bosses/MagmaTrial';
+import { hasLava, isSerpentArena, SERPENT } from '../levels/lavaPrototype';
 import { FROZEN_PASSAGE, passageArt } from '../levels/frozenPassage';
 import { showFrozenPassage } from '../ui/frozenPassage';
 import Phaser from 'phaser';
@@ -131,6 +133,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   private puzzleDirty = true;
   private def!: LevelDef;
   private progress!: Progress;
+  private serpent?: MagmaTrial;
   private boss: BrambleKing | null = null;
   private arenaGate: ArenaGate | null = null;
   private background: ParallaxBackground | null = null;
@@ -148,7 +151,22 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     return this;
   }
 
-  create(data: { level?: string }): void {
+  init(data: { level?: string }): void {
+    this.def = findLevel(data?.level ?? (this.registry.get(REGISTRY_LEVEL) as string | undefined));
+  }
+
+  preload(): void {
+    if (!isSerpentArena(this.def.key)) return;
+    if (!this.textures.exists('boss_magma_serpent')) {
+      const boss = 'assets/sprites/bosses/boss_magma_serpent';
+      this.load.atlas('boss_magma_serpent', boss + '.png', boss + '.json');
+    }
+    if (!this.textures.exists('bg_w2_boss_far')) {
+      this.load.image('bg_w2_boss_far', 'assets/backgrounds/w2/bg_w2_boss_far.png');
+    }
+  }
+
+  create(): void {
     this.finished = false;
     this.stageCoins = 0;
     this.stageShards = new Set<number>();
@@ -160,13 +178,13 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.gates = [];
     this.earthBlocks = [];
     this.puzzleDirty = true;
+    this.serpent = undefined;
     this.boss = null;
     this.arenaGate = null;
     this.background = null;
     this.goalFlag = null;
 
-    const def = findLevel(data?.level ?? (this.registry.get(REGISTRY_LEVEL) as string | undefined));
-    this.def = def;
+    const def = this.def;
     this.registry.set(REGISTRY_LEVEL, def.key);
     music.play(levelMusic(this.def.key));
 
@@ -176,7 +194,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.cameras.main.setBackgroundColor(PALETTE.neutral1);
 
     this.level = def.rows ? parseLevel(def.rows) : parseTiledMap(this.cache.json.get(mapCacheKey(def.key)) as TiledMap);
-    if (def.key === FROZEN_PASSAGE.key) this.level.art = passageArt(this.level);
+    if (def.key === FROZEN_PASSAGE.key || hasLava(def.key)) this.level.art = passageArt(this.level);
     this.layer = this.buildTerrain(this.level);
     this.buildBackground();
     const worldW = this.level.width * TILE_SIZE;
@@ -239,8 +257,11 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.buildCheckpoints();
     this.buildGoal();
     this.buildBoss();
+    if (isSerpentArena(def.key)) {
+      this.serpent = new MagmaTrial(this, this.puzzleObjects);
+    }
     this.buildColliders();
-    if (def.key === FROZEN_PASSAGE.key) showFrozenPassage(this, this.elements, this.puzzleObjects);
+    if (def.key === FROZEN_PASSAGE.key || hasLava(def.key)) showFrozenPassage(this, this.elements, this.puzzleObjects, this.serpent?.fight);
     if (def.key === FIRST_SEED.key) {
       showFirstSeed(this, this.layer, this.elements, this.puzzleObjects, () => this.oneWays.getLength() > 0);
     }
@@ -335,6 +356,14 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
 
   override update(time: number, delta: number): void {
     if (this.finished) return;
+    if (hasLava(this.def.key)) {
+      for (const tile of this.puzzleObjects) {
+        if (tile instanceof WaterSurface && tile.melt?.tick(delta)) {
+          tile.setFrozen(false);
+          this.onChanged();
+        }
+      }
+    }
     this.player.update(time, delta);
     this.elements.update(delta, this.player.canAct);
     this.updateMobilityArt();
@@ -351,6 +380,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.updatePlates();
     if (this.puzzleDirty) this.updateGates();
     this.updateBoss(delta);
+    this.serpent?.update(delta);
     this.background?.update();
 
     if (!this.player.isDead && this.player.y > worldBottom + FALL_DEATH_MARGIN) {
@@ -370,7 +400,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       energyDenied: this.elements.isDenied(this.time.now),
       unlocked: this.elements.selector.unlocked,
       selected: this.elements.selected,
-      boss: this.boss && (this.boss.isActive || this.boss.isDefeated) ? { name: this.boss.name, hp: this.boss.hp, max: this.boss.maxHp } : null,
+      boss: this.serpent ? { name: SERPENT.name, hp: this.serpent.fight.hp, max: this.serpent.fight.max } : this.boss && (this.boss.isActive || this.boss.isDefeated) ? { name: this.boss.name, hp: this.boss.hp, max: this.boss.maxHp } : null,
       muted: sfx.muted,
       shards: { have: new Set([...this.savedShards, ...this.stageShards]).size, total: this.level.shards.length },
     };
@@ -421,7 +451,8 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
   spawnProjectile(element: ElementType.Fire | ElementType.Water): void {
     sfx.play(element === ElementType.Fire ? 'fire' : 'water');
     const m = this.player.muzzle;
-    new Projectile(this, this.projectiles, m.x, m.y, this.player.facing, element);
+    const shot = new Projectile(this, this.projectiles, m.x, m.y, this.player.facing, element);
+    this.serpent?.markShot(shot);
   }
 
   gust(): void {
@@ -552,7 +583,10 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     const art = this.level.art;
     const def = art ? backgroundForTileset(art.tileset) : null;
     if (!def) return;
-    const background = new ParallaxBackground(this, def, this.cameras.main);
+    const arena = isSerpentArena(this.def.key) && this.textures.exists('bg_w2_boss_far');
+    const background = new ParallaxBackground(this, arena ? {
+      ...def, layers: [{ ...def.layers[0], key: 'bg_w2_boss_far' }, ...def.layers.slice(1)],
+    } : def, this.cameras.main);
     if (!background.isEmpty) this.background = background;
   }
 
@@ -603,7 +637,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       if (obj instanceof WaterSurface && this.def.key !== FROZEN_PASSAGE.key) {
         // น้ำด้านใต้ผิวลงไปถึงขอบล่างของด่าน
         const top = (o.row + 1) * TILE_SIZE;
-        waterFill.fillStyle(hex(PALETTE.water1), 1).fillRect(o.col * TILE_SIZE, top, TILE_SIZE, this.level.height * TILE_SIZE - top);
+        waterFill.fillStyle(hex(obj.melt ? PALETTE.fire1 : PALETTE.water1), 1).fillRect(o.col * TILE_SIZE, top, TILE_SIZE, this.level.height * TILE_SIZE - top);
       }
     }
 
@@ -621,7 +655,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       case 'ice':
         return new IceBlock(this, o);
       case 'water':
-        return new WaterSurface(this, o, ElementBalance.water.freezeRadiusTiles);
+        return new WaterSurface(this, o, ElementBalance.water.freezeRadiusTiles, hasLava(this.def.key));
       case 'torch':
         return new Torch(this, o);
       case 'seed':
@@ -829,7 +863,7 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     });
     this.goalFlag = flag;
     // ด่านบอส: ธงปรากฏเมื่อชนะบอส
-    if (this.level.boss) flag.setVisible(false);
+    if (this.level.boss || isSerpentArena(this.def.key)) flag.setVisible(false);
   }
 
   private buildBoss(): void {
@@ -954,6 +988,12 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       if (p.isSpent) continue;
       const pb = p.body;
       const rect = new Phaser.Geom.Rectangle(pb.x, pb.y, pb.width, pb.height);
+      if (!this.player.isDead && this.serpent?.hit(p, rect)) {
+        p.burst();
+        this.elements.energy.add(ElementBalance.water.cost);
+        if (!this.serpent.fight.hp) this.goalFlag?.setVisible(true);
+        continue;
+      }
       if (weak && p.damage > 0 && Phaser.Geom.Intersects.RectangleToRectangle(rect, weak)) {
         this.boss?.hitWeakPoint(p.damage);
         p.burst();
@@ -987,7 +1027,9 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
       return;
     }
     if (obj.removed || !obj.absorbs(p.element)) return;
-    obj.onElementHit(p.element, p.damage);
+    if (!(obj instanceof WaterSurface && this.serpent?.freezeFromBank(p))) {
+      obj.onElementHit(p.element, p.damage);
+    }
     if (p.element === ElementType.Fire) sfx.play('burn');
     else sfx.play('freeze');
     p.burst();
@@ -1173,6 +1215,10 @@ export class GameScene extends Phaser.Scene implements ElementWorld, PuzzleHost,
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.player.respawn(this.respawnPoint.x, this.respawnPoint.y);
       this.elements.energy.refill();
+      this.serpent?.fight.reset();
+      for (const tile of this.puzzleObjects) {
+        if (tile instanceof WaterSurface && tile.melt) tile.setFrozen(false);
+      }
       // ตายระหว่างสู้บอส: บอสกลับเป็นเต็มเลือด เปิดประตูสนามให้เดินเข้าใหม่
       if (this.boss?.isActive) {
         this.boss.reset();
